@@ -1841,18 +1841,46 @@ function hydratePageEntry(edId, r, idx) {
   return pgObj;
 }
 
+const IS_LOCAL_HOST = /^(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) || location.protocol === 'file:';
+const COS_DATA_BASE = 'https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/data';
+function dataUrls(rel) {
+  const cosBase = (BUNDLE && BUNDLE.cos_base ? `${BUNDLE.cos_base}/data` : COS_DATA_BASE);
+  return IS_LOCAL_HOST ? [`./data/${rel}`] : [`${cosBase}/${rel}`, `./data/${rel}`];
+}
+async function fetchShardJson(rel, opts = {}) {
+  const urls = dataUrls(rel);
+  let lastErr = null;
+  for (const u of urls) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch(u, opts.cache ? { cache: opts.cache } : undefined);
+        if (r.status === 404 && opts.allow404) return null;
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+  }
+  throw lastErr || new Error('fetch failed: ' + rel);
+}
+
 async function ensureEditionText(edIds) {
   if (!BUNDLE || !BUNDLE.sharded) return;
   const todo = [...new Set(edIds)].filter(id => id && !LOADED_TEXT_EDS.has(id));
   if (!todo.length) return;
+  let done = 0;
+  const stageEl = document.getElementById('loadingStage');
+  const baseMsg = (I18N[LANG] && I18N[LANG].loadingData) || '正在载入善本原页…';
   await Promise.all(todo.map(id => {
     if (TEXT_INFLIGHT[id]) return TEXT_INFLIGHT[id];
-    TEXT_INFLIGHT[id] = fetch(`./data/text/${id}.json`)
-      .then(r => { if (!r.ok) throw new Error('text shard ' + id); return r.json(); })
+    TEXT_INFLIGHT[id] = fetchShardJson(`text/${id}.json`)
       .then(rows => {
         PAGES_INDEX[id] = rows.map((r, idx) => hydratePageEntry(id, r, idx));
         CHAPTER_STREAMS[id] = buildChapterStreams(id);
         LOADED_TEXT_EDS.add(id);
+        done += 1;
+        if (stageEl && stageEl.isConnected) stageEl.textContent = `${baseMsg} (${done}/${todo.length})`;
       })
       .finally(() => { delete TEXT_INFLIGHT[id]; });
     return TEXT_INFLIGHT[id];
@@ -1866,13 +1894,9 @@ async function ensureAlignShards(chapters) {
   await Promise.all(todo.map(ch => {
     if (ALIGN_INFLIGHT[ch]) return ALIGN_INFLIGHT[ch];
     const pad = String(ch).padStart(3, '0');
-    ALIGN_INFLIGHT[ch] = fetch(`./data/align/ch_${pad}.json`)
-      .then(r => {
-        if (r.status === 404) return { seg: {}, al: {} };
-        if (!r.ok) throw new Error('align shard ' + ch);
-        return r.json();
-      })
+    ALIGN_INFLIGHT[ch] = fetchShardJson(`align/ch_${pad}.json`, { allow404: true })
       .then(obj => {
+        if (!obj) { LOADED_ALIGN_CHS.add(ch); return; }
         for (const [kp, segs] of Object.entries(obj.seg || {})) {
           const [eid, pstr] = kp.split(':');
           BUNDLE.segments[eid] = BUNDLE.segments[eid] || {};
@@ -1906,12 +1930,7 @@ async function ensureBoxShards(edChPairs) {
   await Promise.all(todo.map(([eid, ch, key]) => {
     if (BOX_INFLIGHT[key]) return BOX_INFLIGHT[key];
     const pad = String(ch).padStart(3, '0');
-    BOX_INFLIGHT[key] = fetch(`./data/boxes/${eid}/ch_${pad}.json`)
-      .then(r => {
-        if (r.status === 404) return {};
-        if (!r.ok) throw new Error('box shard ' + key);
-        return r.json();
-      })
+    BOX_INFLIGHT[key] = fetchShardJson(`boxes/${eid}/ch_${pad}.json`, { allow404: true })
       .then(bdict => {
         for (const [pstr, flat] of Object.entries(bdict || {})) {
           const ent = PAGE_BY_NO[`${eid}:${pstr}`];
@@ -4258,24 +4277,23 @@ async function submitFeedbackEmail() {
   if (btn) btn.disabled = true;
   if (st) { st.className = 'fb-status'; st.textContent = t.fbSending; }
   try {
-    const payload = {
-      _subject: `[数字红楼梦反馈] ${p.cat} · ${p.ctx.summary}`,
-      _template: 'table',
-      _captcha: 'false',
-      _honey: '',
-      category: p.cat,
-      message: p.msg,
-      context: p.ctx.summary,
-      link: p.ctx.deepUrl
-    };
+    const formBody = new URLSearchParams();
+    formBody.set('_subject', `[数字红楼梦反馈] ${p.cat} · ${p.ctx.summary}`);
+    formBody.set('_template', 'table');
+    formBody.set('_captcha', 'false');
+    formBody.set('_honey', '');
+    formBody.set('category', p.cat);
+    formBody.set('message', p.msg);
+    formBody.set('context', p.ctx.summary);
+    formBody.set('link', p.ctx.deepUrl);
     if (p.mail) {
-      payload.email = p.mail;
-      payload._replyto = p.mail;
+      formBody.set('email', p.mail);
+      formBody.set('_replyto', p.mail);
     }
     const res = await fetch(FEEDBACK_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
+      headers: { 'Accept': 'application/json' },
+      body: formBody
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.success === false || data.success === 'false') {
@@ -4285,7 +4303,8 @@ async function submitFeedbackEmail() {
     const ta = document.getElementById('fbMsgInput');
     if (ta) ta.value = '';
   } catch (e) {
-    if (st) { st.className = 'fb-status err'; st.textContent = t.fbSendErr; }
+    const detail = (e && e.message && /activat/i.test(e.message)) ? `（${e.message}）` : '';
+    if (st) { st.className = 'fb-status err'; st.textContent = t.fbSendErr + detail; }
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -4567,12 +4586,11 @@ function showLoadError() {
 async function boot() {
   applyLangUI();
   applyCols();
-  const bibReady = window.HLMEditionInfo ? HLMEditionInfo.init('./data/editions_metadata.json') : Promise.resolve(null);
+  const dataRoot = IS_LOCAL_HOST ? './data' : COS_DATA_BASE;
+  const bibReady = window.HLMEditionInfo ? HLMEditionInfo.init(`${dataRoot}/editions_metadata.json`).catch(() => HLMEditionInfo.init('./data/editions_metadata.json')) : Promise.resolve(null);
   const entReady = window.HLMEntity ? HLMEntity.init('./data/authority_entities.json') : Promise.resolve(null);
   try {
-    const res = await fetch('./data/core_meta.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    BUNDLE = await res.json();
+    BUNDLE = await fetchShardJson('core_meta.json', { cache: 'no-cache' });
     BUNDLE.pages = BUNDLE.pages || {};
     BUNDLE.segments = BUNDLE.segments || {};
     BUNDLE.alignments = BUNDLE.alignments || {};
@@ -4612,7 +4630,13 @@ async function boot() {
     PAGES_INDEX[ed.ed_id] = [];
     CHAPTER_STREAMS[ed.ed_id] = [];
   });
-  await ensureEditionText([...SELECTED_EDS]);
+  try {
+    await ensureEditionText([...SELECTED_EDS]);
+  } catch (e) {
+    LOAD_FAILED = true;
+    showLoadError();
+    return;
+  }
 
   const rawQ0 = qs.get('q');
   const q0 = (rawQ0 || '').split(/[\r\n]+/).map(s => s.trim()).find(Boolean) || '';
@@ -4628,7 +4652,7 @@ async function boot() {
   if (rawQ0 && q0 !== rawQ0) syncUrl();
   document.getElementById('searchBtn').disabled = false;
 
-  HLMCite.init('./data/cite_config.json');
+  HLMCite.init(`${dataRoot}/cite_config.json`).catch(() => HLMCite.init('./data/cite_config.json'));
   applyLangUI();
   const atList = HLMCite.parseAtList ? HLMCite.parseAtList(location.search) : [];
   const at = atList[0] || HLMCite.parseAt(location.search);     // 引用链接：支持单本或多本 (?at=ed:p:xywh;...)

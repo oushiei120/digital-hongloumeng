@@ -633,6 +633,46 @@ def upload_manifests_to_cos():
         print(f"  [COS] uploaded {key} ({src.stat().st_size/1024:.1f} KB)", flush=True)
 
 
+def upload_data_shards_to_cos():
+    import gzip
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from qcloud_cos import CosConfig, CosS3Client
+    cred_p = Path.home() / ".tencent_cos.json"
+    cfg = json.loads(cred_p.read_text(encoding="utf-8"))
+    cos_cfg = CosConfig(
+        Region=cfg["region"], SecretId=cfg["secret_id"], SecretKey=cfg["secret_key"],
+        Scheme="https", Proxies={"http": "", "https": ""},
+    )
+    client = CosS3Client(cos_cfg)
+    bucket = cfg["bucket"]
+    data_root = OUT_DIR / "data"
+    items = []
+    for name in ("core_meta.json", "cite_config.json", "editions_metadata.json"):
+        p = data_root / name
+        if p.exists():
+            items.append((p, f"guji/data/{name}"))
+    for sub in ("text", "align", "boxes"):
+        for p in sorted((data_root / sub).rglob("*.json")):
+            if not p.name.startswith("._"):
+                items.append((p, f"guji/data/{p.relative_to(data_root).as_posix()}"))
+
+    def _put(it):
+        src, key = it
+        gz = gzip.compress(src.read_bytes(), compresslevel=6)
+        client.put_object(
+            Bucket=bucket, Body=gz, Key=key,
+            ContentType="application/json; charset=utf-8",
+            ContentEncoding="gzip", CacheControl="public, max-age=86400",
+        )
+        return len(gz)
+
+    total_gz = 0
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        for sz in ex.map(_put, items):
+            total_gz += sz
+    print(f"  [COS] uploaded {len(items)} gzipped data shards ({total_gz/1024/1024:.2f} MB)", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--upload-manifests", action="store_true")
