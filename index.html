@@ -674,7 +674,122 @@
   }
   .fb-foot-right { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-  /* ---------- 手机底部切换 ---------- */
+  /* ---------- 首次访问五步气泡引导（参照みんなで翻刻） ---------- */
+  dialog#onboardDialog {
+    border: none; border-radius: 14px; padding: 0;
+    width: min(710px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
+    background: #fff; color: var(--sumi);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42); font-family: var(--sans);
+    overflow: visible;
+  }
+  dialog#onboardDialog::backdrop { background: rgba(15, 13, 11, 0.54); }
+  .ob-shell { position: relative; padding: 30px 28px 20px; border-radius: 14px; background: #fff; overflow-y: auto; max-height: calc(100dvh - 32px); }
+  .ob-close {
+    position: absolute; top: 12px; right: 12px; z-index: 2;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(42, 35, 29, 0.14); background: #fff; color: #6f665c;
+    font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .ob-close:hover { background: #f4efe6; color: var(--sumi); border-color: rgba(42, 35, 29, 0.28); }
+  .ob-stage {
+    display: flex; align-items: center; gap: 22px; min-height: 178px;
+    padding: 4px 4px 8px;
+  }
+  .ob-mascot-col {
+    flex: 0 0 144px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .ob-mascot-svg { width: 136px; height: 136px; display: block; filter: drop-shadow(0 6px 12px rgba(28, 25, 23, 0.10)); }
+  .ob-mascot-name {
+    font-size: 11.5px; color: #7a6f63; letter-spacing: 0.04em;
+    background: #f5efe4; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid rgba(42, 35, 29, 0.08);
+  }
+  .ob-bubble {
+    position: relative; flex: 1; min-width: 0;
+    background: #fcfbf8; border: 1.5px solid rgba(42, 35, 29, 0.16);
+    border-radius: 12px; padding: 18px 20px;
+    box-shadow: 0 4px 16px rgba(28, 25, 23, 0.06);
+  }
+  .ob-bubble::before, .ob-bubble::after {
+    content: ""; position: absolute; top: 50%; width: 0; height: 0; border-style: solid;
+  }
+  .ob-bubble::before {
+    left: -11px; transform: translateY(-50%);
+    border-width: 9px 11px 9px 0; border-color: transparent rgba(42, 35, 29, 0.18) transparent transparent;
+  }
+  .ob-bubble::after {
+    left: -9px; transform: translateY(-50%);
+    border-width: 8px 10px 8px 0; border-color: transparent #fcfbf8 transparent transparent;
+  }
+  .ob-step-title {
+    margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--sumi);
+    font-family: var(--serif); letter-spacing: 0.02em;
+  }
+  .ob-step-text {
+    margin: 0; font-size: 13.8px; line-height: 1.78; color: #37312b;
+  }
+  .ob-step-text p { margin: 0 0 8px; }
+  .ob-step-text p:last-child { margin-bottom: 0; }
+  .ob-step-text strong { color: var(--sumi); }
+  .ob-step-text a { color: var(--cinnabar); text-decoration: underline; text-underline-offset: 2px; }
+  .ob-tag {
+    display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 600;
+    margin: 0 2px; vertical-align: baseline;
+  }
+  .ob-tag.red { background: rgba(168, 50, 40, 0.12); color: #a83228; border: 1px solid rgba(168, 50, 40, 0.35); }
+  .ob-tag.gold { background: rgba(176, 116, 24, 0.14); color: #9a630e; border: 1px solid rgba(176, 116, 24, 0.38); }
+  .ob-tag.blue { background: rgba(37, 99, 235, 0.10); color: #1d4ed8; border: 1px dashed rgba(37, 99, 235, 0.48); }
+  .ob-dots {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    margin: 16px 0 18px;
+  }
+  .ob-dot {
+    width: 24px; height: 24px; border-radius: 50%; border: none;
+    background: #c8c0b4; color: #fff; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s; padding: 0; line-height: 24px; text-align: center;
+  }
+  .ob-dot:hover { background: #9b9082; }
+  .ob-dot.active { background: var(--cinnabar); transform: scale(1.08); box-shadow: 0 2px 6px rgba(168, 50, 40, 0.35); }
+  .ob-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding-top: 12px; border-top: 1px solid rgba(42, 35, 29, 0.10);
+  }
+  .ob-chk-label {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    font-size: 13px; color: #5b5248; user-select: none;
+  }
+  .ob-chk-label input { width: 15px; height: 15px; accent-color: var(--cinnabar); cursor: pointer; }
+  .ob-btns { display: inline-flex; align-items: center; gap: 8px; }
+  .ob-btn {
+    padding: 7px 16px; border-radius: 6px; font-size: 13.2px; font-weight: 500;
+    border: 1px solid rgba(42, 35, 29, 0.22); background: #fff; color: var(--sumi-soft);
+    cursor: pointer; transition: all 0.14s;
+  }
+  .ob-btn:hover:not(:disabled) { border-color: var(--sumi); color: var(--sumi); background: #f6f1e7; }
+  .ob-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .ob-btn.primary { background: var(--cinnabar); border-color: var(--cinnabar); color: #fff; font-weight: 600; }
+  .ob-btn.primary:hover { background: #8e281f; border-color: #8e281f; color: #fff; }
+  @media (max-width: 640px) {
+    .ob-shell { padding: 24px 16px 16px; }
+    .ob-stage { flex-direction: column; gap: 12px; min-height: 0; }
+    .ob-mascot-col { flex: none; }
+    .ob-mascot-svg { width: 92px; height: 92px; }
+    .ob-bubble { width: 100%; padding: 14px 15px; }
+    .ob-bubble::before {
+      top: -11px; left: 50%; transform: translateX(-50%);
+      border-width: 0 9px 11px 9px; border-color: transparent transparent rgba(42, 35, 29, 0.18) transparent;
+    }
+    .ob-bubble::after {
+      top: -9px; left: 50%; transform: translateX(-50%);
+      border-width: 0 8px 10px 8px; border-color: transparent transparent #fcfbf8 transparent;
+    }
+    .ob-step-title { font-size: 15px; }
+    .ob-step-text { font-size: 13px; }
+  }
+
+  /* ---------- 手机端底部拇指逐句跟读条 & 切换栏 ---------- */
+  .m-read-bar { display: none; }
   .mobile-tabs { display: none; }
 
   @media (max-width: 1180px) {
@@ -702,6 +817,25 @@
     .win-nav .hud-btn[data-t="zoomOut"], .win-nav .hud-btn[data-t="zoomIn"] { display: none; }
     .osd-nav-arrow { width: 26px; height: 48px; font-size: 19px; opacity: 0.56; }
     .win-read-bar { left: 36px; right: 36px; font-size: 11px; }
+    .m-read-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-shrink: 0; padding: 5px 10px;
+      background: #1c1917; border-top: 1px solid rgba(198, 173, 138, 0.18);
+    }
+    .m-read-btn {
+      flex: 1; padding: 6px 10px; border-radius: 5px;
+      border: 1px solid rgba(255, 248, 235, 0.18); background: rgba(255, 248, 235, 0.08);
+      color: #efe8dc; font-size: 12.8px; font-weight: 500; text-align: center;
+    }
+    .m-read-btn.primary {
+      background: rgba(168, 50, 40, 0.88); border-color: rgba(217, 83, 72, 0.75);
+      color: #fff; font-weight: 600;
+    }
+    .m-read-step {
+      flex: 0 0 auto; padding: 6px 10px; border-radius: 5px;
+      border: 1px solid rgba(198, 173, 138, 0.24); background: transparent;
+      color: #cbbda6; font-size: 12px; white-space: nowrap;
+    }
     .mobile-tabs { display: flex; flex-shrink: 0; background: #161412; border-top: 1px solid rgba(198, 173, 138, 0.22); padding-bottom: env(safe-area-inset-bottom); }
     .mobile-tabs button {
       flex: 1; border: none; background: transparent; color: #a89e92; font-family: var(--sans); font-size: 13.5px; padding: 12px 6px;
@@ -828,6 +962,11 @@
     <div class="windows-grid cols-auto" id="windowsGrid">
       <div class="stage-placeholder" id="loadingStage" data-tx="loadingData"></div>
     </div>
+    <div class="m-read-bar" id="mobileReadBar">
+      <button type="button" class="m-read-btn" onclick="stepReading(-1)" data-tx="mPrevSent"></button>
+      <button type="button" class="m-read-step" id="mStepSizeBtn" onclick="openShortcutModal()"></button>
+      <button type="button" class="m-read-btn primary" onclick="stepReading(1)" data-tx="mNextSent"></button>
+    </div>
   </main>
 </div>
 
@@ -839,7 +978,10 @@
 <dialog id="helpDialog" aria-labelledby="helpTitle">
   <div class="help-head">
     <h2 id="helpTitle" data-tx="helpTitle"></h2>
-    <button class="sub-btn" onclick="document.getElementById('helpDialog').close()" data-tx="helpClose"></button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" class="sub-btn" onclick="openOnboarding(true)" data-tx="obReplayBtn"></button>
+      <button class="sub-btn" onclick="document.getElementById('helpDialog').close()" data-tx="helpClose"></button>
+    </div>
   </div>
   <div class="help-body" id="helpBody"></div>
 </dialog>
@@ -879,6 +1021,33 @@
   <div class="fb-foot" id="fbFoot"></div>
 </dialog>
 
+<dialog id="onboardDialog" aria-label="Welcome Guide">
+  <div class="ob-shell">
+    <button type="button" class="ob-close" onclick="closeOnboarding(false)" aria-label="Close">×</button>
+    <div class="ob-stage">
+      <div class="ob-mascot-col">
+        <div id="obMascot"></div>
+        <span class="ob-mascot-name" id="obMascotName"></span>
+      </div>
+      <div class="ob-bubble">
+        <h3 class="ob-step-title" id="obTitle"></h3>
+        <div class="ob-step-text" id="obText"></div>
+      </div>
+    </div>
+    <div class="ob-dots" id="obDots"></div>
+    <div class="ob-foot">
+      <label class="ob-chk-label">
+        <input type="checkbox" id="obHideChk" onchange="toggleOnboardHide(this.checked)" />
+        <span id="obHideLabel"></span>
+      </label>
+      <div class="ob-btns">
+        <button type="button" class="ob-btn" id="obPrevBtn" onclick="stepOnboarding(-1)"></button>
+        <button type="button" class="ob-btn primary" id="obNextBtn" autofocus onclick="stepOnboarding(1)"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script>
 const I18N = {
   zh: {
@@ -907,6 +1076,34 @@ const I18N = {
     fbSendErr: "直发失败（可能受当前网络限制），可点击右侧「GitHub 反馈」或「复制反馈文本」。",
     fbNeedMsg: "请先填写具体反馈内容。",
     fbNoEndpoint: "作者尚未配置直发邮箱地址，请点击「GitHub 反馈」或「复制反馈文本」。",
+    mPrevSent: "‹ 上一句", mNextSent: "下一句 ›",
+    mStepFmt: (n) => `${n}字 ⚙`, mStepPage: "整页 ⚙",
+    obReplayBtn: "新手引导",
+    obMascotName: "通灵小石",
+    obHide: "下次不再显示此引导",
+    obPrev: "上一步", obNext: "下一步", obStart: "开始检索",
+    obSteps: [
+      {
+        title: "欢迎来到「数字红楼梦」（ver1.0）！",
+        html: "<p>你好，我是向导<strong>通灵小石</strong>。这里收录了<strong>九部早期《红楼梦》抄本与原刻本影印原页（12,630 页）</strong>，30 秒带你上手跨本查句与学术引证。</p><p>核心原则：<strong>OCR 只负责带路定位，一切异文判断与论文引用，请务必以影印原图为准。</strong></p>"
+      },
+      {
+        title: "一句话跨本查原图，看懂三色定位框",
+        html: "<p>在左上输入框直接输入简/繁体字句即可通检九本，也支持按<strong>回次筛选</strong>及 <code>?</code>、<code>*</code>、<code>NEAR/N</code> 临近检索。</p><p>框色含义：<span class=\"ob-tag red\">红框</span> 字面同字，<span class=\"ob-tag gold\">金框</span> 繁简异体或误识，<span class=\"ob-tag blue\">蓝虚框</span> 经跨本对齐表补回（严重误识也不漏检）。</p>"
+      },
+      {
+        title: "点选主控、联动翻页与 Tab 逐句跟读",
+        html: "<p>点选任意古籍窗口即设为当前主控（红框），点击画面左右箭头或按 <code>←</code> / <code>→</code> 即可翻页；开启顶栏「<strong>联动翻页</strong>（<code>S</code> 键）」后，其余版本会自动跟跳对应页。</p><p>按 <strong><code>Tab</code></strong>（手机端用底部「下一句 ›」）可按自定义字数逐句推进并同步高亮，点 <code>⌨ 快捷键</code> 可自由改键。</p>"
+      },
+      {
+        title: "带题签切片与永不漂移的学术引证",
+        html: "<p>点击左侧「<strong>生成引用</strong>」，自动输出合并简注脚注、Markdown、BibTeX 与固定坐标并观链接（<code>?at=</code>，重开永不错页，且不把 OCR 误识自动写成伪异文）。</p><p>点击任意原页顶栏「<strong>✂ 切片</strong>」，可在浏览器本地一键保存带版本页码题签的高清对比 PNG。</p>"
+      },
+      {
+        title: "四语手册、开源共享与勘误反馈",
+        html: "<p>需要完整图示与动态操作演示，可随时点右上角 <a href=\"manual.html?lang=zh\" target=\"_blank\" rel=\"noopener\">使用手册 ↗</a>（含九种底本核验说明与《缘起小记》）。</p><p>本平台完全免费开放，底层文本仍是机器初稿。发现错字或有建议，欢迎点左下角「<strong>✉ 意见反馈</strong>」直发作者或前往公开讨论区！</p>"
+      }
+    ],
     help: "快速说明",
     manualLink: "使用手册 ↗",
     resizerTip: "拖拽调整左栏宽度（双击复位）",
@@ -1119,6 +1316,34 @@ const I18N = {
     fbSendErr: "直傳失敗，可點擊「GitHub 回報」或「複製回饋內容」。",
     fbNeedMsg: "請先填寫具體回饋內容。",
     fbNoEndpoint: "作者尚未設定直傳信箱，請使用「GitHub 回報」或「複製回饋內容」。",
+    mPrevSent: "‹ 上一句", mNextSent: "下一句 ›",
+    mStepFmt: (n) => `${n}字 ⚙`, mStepPage: "整頁 ⚙",
+    obReplayBtn: "新手導覽",
+    obMascotName: "通靈小石",
+    obHide: "下次不再顯示此導覽",
+    obPrev: "上一步", obNext: "下一步", obStart: "開始檢索",
+    obSteps: [
+      {
+        title: "歡迎來到「數字紅樓夢」（ver1.0）！",
+        html: "<p>你好，我是導覽員<strong>通靈小石</strong>。這裡收錄了<strong>九部早期《紅樓夢》抄本與原刻本影印原頁（12,630 頁）</strong>，30 秒帶你上手跨本查句與學術引證。</p><p>核心原則：<strong>OCR 只負責帶路定位，一切異文判斷與論文引用，請務必以影印原圖為準。</strong></p>"
+      },
+      {
+        title: "一句話跨本查原圖，看懂三色定位框",
+        html: "<p>於左上輸入簡／繁體字句即可通檢九本，亦支援按<strong>回次篩選</strong>及 <code>?</code>、<code>*</code>、<code>NEAR/N</code> 臨近檢索。</p><p>框色含義：<span class=\"ob-tag red\">紅框</span> 字面同字，<span class=\"ob-tag gold\">金框</span> 繁簡異體或誤識，<span class=\"ob-tag blue\">藍虛框</span> 依跨本對齊表補回（嚴重誤識亦不漏檢）。</p>"
+      },
+      {
+        title: "點選主控、聯動翻頁與 Tab 逐句跟讀",
+        html: "<p>點選任意古籍視窗即設為主控（紅框），點擊畫面左右箭頭或按 <code>←</code> / <code>→</code> 即可翻頁；開啟頂欄「<strong>聯動翻頁</strong>（<code>S</code> 鍵）」後，其餘版本會自動跟跳對應頁。</p><p>按 <strong><code>Tab</code></strong>（手機端點底部「下一句 ›」）可依自訂字數逐句推進並同步高亮度標示，點 <code>⌨ 快速鍵</code> 可自由改鍵。</p>"
+      },
+      {
+        title: "帶題籤切片與永不漂移的學術引證",
+        html: "<p>點擊左側「<strong>產生引用</strong>」，自動輸出合併出處簡註、Markdown、BibTeX 與固定座標併觀連結（<code>?at=</code>，重開永不錯頁，且不將 OCR 誤識自動判成偽異文）。</p><p>點擊任意原頁頂欄「<strong>✂ 切片</strong>」，即可在瀏覽器本地一鍵儲存帶版本頁碼題籤的高清 PNG。</p>"
+      },
+      {
+        title: "四語手冊、開源共享與勘誤回饋",
+        html: "<p>想看完整圖示與循環動作影片，可隨時點擊右上角 <a href=\"manual.html?lang=zh-Hant\" target=\"_blank\" rel=\"noopener\">使用手冊 ↗</a>（含九種底本核驗說明與《緣起小記》）。</p><p>本平台完全免費開放，底層文字目前仍為機器初稿。發現錯字或有建議，歡迎點左下角「<strong>✉ 意見回饋</strong>」寄信給作者或至公開討論區交流！</p>"
+      }
+    ],
     help: "快速說明",
     manualLink: "使用手冊 ↗",
     resizerTip: "拖曳調整左欄寬度（雙擊復位）",
@@ -1329,6 +1554,34 @@ const I18N = {
     fbSendErr: "直接送信できませんでした。GitHub 報告またはコピーをご利用ください。",
     fbNeedMsg: "報告内容をご入力ください。",
     fbNoEndpoint: "メール送信先が未設定のため、GitHub 報告またはコピーをご利用ください。",
+    mPrevSent: "‹ 前の句", mNextSent: "次の句 ›",
+    mStepFmt: (n) => `${n}字 ⚙`, mStepPage: "1頁 ⚙",
+    obReplayBtn: "使い方ガイド",
+    obMascotName: "通霊小石",
+    obHide: "次回以降このダイアログを表示しない",
+    obPrev: "戻る", obNext: "次へ", obStart: "検索を始める",
+    obSteps: [
+      {
+        title: "ようこそ「デジタル紅楼夢」（ver1.0）へ！",
+        html: "<p>案内役の<strong>通霊小石</strong>です。清代早期の鈔本・原刊本<strong>9 種・計 12,630 葉の影印原本</strong>を横断検索できる研究プラットフォームの使い方を 30 秒でご案内します。</p><p>基本原則：<strong>OCR は位置特定のための案内役です。異文の判断や論文引用は必ず影印原本をご確認ください。</strong></p>"
+      },
+      {
+        title: "一文入力で諸本を横断検索、3 色の字枠の見方",
+        html: "<p>左上の検索欄に簡体・繁体・日本の新字体で語句を入力すると 9 本を横断検索でき、<strong>回次絞込</strong>や <code>?</code>・<code>*</code>・<code>NEAR/N</code> にも対応します。</p><p>枠の意味：<span class=\"ob-tag red\">朱枠</span> 完全一致、<span class=\"ob-tag gold\">金枠</span> 異体字・誤読差、<span class=\"ob-tag blue\">青破線枠</span> 諸本対位表による補完（深刻な OCR 誤読も回収）。</p>"
+      },
+      {
+        title: "主軸指定・連動頁送り・Tab 逐句読み",
+        html: "<p>任意の原本窓をクリックすると主軸（赤枠）になり、左右の矢印や <code>←</code> / <code>→</code> で頁送りできます。上部の「<strong>連動送り</strong>（<code>S</code> キー）」をオンにすると他版本も自動追従します。</p><p><strong><code>Tab</code></strong>（スマホは下部「次の句 ›」）で設定字数ごとに逐句送り・他本同期ハイライトが可能。<code>⌨ キー設定</code> から単一キー変更も自由です。</p>"
+      },
+      {
+        title: "出典キャプション付き切り抜きと座標固定引用",
+        html: "<p>「<strong>引用を作成</strong>」を押すと、OCR を自動で異文扱いしない統合脚注や座標固定リンク（<code>?at=</code>・再読込しても頁がずれない）を即座に生成します。</p><p>各窓の「<strong>✂ 切抜</strong>」から版本名・頁順入りの高精細 PNG をブラウザ内だけで保存できます。</p>"
+      },
+      {
+        title: "4 言語マニュアル・オープンソース・ご報告",
+        html: "<p>詳しい手順や動作デモ動画、9 種の底本書誌・制作小記は右上の <a href=\"manual.html?lang=ja\" target=\"_blank\" rel=\"noopener\">マニュアル ↗</a> をご覧ください。</p><p>本サイトは完全無料・公開の試作初稿です。誤読のご報告やご提案は左下の「<strong>✉ フィードバック</strong>」または公開掲示板までぜひお寄せください！</p>"
+      }
+    ],
     help: "クイック",
     manualLink: "マニュアル ↗",
     resizerTip: "ドラッグで左欄の幅を調整（ダブルクリックで戻す）",
@@ -1541,6 +1794,34 @@ const I18N = {
     fbSendErr: "Direct send failed; please use GitHub Issue or Copy Report.",
     fbNeedMsg: "Please enter your feedback first.",
     fbNoEndpoint: "Direct email endpoint not yet configured; please use GitHub Issue or Copy Report.",
+    mPrevSent: "‹ Prev", mNextSent: "Next ›",
+    mStepFmt: (n) => `${n} ch ⚙`, mStepPage: "1 leaf ⚙",
+    obReplayBtn: "Tour Guide",
+    obMascotName: "Little Jade Stone",
+    obHide: "Don't show this guide again",
+    obPrev: "Back", obNext: "Next", obStart: "Start Searching",
+    obSteps: [
+      {
+        title: "Welcome to Digital Hongloumeng (ver1.0)!",
+        html: "<p>Hello! I'm <strong>Little Jade Stone</strong>, your guide to searching and collating <strong>9 early Qing-dynasty manuscript and movable-type editions (12,630 facsimile leaves)</strong> in 30 seconds.</p><p>Core principle: <strong>OCR only guides you to the leaf—always verify readings and textual variants directly on the facsimile image.</strong></p>"
+      },
+      {
+        title: "Search Across 9 Witnesses & Read the 3 Box Colors",
+        html: "<p>Type Simplified, Traditional, or Japanese characters in the search box—chapter filters, wildcards (<code>?</code>, <code>*</code>), and proximity (<code>NEAR/N</code>) are built in.</p><p>Box legend: <span class=\"ob-tag red\">Red</span> exact match, <span class=\"ob-tag gold\">Gold</span> variant glyph or OCR mismatch, <span class=\"ob-tag blue\">Blue dashed</span> cross-edition aligned fallback (recovering heavy OCR misreads).</p>"
+      },
+      {
+        title: "Synced Page Turning & Tab Step-Reading",
+        html: "<p>Click any facsimile window to make it active (red frame), turn leaves with the side arrows or <code>←</code> / <code>→</code>, and toggle <strong>Sync</strong> (<code>S</code>) so all other editions follow automatically.</p><p>Press <strong><code>Tab</code></strong> (or tap “Next ›” at the bottom on mobile) to advance clause-by-clause with synced highlights. Customize any key via <code>⌨ Keys</code>.</p>"
+      },
+      {
+        title: "Captioned Clips & Drift-Free Citations",
+        html: "<p>Click <strong>Cite</strong> to generate merged footnotes, Markdown, BibTeX, and fixed-coordinate links (<code>?at=</code>) that always reopen the exact leaf—without asserting raw OCR as textual variants.</p><p>Click <strong>✂ Clip</strong> on any leaf to save a captioned high-resolution PNG entirely in your browser.</p>"
+      },
+      {
+        title: "4-Language Guide, Open Source & Feedback",
+        html: "<p>For illustrated demos, edition provenance notes, and the origin note, open the <a href=\"manual.html?lang=en\" target=\"_blank\" rel=\"noopener\">User Guide ↗</a> in the top bar anytime.</p><p>This open platform uses an unproofread machine-OCR draft. Spot an error or have an idea? Click <strong>✉ Feedback</strong> in the bottom-left footer or join GitHub Discussions!</p>"
+      }
+    ],
     help: "Quick Help",
     manualLink: "User Guide ↗",
     resizerTip: "Drag to resize left panel (double-click to reset)",
@@ -3502,9 +3783,11 @@ function applyLangUI() {
   document.getElementById('proxTermInput').placeholder = t.proxPlaceholder;
   document.getElementById('boxBtn').textContent = SHOW_BOXES ? t.boxOn : t.boxOff;
   updateSyncBtn();
+  updateMobileReadBar();
   refreshActiveBadges();
   if (document.getElementById('kbDialog')?.open) renderShortcutModal();
   if (document.getElementById('feedbackDialog')?.open) renderFeedbackModal();
+  if (document.getElementById('onboardDialog')?.open) renderOnboarding();
   if (window.HLMEditionInfo) HLMEditionInfo.setLang(LANG);
   updateStageCaption();
   updateComparisonNav();
@@ -3808,7 +4091,163 @@ let READ_SEQ = 0;
 function saveKbCfg() {
   try { localStorage.setItem(KB_STORAGE_KEY, JSON.stringify(KB_CFG)); } catch (e) {}
   refreshArrowTips();
+  updateMobileReadBar();
 }
+
+function updateMobileReadBar() {
+  const btn = document.getElementById('mStepSizeBtn');
+  if (!btn) return;
+  const t = I18N[LANG];
+  btn.textContent = KB_CFG.stepMode === 'page' ? t.mStepPage : t.mStepFmt(KB_CFG.stepChars);
+}
+
+/* ---------- 首次访问五步引导（通灵小石向导） ---------- */
+const ONBOARD_HIDE_KEY = 'hlm_onboard_hide_v1';
+let OB_STEP = 0;
+
+function mascotSvg(step) {
+  // 温润通灵小石（扁平古典矢量风，随步骤变换小道具与神态）
+  const baseBody = `
+    <defs>
+      <radialGradient id="jadeG" cx="38%" cy="30%" r="68%">
+        <stop offset="0%" stop-color="#f7f4e9"/>
+        <stop offset="62%" stop-color="#e3eadb"/>
+        <stop offset="100%" stop-color="#c6d3be"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="72" cy="126" rx="34" ry="6.5" fill="rgba(28,25,23,0.10)"/>
+    <!-- 朱红盘长丝绦结 -->
+    <path d="M72 24 C64 10, 52 14, 59 23 C63 28, 72 24, 72 24 Z" fill="#a83228"/>
+    <path d="M72 24 C80 10, 92 14, 85 23 C81 28, 72 24, 72 24 Z" fill="#a83228"/>
+    <circle cx="72" cy="24" r="4.5" fill="#c43d31" stroke="#7d1f17" stroke-width="1.4"/>
+    <path d="M68 27 Q62 35 61 42 M76 27 Q82 35 83 42" stroke="#a83228" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <!-- 温润玉石本体 -->
+    <path d="M72 28 C100 28, 114 48, 114 78 C114 106, 97 121, 72 121 C47 121, 30 106, 30 78 C30 48, 44 28, 72 28 Z" fill="url(#jadeG)" stroke="#3c352e" stroke-width="2.6"/>
+    <path d="M72 35 C94 35, 106 52, 106 78 C106 101, 92 114, 72 114 C52 114, 38 101, 38 78 C38 52, 50 35, 72 35 Z" fill="none" stroke="rgba(176,116,24,0.34)" stroke-width="1.3" stroke-dasharray="3 3"/>
+    <!-- 脸颊微红 -->
+    <ellipse cx="47" cy="83" rx="6" ry="3.4" fill="rgba(168,50,40,0.20)"/>
+    <ellipse cx="97" cy="83" rx="6" ry="3.4" fill="rgba(168,50,40,0.20)"/>
+    <!-- 小眼睛与神态 -->
+    <circle cx="57" cy="72" r="5.2" fill="#2c2620"/>
+    <circle cx="87" cy="72" r="5.2" fill="#2c2620"/>
+    <circle cx="55.4" cy="70.2" r="1.8" fill="#fff"/>
+    <circle cx="85.4" cy="70.2" r="1.8" fill="#fff"/>
+    <path d="M65 86 Q72 93 79 86" fill="none" stroke="#3c352e" stroke-width="2.3" stroke-linecap="round"/>
+  `;
+  let prop = '';
+  if (step === 0) {
+    // 欢迎：额间小朱印「石」
+    prop = `<rect x="63" y="42" width="18" height="18" rx="3.5" fill="#a83228"/>
+            <text x="72" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#faf7f1" font-family="serif">石</text>`;
+  } else if (step === 1) {
+    // 检索与三色框：小金丝眼镜 + 三色色标
+    prop = `<circle cx="57" cy="72" r="10" fill="none" stroke="#b07418" stroke-width="2"/>
+            <circle cx="87" cy="72" r="10" fill="none" stroke="#b07418" stroke-width="2"/>
+            <line x1="67" y1="72" x2="77" y2="72" stroke="#b07418" stroke-width="2"/>
+            <rect x="46" y="100" width="14" height="7" rx="2" fill="#a83228"/>
+            <rect x="65" y="100" width="14" height="7" rx="2" fill="#c78a1e"/>
+            <rect x="84" y="100" width="14" height="7" rx="2" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="2.5 1.8"/>`;
+  } else if (step === 2) {
+    // 联动与逐句：底部迷你并观双卷
+    prop = `<rect x="44" y="96" width="24" height="17" rx="2" fill="#faf7f1" stroke="#3c352e" stroke-width="1.6"/>
+            <line x1="59" y1="99" x2="59" y2="110" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="76" y="96" width="24" height="17" rx="2" fill="#faf7f1" stroke="#3c352e" stroke-width="1.6"/>
+            <line x1="91" y1="99" x2="91" y2="110" stroke="#2563eb" stroke-width="2.6" stroke-dasharray="3 2" stroke-linecap="round"/>
+            <path d="M68 104 L76 104" stroke="#a83228" stroke-width="2" stroke-linecap="round"/>`;
+  } else if (step === 3) {
+    // 切片与引证：右下小朱印与坐标签
+    prop = `<rect x="86" y="92" width="26" height="24" rx="4" fill="#fff" stroke="#a83228" stroke-width="2"/>
+            <text x="99" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#a83228" font-family="monospace">at=</text>
+            <rect x="63" y="42" width="18" height="18" rx="3.5" fill="#a83228"/>
+            <text x="72" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#faf7f1" font-family="serif">印</text>`;
+  } else {
+    // 开源与反馈：小信封
+    prop = `<rect x="52" y="95" width="40" height="24" rx="3.5" fill="#fff" stroke="#3c352e" stroke-width="1.8"/>
+            <path d="M53 97 L72 110 L91 97" fill="none" stroke="#a83228" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="72" cy="109" r="3.2" fill="#a83228"/>`;
+  }
+  return `<svg class="ob-mascot-svg" viewBox="0 0 144 138" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${baseBody}${prop}</svg>`;
+}
+
+function openOnboarding(forceReplay = false) {
+  const helpDlg = document.getElementById('helpDialog');
+  if (helpDlg && helpDlg.open) helpDlg.close();
+  if (forceReplay) OB_STEP = 0;
+  renderOnboarding();
+  const dlg = document.getElementById('onboardDialog');
+  if (dlg && !dlg.open) {
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+}
+
+function renderOnboarding() {
+  const t = I18N[LANG];
+  const steps = t.obSteps || [];
+  if (!steps.length) return;
+  OB_STEP = Math.max(0, Math.min(steps.length - 1, OB_STEP));
+  const cur = steps[OB_STEP];
+  const mEl = document.getElementById('obMascot');
+  if (mEl) mEl.innerHTML = mascotSvg(OB_STEP);
+  const nameEl = document.getElementById('obMascotName');
+  if (nameEl) nameEl.textContent = t.obMascotName;
+  const titleEl = document.getElementById('obTitle');
+  if (titleEl) titleEl.textContent = cur.title;
+  const textEl = document.getElementById('obText');
+  if (textEl) textEl.innerHTML = cur.html;
+  const dotsEl = document.getElementById('obDots');
+  if (dotsEl) {
+    dotsEl.innerHTML = steps.map((_, i) =>
+      `<button type="button" class="ob-dot ${i === OB_STEP ? 'active' : ''}" onclick="goOnboarding(${i})" aria-label="Step ${i + 1}">${i + 1}</button>`
+    ).join('');
+  }
+  const chk = document.getElementById('obHideChk');
+  const lbl = document.getElementById('obHideLabel');
+  if (lbl) lbl.textContent = t.obHide;
+  if (chk) {
+    try { chk.checked = localStorage.getItem(ONBOARD_HIDE_KEY) === '1'; } catch (e) {}
+  }
+  const prevBtn = document.getElementById('obPrevBtn');
+  const nextBtn = document.getElementById('obNextBtn');
+  if (prevBtn) { prevBtn.textContent = t.obPrev; prevBtn.disabled = OB_STEP === 0; }
+  if (nextBtn) { nextBtn.textContent = (OB_STEP === steps.length - 1) ? t.obStart : t.obNext; }
+}
+
+function goOnboarding(idx) {
+  OB_STEP = idx;
+  renderOnboarding();
+}
+
+function stepOnboarding(delta) {
+  const steps = (I18N[LANG].obSteps || []);
+  const next = OB_STEP + delta;
+  if (next >= steps.length) {
+    closeOnboarding(true);
+    return;
+  }
+  if (next < 0) return;
+  OB_STEP = next;
+  renderOnboarding();
+}
+
+function toggleOnboardHide(checked) {
+  try { localStorage.setItem(ONBOARD_HIDE_KEY, checked ? '1' : '0'); } catch (e) {}
+}
+
+function closeOnboarding(markDone) {
+  if (markDone) {
+    try { localStorage.setItem(ONBOARD_HIDE_KEY, '1'); } catch (e) {}
+  }
+  const dlg = document.getElementById('onboardDialog');
+  if (dlg && dlg.open) dlg.close();
+}
+
+document.getElementById('onboardDialog')?.addEventListener('click', (e) => {
+  if (e.target.id === 'onboardDialog') closeOnboarding(false);
+});
+document.getElementById('onboardDialog')?.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepOnboarding(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stepOnboarding(-1); }
+});
 
 function normalizeKeyToken(e) {
   const k = e.key;
@@ -4680,6 +5119,13 @@ async function boot() {
   }
   if (atList.length) openCitedLeaf(atList);
   else if (at) openCitedLeaf(at);
+
+  // 首次访问主页时弹出五步向导（通过 ?at= / ?q= / ?ed= 引用深链直达或嵌入 iframe 时绝不打扰）
+  let obHidden = false;
+  try { obHidden = localStorage.getItem(ONBOARD_HIDE_KEY) === '1'; } catch (e) {}
+  if (!obHidden && !at && !q0 && !initEd && window.parent === window) {
+    setTimeout(() => openOnboarding(false), 450);
+  }
 }
 
 function renderWitnessPills() {
