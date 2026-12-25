@@ -1979,11 +1979,49 @@ function getBox(flat, idx) {
   return [flat[b] || 0, flat[b + 1] || 0, flat[b + 2] || 0, flat[b + 3] || 0];
 }
 
+// Python 端字框、回界与分段坐标均按 Unicode 码点计数；为含扩展区汉字（代理对）的页流建立 UTF-16 ↔ 码点精确映射
+function buildCodepointMaps(str, cpArr) {
+  if (str.length === cpArr.length) return null;
+  const u16ToCp = new Int32Array(str.length + 1);
+  const cpToU16 = new Int32Array(cpArr.length + 1);
+  let u16 = 0;
+  for (let cp = 0; cp < cpArr.length; cp++) {
+    cpToU16[cp] = u16;
+    const w = cpArr[cp].length;
+    u16ToCp[u16] = cp;
+    if (w === 2) u16ToCp[u16 + 1] = cp;
+    u16 += w;
+  }
+  cpToU16[cpArr.length] = u16;
+  u16ToCp[str.length] = cpArr.length;
+  return { u16ToCp, cpToU16 };
+}
+
+function streamU16ToCp(st, u16Pos) {
+  if (!st.normMap) return u16Pos;
+  return st.normMap.u16ToCp[Math.max(0, Math.min(st.norm.length, u16Pos))];
+}
+
+function streamCpToU16(st, cpPos) {
+  if (!st.normMap) return cpPos;
+  return st.normMap.cpToU16[Math.max(0, Math.min(st.cpLen, cpPos))];
+}
+
+function streamOrigSlice(st, cpStart, cpEnd) {
+  const s = Math.max(0, Math.min(st.cpLen, cpStart));
+  const e = Math.max(s, Math.min(st.cpLen, cpEnd));
+  if (!st.origMap) return st.orig.slice(s, e);
+  return st.orig.slice(st.origMap.cpToU16[s], st.origMap.cpToU16[e]);
+}
+
 function hydratePageEntry(edId, r, idx) {
   const norm = normStr(r[4]);
+  const normArr = Array.from(norm);
+  const origArr = Array.from(r[5]);
+  const len = normArr.length;
   const bgs = new Set();
-  for (let i = 0; i < norm.length - 1; i++) bgs.add(norm.slice(i, i + 2));
-  const pgObj = { pno: r[0], w: r[1], h: r[2], banxin: r[3], norm, orig: r[5], flat: [], bigrams: bgs };
+  for (let i = 0; i < len - 1; i++) bgs.add(normArr[i] + normArr[i + 1]);
+  const pgObj = { pno: r[0], w: r[1], h: r[2], banxin: r[3], norm, orig: r[5], normArr, origArr, len, flat: [], bigrams: bgs };
   PAGE_BY_NO[`${edId}:${r[0]}`] = { idx, pg: pgObj };
   return pgObj;
 }
@@ -2185,11 +2223,11 @@ function chRelPos(edId, ch, pno) {
 }
 
 function ctxBigrams(ctxL, ctxR) {
-  const nl = normStr(ctxL || '');
-  const nr = normStr(ctxR || '');
+  const nl = Array.from(normStr(ctxL || ''));
+  const nr = Array.from(normStr(ctxR || ''));
   const bg = new Set();
-  for (const s of [nl, nr]) {
-    for (let i = 0; i < s.length - 1; i++) bg.add(s.slice(i, i + 2));
+  for (const arr of [nl, nr]) {
+    for (let i = 0; i < arr.length - 1; i++) bg.add(arr[i] + arr[i + 1]);
   }
   return bg;
 }
@@ -2221,48 +2259,61 @@ function makeGroupTitle(sampleHit) {
   return l.slice(-takeL) + m + r.slice(0, takeR);
 }
 
+function pageChapterSpans(edId, pg) {
+  const plen = pg.len;
+  if (!plen) return [];
+  const cStart = getChapter(edId, pg.pno, 0);
+  const cEnd = getChapter(edId, pg.pno, plen - 1);
+  if (cStart === cEnd) return [{ ch: cStart, start: 0, end: plen }];
+  const chRows = (BUNDLE && BUNDLE.chapters && BUNDLE.chapters[edId]) || [];
+  const cuts = [];
+  for (const [ch, sp, sc] of chRows) {
+    if (sp === pg.pno && sc > 0 && sc < plen) cuts.push(sc);
+  }
+  cuts.sort((a, b) => a - b);
+  const spans = [];
+  let pos = 0;
+  for (const cut of cuts) {
+    if (cut > pos) {
+      spans.push({ ch: getChapter(edId, pg.pno, pos), start: pos, end: cut });
+      pos = cut;
+    }
+  }
+  if (pos < plen) spans.push({ ch: getChapter(edId, pg.pno, pos), start: pos, end: plen });
+  return spans;
+}
+
 function buildChapterStreams(edId) {
   const pages = PAGES_INDEX[edId] || [];
-  const chRows = (BUNDLE && BUNDLE.chapters && BUNDLE.chapters[edId]) || [];
   const streams = [];
   let cur = null;
 
   function pushSpan(ch, pg, start, end) {
     if (end <= start) return;
     if (!cur || cur.ch !== ch || (ch === 0 && cur.lastPno !== pg.pno - 1 && cur.lastPno !== pg.pno)) {
-      cur = { ch, norm: '', orig: '', chunks: [], lastPno: pg.pno };
+      cur = { ch, norm: '', orig: '', cpLen: 0, _normParts: [], _origParts: [], chunks: [], lastPno: pg.pno };
       streams.push(cur);
     }
-    const offset = cur.norm.length;
-    cur.norm += pg.norm.slice(start, end);
-    cur.orig += pg.orig.slice(start, end);
+    const offset = cur.cpLen;
+    cur._normParts.push(pg.normArr.slice(start, end).join(''));
+    cur._origParts.push(pg.origArr.slice(start, end).join(''));
     cur.chunks.push({ pg, start, end, offset });
+    cur.cpLen += (end - start);
     cur.lastPno = pg.pno;
   }
 
   for (const pg of pages) {
-    const plen = pg.norm.length;
-    if (!plen) continue;
-    const cStart = getChapter(edId, pg.pno, 0);
-    const cEnd = getChapter(edId, pg.pno, plen - 1);
-    if (cStart === cEnd) {
-      pushSpan(cStart, pg, 0, plen);
-      continue;
+    for (const sp of pageChapterSpans(edId, pg)) {
+      pushSpan(sp.ch, pg, sp.start, sp.end);
     }
-    // 页内跨回分界：按 chapters 表拆分（如共享叶）
-    const cuts = [];
-    for (const [ch, sp, sc] of chRows) {
-      if (sp === pg.pno && sc > 0 && sc < plen) cuts.push(sc);
-    }
-    cuts.sort((a, b) => a - b);
-    let pos = 0;
-    for (const cut of cuts) {
-      if (cut > pos) {
-        pushSpan(getChapter(edId, pg.pno, pos), pg, pos, cut);
-        pos = cut;
-      }
-    }
-    if (pos < plen) pushSpan(getChapter(edId, pg.pno, pos), pg, pos, plen);
+  }
+  for (const st of streams) {
+    st.norm = st._normParts.join('');
+    st.orig = st._origParts.join('');
+    delete st._normParts;
+    delete st._origParts;
+    st.normMap = (st.norm.length !== st.cpLen) ? buildCodepointMaps(st.norm, Array.from(st.norm)) : null;
+    st.origMap = (st.orig.length !== st.cpLen) ? buildCodepointMaps(st.orig, Array.from(st.orig)) : null;
   }
   return streams;
 }
@@ -2283,9 +2334,9 @@ function streamPosToPage(stream, pos) {
 
 function windowExcluded(stream, lo, hi, normExcludes, radius = 50) {
   if (!normExcludes || !normExcludes.length) return false;
-  const s = Math.max(0, lo - radius);
-  const e = Math.min(stream.norm.length, hi + radius);
-  const win = stream.norm.slice(s, e);
+  const sU16 = streamCpToU16(stream, Math.max(0, lo - radius));
+  const eU16 = streamCpToU16(stream, Math.min(stream.cpLen, hi + radius));
+  const win = stream.norm.slice(sU16, eU16);
   return normExcludes.some(ex => ex && win.includes(ex));
 }
 
@@ -2296,14 +2347,14 @@ function pagePosExcluded(edId, pno, charStart, charEnd, normExcludes, radius = 5
     for (const c of st.chunks) {
       if (c.pg.pno === pno && charStart >= c.start && charStart < c.end) {
         const lo = c.offset + (charStart - c.start);
-        const hi = Math.min(st.norm.length, lo + Math.max(1, (charEnd || (charStart + 1)) - charStart));
+        const hi = Math.min(st.cpLen, lo + Math.max(1, (charEnd || (charStart + 1)) - charStart));
         return windowExcluded(st, lo, hi, normExcludes, radius);
       }
     }
   }
   const ent = PAGE_BY_NO[`${edId}:${pno}`];
   if (!ent) return false;
-  const win = ent.pg.norm.slice(Math.max(0, charStart - radius), Math.min(ent.pg.norm.length, Math.max(charEnd, charStart + 1) + radius));
+  const win = ent.pg.normArr.slice(Math.max(0, charStart - radius), Math.min(ent.pg.len, Math.max(charEnd, charStart + 1) + radius)).join('');
   return normExcludes.some(ex => ex && win.includes(ex));
 }
 
@@ -2332,7 +2383,7 @@ function packStreamHit(edMeta, stream, lo, hi, charMetaFn, score, extra = {}) {
   for (const item of mapped) {
     if (item.pg.pno !== bestPno) continue;
     const xywh = getBox(targetPg.flat, item.k);
-    cBoxes.push(Object.assign({ c: targetPg.orig[item.k], xywh, _p: targetPg.pno, _k: item.k }, item.meta));
+    cBoxes.push(Object.assign({ c: targetPg.origArr[item.k] || '', xywh, _p: targetPg.pno, _k: item.k }, item.meta));
     if (item.k < minK) minK = item.k;
     if (item.k + 1 > maxK) maxK = item.k + 1;
   }
@@ -2359,9 +2410,9 @@ function packStreamHit(edMeta, stream, lo, hi, charMetaFn, score, extra = {}) {
     char_start: minK < 1e9 ? minK : 0,
     char_end: maxK > 0 ? maxK : cBoxes.length,
     score: Math.round(score * 100) / 100,
-    context_left: stream.orig.slice(Math.max(0, lo - 12), lo),
-    matched_text: stream.orig.slice(lo, hi),
-    context_right: stream.orig.slice(hi, hi + 14),
+    context_left: streamOrigSlice(stream, lo - 12, lo),
+    matched_text: streamOrigSlice(stream, lo, hi),
+    context_right: streamOrigSlice(stream, hi, hi + 14),
     canvas_w: targetPg.w,
     canvas_h: targetPg.h,
     region_xywh: rxywh,
@@ -2415,7 +2466,7 @@ function clusterHitsIntoComparisons(hitsByEd, opts = {}) {
   const allowAlign = opts.allowAlign !== false;
   const normExcludes = opts.normExcludes || [];
   const baseEd = (opts.baseEd && opts.baseEd !== 'auto' && selectedEdIds.includes(opts.baseEd)) ? opts.baseEd : 'auto';
-  const refQLen = Math.max(2, normStr(opts.refQuery || opts.query || '').length);
+  const refQLen = Math.max(2, Array.from(normStr(opts.refQuery || opts.query || '')).length);
 
   // 预计算每个命中的上下文双字与章内相对位置
   for (const edId of selectedEdIds) {
@@ -2679,7 +2730,14 @@ function parseWildcardTokens(rawStr) {
     if (!buf) return;
     const rawClean = buf.replace(PUNCT_RE, '');
     const norm = normStr(buf);
-    if (norm) tokens.push({ kind: 'lit', norm, rawClean: rawClean.length === norm.length ? rawClean : norm });
+    const normArr = Array.from(norm);
+    const rawCleanArr = Array.from(rawClean);
+    if (normArr.length) tokens.push({
+      kind: 'lit',
+      norm,
+      normArr,
+      rawCleanArr: rawCleanArr.length === normArr.length ? rawCleanArr : normArr
+    });
     buf = '';
   }
 
@@ -2704,7 +2762,7 @@ function parseWildcardTokens(rawStr) {
   }
   flushBuf();
   if (!hasWild) return null;
-  const litLen = tokens.reduce((acc, t) => acc + (t.kind === 'lit' ? t.norm.length : 0), 0);
+  const litLen = tokens.reduce((acc, t) => acc + (t.kind === 'lit' ? t.normArr.length : 0), 0);
   return { tokens, litLen };
 }
 
@@ -2758,7 +2816,8 @@ function pageExcluded(pg, normExcludes) {
   return !!(normExcludes && normExcludes.length && normExcludes.some(ex => pg.norm.includes(ex)));
 }
 
-function findTermSpans(hay, rawTerm) {
+function findTermSpans(st, rawTerm) {
+  const hay = st.norm;
   const wc = parseWildcardTokens(rawTerm);
   const out = [];
   if (wc && wc.litLen >= 1) {
@@ -2768,10 +2827,10 @@ function findTermSpans(hay, rawTerm) {
       return `.{0,${t.max}}?`;
     }).join('');
     let re;
-    try { re = new RegExp(pat, 'g'); } catch (e) { return out; }
+    try { re = new RegExp(pat, 'gu'); } catch (e) { return out; }
     let m;
     while ((m = re.exec(hay)) !== null) {
-      out.push([m.index, m.index + m[0].length]);
+      out.push([streamU16ToCp(st, m.index), streamU16ToCp(st, m.index + m[0].length)]);
       if (out.length >= 400) break;
       if (m[0].length === 0) re.lastIndex = m.index + 1;
     }
@@ -2784,7 +2843,7 @@ function findTermSpans(hay, rawTerm) {
   while (true) {
     const idx = hay.indexOf(needle, pos);
     if (idx === -1) break;
-    out.push([idx, idx + nl]);
+    out.push([streamU16ToCp(st, idx), streamU16ToCp(st, idx + nl)]);
     if (out.length >= 400) break;
     pos = idx + Math.max(1, nl);
   }
@@ -2795,28 +2854,30 @@ function searchInEdition(edId, query, maxHits = 24, normExcludes = []) {
   const pages = PAGES_INDEX[edId] || [];
   const streams = CHAPTER_STREAMS[edId] || [];
   const qNorm = normStr(query);
-  const qLen = qNorm.length;
+  const qNormArr = Array.from(qNorm);
+  const qLen = qNormArr.length;
   if (qLen < 2 || !pages.length) return [];
 
   const edMeta = BUNDLE.editions.find(e => e.ed_id === edId);
   const hits = [];
 
   if (qLen <= 5) {
-    const qClean = query.replace(PUNCT_RE, '');
+    const qCleanArr = Array.from(query.replace(PUNCT_RE, ''));
     for (const st of streams) {
       if (CH_FILTER > 0 && !chaptersCompatible(st.ch, CH_FILTER)) continue;
       let pos = 0;
       while (true) {
-        const f = st.norm.indexOf(qNorm, pos);
-        if (f === -1) break;
+        const fU16 = st.norm.indexOf(qNorm, pos);
+        if (fU16 === -1) break;
+        const f = streamU16ToCp(st, fU16);
         const endI = f + qLen;
         if (!windowExcluded(st, f, endI, normExcludes)) {
           const hit = packStreamHit(
             edMeta, st, f, endI,
             (p) => {
               const loc = streamPosToPage(st, p);
-              const origCh = loc ? loc.pg.orig[loc.k] : '';
-              const qCh = qClean[p - f] || '';
+              const origCh = loc ? (loc.pg.origArr[loc.k] || '') : '';
+              const qCh = qCleanArr[p - f] || '';
               return { v: origCh !== qCh };
             },
             1.0
@@ -2824,7 +2885,7 @@ function searchInEdition(edId, query, maxHits = 24, normExcludes = []) {
           if (hit) hits.push(hit);
         }
         if (hits.length >= Math.max(maxHits * 3, 60)) break;
-        pos = f + qLen;
+        pos = fU16 + qNorm.length;
       }
       if (hits.length >= Math.max(maxHits * 3, 60)) break;
     }
@@ -2835,16 +2896,17 @@ function searchInEdition(edId, query, maxHits = 24, normExcludes = []) {
     return hits.slice(0, maxHits);
   }
 
-  // 长句跨异文二阶段对齐
+  // 长句跨异文二阶段对齐（按页内回次段严格切分，避免跨回越界与代理对坐标偏移）
   const qBigrams = new Set();
-  for (let i = 0; i < qLen - 1; i++) qBigrams.add(qNorm.slice(i, i + 2));
+  for (let i = 0; i < qLen - 1; i++) qBigrams.add(qNormArr[i] + qNormArr[i + 1]);
 
   const scored = [];
   for (let idx = 0; idx < pages.length; idx++) {
     const pg = pages[idx];
+    if (!pg.len) continue;
     if (CH_FILTER > 0) {
-      const pChs = pageChs(edId, pg.pno).filter(c => c > 0);
-      if (!pChs.some(c => chaptersCompatible(c, CH_FILTER))) continue;
+      const spans = pageChapterSpans(edId, pg);
+      if (!spans.some(sp => sp.ch > 0 && chaptersCompatible(sp.ch, CH_FILTER))) continue;
     }
     let hitCnt = 0;
     qBigrams.forEach(bg => { if (pg.bigrams.has(bg)) hitCnt++; });
@@ -2853,80 +2915,93 @@ function searchInEdition(edId, query, maxHits = 24, normExcludes = []) {
   scored.sort((a, b) => b[0] - a[0]);
 
   const cands = [];
-  const chRows = (BUNDLE && BUNDLE.chapters && BUNDLE.chapters[edId]) || [];
+  const qCleanArr = Array.from(query.replace(PUNCT_RE, ''));
   for (const [, idx] of scored.slice(0, 18)) {
     const pg = pages[idx];
+    const spans = pageChapterSpans(edId, pg).filter(sp => CH_FILTER <= 0 || (sp.ch > 0 && chaptersCompatible(sp.ch, CH_FILTER)));
     const rawNxt = (idx + 1 < pages.length && pages[idx + 1].pno === pg.pno + 1) ? pages[idx + 1] : null;
-    // 严格限制同回内拼接下一页，防止把上一回结尾与下一回回目拼成跨回假命中
-    let nxt = null;
-    let nxtLimit = 75;
-    if (rawNxt) {
-      const pgCh = getChapter(edId, pg.pno, Math.max(0, pg.norm.length - 1));
-      const nxtCh0 = getChapter(edId, rawNxt.pno, 0);
-      if (pgCh > 0 && chaptersCompatible(pgCh, nxtCh0)) {
-        nxt = rawNxt;
-        const row = chRows.find(r => r[0] === pgCh);
-        if (row && row[3] === nxt.pno) nxtLimit = Math.min(75, Math.max(0, row[4] + 1));
-      }
-    }
-    const combNorm = pg.norm + (nxt && nxtLimit > 0 ? nxt.norm.slice(0, nxtLimit) : '');
-    const combOrig = pg.orig + (nxt && nxtLimit > 0 ? nxt.orig.slice(0, nxtLimit) : '');
+    const nxtSp0 = rawNxt ? (pageChapterSpans(edId, rawNxt)[0] || null) : null;
 
-    const win = Math.min(combNorm.length, Math.max(qLen + 10, Math.floor(qLen * 1.38)));
-    const step = Math.max(1, Math.floor(qLen / 5));
-    let bestRatio = 0, bestW = null;
+    for (const sp of spans) {
+      const p1Norm = pg.normArr.slice(sp.start, sp.end);
+      const p1Orig = pg.origArr.slice(sp.start, sp.end);
+      const p1Len = p1Norm.length;
+      if (!p1Len) continue;
 
-    for (let s = 0; s < Math.max(1, combNorm.length - Math.floor(qLen / 3)); s += step) {
-      const sub = combNorm.slice(s, s + win);
-      const ms = matchingBlocks(qNorm, sub);
-      if (!ms.length) continue;
-      const matchedQ = ms.reduce((acc, m) => acc + m.size, 0);
-      const spanB = (ms[ms.length - 1].b + ms[ms.length - 1].size) - ms[0].b;
-      const compact = Math.min(1.0, (qLen * 1.35) / Math.max(spanB, qLen));
-      const ratio = (matchedQ / qLen) * compact;
-      if (ratio > bestRatio) { bestRatio = ratio; bestW = { s, sub, ms }; }
-    }
-
-    if (bestW && bestRatio >= 0.56) {
-      const { s, sub, ms } = bestW;
-      const subS = Math.max(0, ms[0].b - ms[0].a);
-      const lastM = ms[ms.length - 1];
-      const subE = Math.min(sub.length, lastM.b + lastM.size + (qLen - (lastM.a + lastM.size)));
-      const absS = s + subS, absE = s + subE;
-      if (absE <= absS) continue;
-
-      if (normExcludes && normExcludes.length) {
-        const wStr = combNorm.slice(Math.max(0, absS - 50), Math.min(combNorm.length, absE + 50));
-        if (normExcludes.some(ex => ex && wStr.includes(ex))) continue;
-      }
-
-      const nP1 = Math.max(0, Math.min(absE, pg.norm.length) - absS);
-      const nP2 = Math.max(0, absE - Math.max(absS, pg.norm.length));
-      const targetPg = (nP1 >= nP2 || !nxt) ? pg : nxt;
-
-      const matchedOrig = combOrig.slice(absS, absE);
-      const qClean = query.replace(PUNCT_RE, '');
-      const exactSet = new Set();
-      matchingBlocks(qClean, matchedOrig).forEach(m => {
-        for (let k = m.b; k < m.b + m.size; k++) exactSet.add(k);
-      });
-
-      const cBoxes = [];
-      for (let k = absS; k < absE; k++) {
-        const origCh = combOrig[k];
-        if (targetPg.pno === pg.pno && k < pg.norm.length) {
-          cBoxes.push({ c: origCh, xywh: getBox(pg.flat, k), v: !exactSet.has(k - absS), _p: pg.pno, _k: k });
-        } else if (nxt && targetPg.pno === nxt.pno && k >= pg.norm.length) {
-          const nk = k - pg.norm.length;
-          if (nk < nxt.norm.length) cBoxes.push({ c: origCh, xywh: getBox(nxt.flat, nk), v: !exactSet.has(k - absS), _p: nxt.pno, _k: nk });
+      let nxt = null;
+      let nxtStart = 0;
+      let nxtNorm = [];
+      let nxtOrig = [];
+      if (sp.end === pg.len && rawNxt && nxtSp0 && sp.ch > 0 && chaptersCompatible(sp.ch, nxtSp0.ch) && (CH_FILTER <= 0 || chaptersCompatible(nxtSp0.ch, CH_FILTER))) {
+        const nxtTake = Math.min(75, nxtSp0.end - nxtSp0.start);
+        if (nxtTake > 0) {
+          nxt = rawNxt;
+          nxtStart = nxtSp0.start;
+          nxtNorm = rawNxt.normArr.slice(nxtStart, nxtStart + nxtTake);
+          nxtOrig = rawNxt.origArr.slice(nxtStart, nxtStart + nxtTake);
         }
       }
-      if (!cBoxes.length) continue;
-      const tCs = targetPg.pno === pg.pno ? Math.min(absS, Math.max(0, pg.norm.length - 1)) : Math.max(0, absS - pg.norm.length);
-      const tCe = targetPg.pno === pg.pno ? Math.min(absE, pg.norm.length) : Math.max(tCs + 1, Math.min(targetPg.norm.length, absE - pg.norm.length));
-      const rec = packHit(edMeta, targetPg, absS, absE, combOrig, cBoxes, bestRatio, tCs, tCe);
-      rec.cross_page = (nP1 > 0 && nP2 > 0);
-      cands.push([bestRatio, targetPg.pno, rec]);
+
+      const combNormArr = nxtNorm.length ? p1Norm.concat(nxtNorm) : p1Norm;
+      const combOrigArr = nxtOrig.length ? p1Orig.concat(nxtOrig) : p1Orig;
+
+      const win = Math.min(combNormArr.length, Math.max(qLen + 10, Math.floor(qLen * 1.38)));
+      const step = Math.max(1, Math.floor(qLen / 5));
+      let bestRatio = 0, bestW = null;
+
+      for (let s = 0; s < Math.max(1, combNormArr.length - Math.floor(qLen / 3)); s += step) {
+        const sub = combNormArr.slice(s, s + win);
+        const ms = matchingBlocks(qNormArr, sub);
+        if (!ms.length) continue;
+        const matchedQ = ms.reduce((acc, m) => acc + m.size, 0);
+        const spanB = (ms[ms.length - 1].b + ms[ms.length - 1].size) - ms[0].b;
+        const compact = Math.min(1.0, (qLen * 1.35) / Math.max(spanB, qLen));
+        const ratio = (matchedQ / qLen) * compact;
+        if (ratio > bestRatio) { bestRatio = ratio; bestW = { s, sub, ms }; }
+      }
+
+      if (bestW && bestRatio >= 0.56) {
+        const { s, sub, ms } = bestW;
+        const subS = Math.max(0, ms[0].b - ms[0].a);
+        const lastM = ms[ms.length - 1];
+        const subE = Math.min(sub.length, lastM.b + lastM.size + (qLen - (lastM.a + lastM.size)));
+        const absS = s + subS, absE = s + subE;
+        if (absE <= absS) continue;
+
+        if (normExcludes && normExcludes.length) {
+          const wStr = combNormArr.slice(Math.max(0, absS - 50), Math.min(combNormArr.length, absE + 50)).join('');
+          if (normExcludes.some(ex => ex && wStr.includes(ex))) continue;
+        }
+
+        const nP1 = Math.max(0, Math.min(absE, p1Len) - absS);
+        const nP2 = Math.max(0, absE - Math.max(absS, p1Len));
+        const targetPg = (nP1 >= nP2 || !nxt) ? pg : nxt;
+
+        const matchedOrigArr = combOrigArr.slice(absS, absE);
+        const exactSet = new Set();
+        matchingBlocks(qCleanArr, matchedOrigArr).forEach(m => {
+          for (let k = m.b; k < m.b + m.size; k++) exactSet.add(k);
+        });
+
+        const cBoxes = [];
+        for (let k = absS; k < absE; k++) {
+          const origCh = combOrigArr[k] || '';
+          if (targetPg.pno === pg.pno && k < p1Len) {
+            const realK = sp.start + k;
+            if (realK < pg.len) cBoxes.push({ c: origCh, xywh: getBox(pg.flat, realK), v: !exactSet.has(k - absS), _p: pg.pno, _k: realK });
+          } else if (nxt && targetPg.pno === nxt.pno && k >= p1Len) {
+            const realK = nxtStart + (k - p1Len);
+            if (realK < nxt.len) cBoxes.push({ c: origCh, xywh: getBox(nxt.flat, realK), v: !exactSet.has(k - absS), _p: nxt.pno, _k: realK });
+          }
+        }
+        if (!cBoxes.length) continue;
+        const tCs = cBoxes[0]._k;
+        const tCe = cBoxes[cBoxes.length - 1]._k + 1;
+        const rec = packHit(edMeta, targetPg, absS, absE, combOrigArr, cBoxes, bestRatio, tCs, tCe);
+        if (CH_FILTER > 0 && !chaptersCompatible(rec.chapter, CH_FILTER)) continue;
+        rec.cross_page = (nP1 > 0 && nP2 > 0);
+        cands.push([bestRatio, targetPg.pno, rec]);
+      }
     }
   }
 
@@ -2954,7 +3029,7 @@ function searchWildcardInEdition(edId, branch, maxHits = 24, normExcludes = []) 
     return `(.{0,${t.max}}?)`;
   }).join('');
   let re;
-  try { re = new RegExp(pat, 'g'); } catch (e) { return []; }
+  try { re = new RegExp(pat, 'gu'); } catch (e) { return []; }
 
   const allCands = [];
   for (const st of streams) {
@@ -2963,9 +3038,9 @@ function searchWildcardInEdition(edId, branch, maxHits = 24, normExcludes = []) 
     const used = [];
     let m;
     while ((m = re.exec(st.norm)) !== null) {
-      const absS = m.index;
-      const absE = absS + m[0].length;
-      if (absE <= absS) { re.lastIndex = absS + 1; continue; }
+      const absS = streamU16ToCp(st, m.index);
+      const absE = streamU16ToCp(st, m.index + m[0].length);
+      if (absE <= absS) { re.lastIndex = m.index + 1; continue; }
 
       if (!used.some(([us, ue]) => !(absE <= us || absS >= ue)) && !windowExcluded(st, absS, absE, normExcludes)) {
         used.push([absS, absE]);
@@ -2974,29 +3049,29 @@ function searchWildcardInEdition(edId, branch, maxHits = 24, normExcludes = []) 
         let wildChars = 0;
         for (let ti = 0; ti < branch.tokens.length; ti++) {
           const tok = branch.tokens[ti];
-          const seg = m[ti + 1] || '';
-          const isLongSkip = (tok.kind === 'anyN' && seg.length > 8);
-          if (tok.kind !== 'lit') wildChars += seg.length;
-          for (let j = 0; j < seg.length; j++) {
+          const segArr = Array.from(m[ti + 1] || '');
+          const isLongSkip = (tok.kind === 'anyN' && segArr.length > 8);
+          if (tok.kind !== 'lit') wildChars += segArr.length;
+          for (let j = 0; j < segArr.length; j++) {
             const p = cursor + j;
             if (tok.kind === 'lit') {
               const loc = streamPosToPage(st, p);
-              const origCh = loc ? loc.pg.orig[loc.k] : '';
-              metaMap.set(p, { v: origCh !== tok.rawClean[j] });
+              const origCh = loc ? (loc.pg.origArr[loc.k] || '') : '';
+              metaMap.set(p, { v: origCh !== tok.rawCleanArr[j] });
             } else if (isLongSkip) {
               metaMap.set(p, { v: false, wSkip: true });
             } else {
               metaMap.set(p, { v: true });
             }
           }
-          cursor += seg.length;
+          cursor += segArr.length;
         }
         const score = 1.0 / (1.0 + wildChars / 25.0);
         const hit = packStreamHit(edMeta, st, absS, absE, (p) => metaMap.get(p), score, { hit_type: 'wildcard' });
         if (hit) allCands.push(hit);
       }
       if (allCands.length >= Math.max(maxHits * 4, 60)) break;
-      re.lastIndex = absS + Math.max(1, m[0].length);
+      re.lastIndex = m.index + Math.max(1, m[0].length);
     }
     if (allCands.length >= Math.max(maxHits * 4, 60)) break;
   }
@@ -3016,8 +3091,8 @@ function searchProximityInEdition(edId, term1, term2, maxDist = 20, maxHits = 24
   const allCands = [];
   for (const st of streams) {
     if (CH_FILTER > 0 && !chaptersCompatible(st.ch, CH_FILTER)) continue;
-    const occ1 = findTermSpans(st.norm, term1);
-    const occ2 = findTermSpans(st.norm, term2);
+    const occ1 = findTermSpans(st, term1);
+    const occ2 = findTermSpans(st, term2);
     if (!occ1.length || !occ2.length) continue;
 
     const pairs = [];
@@ -3069,6 +3144,7 @@ function packHit(edMeta, pg, absS, absE, combOrig, cBoxes, score, charStart, cha
   const ys = cBoxes.flatMap(b => [b.xywh[1], b.xywh[1] + b.xywh[3]]);
   const rxywh = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
   const cs = charStart ?? absS;
+  const sliceOrig = (a, b) => Array.isArray(combOrig) ? combOrig.slice(a, b).join('') : combOrig.slice(a, b);
   return {
     ed_id: edMeta.ed_id,
     mid: edMeta.mid,
@@ -3081,9 +3157,9 @@ function packHit(edMeta, pg, absS, absE, combOrig, cBoxes, score, charStart, cha
     char_start: cs,
     char_end: charEnd ?? absE,
     score: Math.round(score * 100) / 100,
-    context_left: combOrig.slice(Math.max(0, absS - 10), absS),
-    matched_text: combOrig.slice(absS, absE),
-    context_right: combOrig.slice(absE, absE + 12),
+    context_left: sliceOrig(Math.max(0, absS - 10), absS),
+    matched_text: sliceOrig(absS, absE),
+    context_right: sliceOrig(absE, absE + 12),
     canvas_w: pg.w,
     canvas_h: pg.h,
     region_xywh: rxywh,
@@ -3118,7 +3194,7 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
 
   let leftAnc = null;
   for (let p = srcPno; p >= sSp; p--) {
-    const sgs = (BUNDLE.segments[srcEd] || {})[String(p)] || [];
+    const sgs = ((BUNDLE.segments[srcEd] || {})[String(p)] || []).filter(sg => chaptersCompatible(getChapter(srcEd, p, Math.floor((sg[1] + sg[2]) / 2)), reqCh));
     for (let j = sgs.length - 1; j >= 0; j--) {
       const ar = BUNDLE.alignments[`${srcEd}:${p}:${sgs[j][0]}:${dstEdId}`];
       if (ar && ar[0] >= dSp && ar[0] <= dEp) { leftAnc = [p, ar[0]]; break; }
@@ -3127,7 +3203,7 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
   }
   let rightAnc = null;
   for (let p = srcPno; p <= sEp; p++) {
-    const sgs = (BUNDLE.segments[srcEd] || {})[String(p)] || [];
+    const sgs = ((BUNDLE.segments[srcEd] || {})[String(p)] || []).filter(sg => chaptersCompatible(getChapter(srcEd, p, Math.floor((sg[1] + sg[2]) / 2)), reqCh));
     for (let j = 0; j < sgs.length; j++) {
       const ar = BUNDLE.alignments[`${srcEd}:${p}:${sgs[j][0]}:${dstEdId}`];
       if (ar && ar[0] >= dSp && ar[0] <= dEp) { rightAnc = [p, ar[0]]; break; }
@@ -3150,30 +3226,32 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
     const srcPages = PAGES_INDEX[srcEd];
     const prevSrc = (srcEntry.idx > 0 && srcPages[srcEntry.idx - 1].pno === srcPno - 1) ? srcPages[srcEntry.idx - 1] : null;
     const nextSrc = (srcEntry.idx + 1 < srcPages.length && srcPages[srcEntry.idx + 1].pno === srcPno + 1) ? srcPages[srcEntry.idx + 1] : null;
-    const prePad = prevSrc ? prevSrc.norm.slice(-40) : '';
-    const postPad = nextSrc ? nextSrc.norm.slice(0, 40) : '';
-    const extSrc = normStr(prePad + srcEntry.pg.norm + postPad);
+    const prePad = prevSrc ? prevSrc.normArr.slice(-40) : [];
+    const postPad = nextSrc ? nextSrc.normArr.slice(0, 40) : [];
+    const extSrc = prePad.concat(srcEntry.pg.normArr, postPad);
     const lCtx = extSrc.slice(Math.max(0, prePad.length + cs - 36), prePad.length + cs);
     const rCtx = extSrc.slice(prePad.length + ce, prePad.length + ce + 36);
 
-    let cNorm = '', cOrig = '';
+    const cNormArr = [], cOrigArr = [];
     const cMap = [];
     for (let p = rangeStart; p <= rangeEnd; p++) {
       const ent = PAGE_BY_NO[`${dstEdId}:${p}`];
-      if (ent && ent.pg.norm.length > 0) {
-        cNorm += normStr(ent.pg.norm);
-        cOrig += ent.pg.orig;
-        for (let k = 0; k < ent.pg.norm.length; k++) cMap.push([ent.pg, k]);
+      if (ent && ent.pg.len > 0) {
+        for (let k = 0; k < ent.pg.len; k++) {
+          cNormArr.push(ent.pg.normArr[k]);
+          cOrigArr.push(ent.pg.origArr[k] || '');
+          cMap.push([ent.pg, k]);
+        }
       }
     }
     if (cMap.length) {
-      const lm = bestAnchorWindow(lCtx, cNorm);
-      let rm = lm ? null : bestAnchorWindow(rCtx, cNorm);
+      const lm = bestAnchorWindow(lCtx, cNormArr);
+      let rm = lm ? null : bestAnchorWindow(rCtx, cNormArr);
       if (lm) {
         const lLast = lm.ms[lm.ms.length - 1];
         const lEnd = lm.s + lLast.b + lLast.size;
-        const rFrom = Math.max(0, lEnd - 4), rTo = Math.min(cNorm.length, lEnd + Math.max(60, qLen * 3 + 36));
-        const subR = bestAnchorWindow(rCtx, cNorm.slice(rFrom, rTo));
+        const rFrom = Math.max(0, lEnd - 4), rTo = Math.min(cNormArr.length, lEnd + Math.max(60, qLen * 3 + 36));
+        const subR = bestAnchorWindow(rCtx, cNormArr.slice(rFrom, rTo));
         if (subR) rm = { s: rFrom + subR.s, ms: subR.ms };
       }
       if (lm || rm) {
@@ -3201,8 +3279,8 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
         const tPg = PAGE_BY_NO[`${dstEdId}:${pBest}`].pg;
         const cbx = [];
         for (let i = s0; i < e0; i++) {
-          if (cMap[i][0].pno === pBest && cMap[i][1] < tPg.norm.length) {
-            cbx.push({ c: cOrig[i], xywh: getBox(tPg.flat, cMap[i][1]), v: false, a: true, _p: pBest, _k: cMap[i][1] });
+          if (cMap[i][0].pno === pBest && cMap[i][1] < tPg.len) {
+            cbx.push({ c: cOrigArr[i], xywh: getBox(tPg.flat, cMap[i][1]), v: false, a: true, _p: pBest, _k: cMap[i][1] });
           }
         }
         if (cbx.length) {
@@ -3215,8 +3293,9 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
             hit_type: 'aligned', align_precision: prec, page_range: [rangeStart, rangeEnd],
             via_ed: srcEd, via_zh_name: anchorHit.zh_name, via_ja_name: anchorHit.ja_name, via_page: srcPno,
             score: 0.55, _rank: (prec === 'bracket' ? 2 : 1) * 10000 + 5,
-            context_left: cOrig.slice(Math.max(0, s0 - 10), s0), matched_text: cOrig.slice(s0, e0),
-            context_right: cOrig.slice(e0, e0 + 12), canvas_w: tPg.w, canvas_h: tPg.h,
+            context_left: cOrigArr.slice(Math.max(0, s0 - 10), s0).join(''),
+            matched_text: cOrigArr.slice(s0, e0).join(''),
+            context_right: cOrigArr.slice(e0, e0 + 12).join(''), canvas_w: tPg.w, canvas_h: tPg.h,
             region_xywh: [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)],
             char_boxes: cbx,
             img_url: `${BUNDLE.cos_base}/images/${edMeta.ed_id}/page_${String(pBest).padStart(4, '0')}.jpg`,
@@ -3232,21 +3311,21 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
   for (let p = rangeStart; p <= rangeEnd; p++) {
     const ent = PAGE_BY_NO[`${dstEdId}:${p}`];
     if (!ent) continue;
-    const d = Math.abs(p - estPno) + (!ent.pg.norm.length ? 1000 : 0);
+    const d = Math.abs(p - estPno) + (!ent.pg.len ? 1000 : 0);
     if (d < bestDist) { bestDist = d; chosenPno = p; }
   }
   if (chosenPno === null) return null;
   const tPg = PAGE_BY_NO[`${dstEdId}:${chosenPno}`].pg;
-  const nLen = tPg.norm.length;
+  const nLen = tPg.len;
   let cbx = [], snipL = '', snipM = `[第${chosenPno}页]`, snipR = '';
   if (nLen > 0) {
     const spanW = Math.min(nLen, Math.max(4, Math.min(14, qLen)));
     const sK = Math.max(0, Math.min(nLen - spanW, Math.floor(nLen / 2) - Math.floor(spanW / 2)));
     const eK = Math.min(nLen, sK + spanW);
-    for (let k = sK; k < eK; k++) cbx.push({ c: tPg.orig[k], xywh: getBox(tPg.flat, k), v: false, a: true, _p: chosenPno, _k: k });
-    snipL = tPg.orig.slice(Math.max(0, sK - 8), sK);
-    snipM = tPg.orig.slice(sK, eK);
-    snipR = tPg.orig.slice(eK, eK + 10);
+    for (let k = sK; k < eK; k++) cbx.push({ c: tPg.origArr[k] || '', xywh: getBox(tPg.flat, k), v: false, a: true, _p: chosenPno, _k: k });
+    snipL = tPg.origArr.slice(Math.max(0, sK - 8), sK).join('');
+    snipM = tPg.origArr.slice(sK, eK).join('');
+    snipR = tPg.origArr.slice(eK, eK + 10).join('');
   } else {
     cbx = [{ c: '', xywh: [Math.round(tPg.w * 0.08), Math.round(tPg.h * 0.08), Math.round(tPg.w * 0.84), Math.round(tPg.h * 0.84)], v: false, a: true }];
   }
@@ -3280,9 +3359,12 @@ function inferAlignedHit(anchorHit, dstEdId, qLen, targetCh = null) {
   const reqCh = (targetCh && targetCh > 0) ? targetCh : (anchorHit.chapter || getChapter(srcEd, srcPno, Math.floor(midPos)));
   if (reqCh > 0 && !editionHasChapter(dstEdId, reqCh)) return null;
 
-  const segs = (BUNDLE.segments[srcEd] || {})[String(srcPno)];
+  const rawSegs = (BUNDLE.segments[srcEd] || {})[String(srcPno)];
+  const segs = rawSegs && reqCh > 0
+    ? rawSegs.filter(sg => chaptersCompatible(getChapter(srcEd, srcPno, Math.floor((sg[1] + sg[2]) / 2)), reqCh))
+    : rawSegs;
   const srcEntry = PAGE_BY_NO[`${srcEd}:${srcPno}`];
-  if (!segs || !srcEntry) return null;
+  if (!segs || !segs.length || !srcEntry) return inferRangeFallback(anchorHit, dstEdId, qLen, reqCh);
 
   let candSegs = segs.filter(sg => sg[1] - 20 <= midPos && midPos <= sg[2] + 20)
     .sort((a, b) => Math.abs((a[1] + a[2]) / 2 - midPos) - Math.abs((b[1] + b[2]) / 2 - midPos));
@@ -3306,9 +3388,9 @@ function inferAlignedHit(anchorHit, dstEdId, qLen, targetCh = null) {
   const srcPages = PAGES_INDEX[srcEd];
   const prevSrc = (srcEntry.idx > 0 && srcPages[srcEntry.idx - 1].pno === srcPno - 1) ? srcPages[srcEntry.idx - 1] : null;
   const nextSrc = (srcEntry.idx + 1 < srcPages.length && srcPages[srcEntry.idx + 1].pno === srcPno + 1) ? srcPages[srcEntry.idx + 1] : null;
-  const prePad = prevSrc ? prevSrc.norm.slice(-40) : '';
-  const postPad = nextSrc ? nextSrc.norm.slice(0, 40) : '';
-  const extSrcNorm = normStr(prePad + srcEntry.pg.norm + postPad);
+  const prePad = prevSrc ? prevSrc.normArr.slice(-40) : [];
+  const postPad = nextSrc ? nextSrc.normArr.slice(0, 40) : [];
+  const extSrcNorm = prePad.concat(srcEntry.pg.normArr, postPad);
   const adjCs = prePad.length + cs, adjCe = prePad.length + ce;
   const leftCtx = extSrcNorm.slice(Math.max(0, adjCs - 36), adjCs);
   const rightCtx = extSrcNorm.slice(adjCe, adjCe + 36);
@@ -3319,43 +3401,45 @@ function inferAlignedHit(anchorHit, dstEdId, qLen, targetCh = null) {
   const prev2Dst = (dstEntry.idx > 1 && dstPages[dstEntry.idx - 2].pno === dstPno - 2) ? dstPages[dstEntry.idx - 2] : null;
   const nextDst = (dstEntry.idx + 1 < dstPages.length && dstPages[dstEntry.idx + 1].pno === dstPno + 1) ? dstPages[dstEntry.idx + 1] : null;
   const next2Dst = (dstEntry.idx + 2 < dstPages.length && dstPages[dstEntry.idx + 2].pno === dstPno + 2) ? dstPages[dstEntry.idx + 2] : null;
-  const isDenseDiff = dstPg.norm.length < 220;
+  const isDenseDiff = dstPg.len < 220;
 
   const slices = [];
-  if (prev2Dst && isDenseDiff && dstCs < 90 && prev2Dst.norm.length > 0) {
-    slices.push([prev2Dst, Math.max(0, prev2Dst.norm.length - 100), prev2Dst.norm.length]);
+  if (prev2Dst && isDenseDiff && dstCs < 90 && prev2Dst.len > 0) {
+    slices.push([prev2Dst, Math.max(0, prev2Dst.len - 100), prev2Dst.len]);
   }
-  if (prevDst && (dstCs < 120 || isDenseDiff) && prevDst.norm.length > 0) {
-    slices.push([prevDst, Math.max(0, prevDst.norm.length - 130), prevDst.norm.length]);
+  if (prevDst && (dstCs < 120 || isDenseDiff) && prevDst.len > 0) {
+    slices.push([prevDst, Math.max(0, prevDst.len - 130), prevDst.len]);
   }
-  slices.push([dstPg, Math.max(0, dstCs - 110), Math.min(dstPg.norm.length, dstCe + 130)]);
-  if (nextDst && (dstSpan >= 2 || dstCe > dstPg.norm.length - 120 || isDenseDiff) && nextDst.norm.length > 0) {
-    slices.push([nextDst, 0, Math.min(nextDst.norm.length, 160)]);
+  slices.push([dstPg, Math.max(0, dstCs - 110), Math.min(dstPg.len, dstCe + 130)]);
+  if (nextDst && (dstSpan >= 2 || dstCe > dstPg.len - 120 || isDenseDiff) && nextDst.len > 0) {
+    slices.push([nextDst, 0, Math.min(nextDst.len, 160)]);
   }
-  if (next2Dst && isDenseDiff && (dstSpan >= 2 || dstCe > dstPg.norm.length - 90) && next2Dst.norm.length > 0) {
-    slices.push([next2Dst, 0, Math.min(next2Dst.norm.length, 120)]);
+  if (next2Dst && isDenseDiff && (dstSpan >= 2 || dstCe > dstPg.len - 90) && next2Dst.len > 0) {
+    slices.push([next2Dst, 0, Math.min(next2Dst.len, 120)]);
   }
 
-  let corrNorm = '', corrOrig = '';
+  const corrNormArr = [], corrOrigArr = [];
   const corrMap = [];
   for (const [p, a, b] of slices) {
-    corrNorm += normStr(p.norm.slice(a, b));
-    corrOrig += p.orig.slice(a, b);
-    for (let k = a; k < b; k++) corrMap.push([p, k]);
+    for (let k = a; k < b; k++) {
+      corrNormArr.push(p.normArr[k]);
+      corrOrigArr.push(p.origArr[k] || '');
+      corrMap.push([p, k]);
+    }
   }
   if (!corrMap.length) return null;
 
-  const lMatch = bestAnchorWindow(leftCtx, corrNorm);
+  const lMatch = bestAnchorWindow(leftCtx, corrNormArr);
   let rMatch = null;
   if (lMatch) {
     const lLast = lMatch.ms[lMatch.ms.length - 1];
     const lEnd = lMatch.s + lLast.b + lLast.size;
     const rFrom = Math.max(0, lEnd - 4);
-    const rTo = Math.min(corrNorm.length, lEnd + Math.max(72, qLen * 3 + 36));
-    const subR = bestAnchorWindow(rightCtx, corrNorm.slice(rFrom, rTo));
+    const rTo = Math.min(corrNormArr.length, lEnd + Math.max(72, qLen * 3 + 36));
+    const subR = bestAnchorWindow(rightCtx, corrNormArr.slice(rFrom, rTo));
     if (subR) rMatch = { s: rFrom + subR.s, ms: subR.ms };
   } else {
-    rMatch = bestAnchorWindow(rightCtx, corrNorm);
+    rMatch = bestAnchorWindow(rightCtx, corrNormArr);
   }
 
   let spanS = 0, spanE = 0, precRank = 0;
@@ -3414,8 +3498,8 @@ function inferAlignedHit(anchorHit, dstEdId, qLen, targetCh = null) {
   const cBoxes = [];
   for (let i = spanS; i < spanE; i++) {
     const [p, k] = corrMap[i];
-    if (p.pno === targetPno && k < p.norm.length) {
-      cBoxes.push({ c: corrOrig[i], xywh: getBox(p.flat, k), v: false, a: true, _p: targetPno, _k: k });
+    if (p.pno === targetPno && k < p.len) {
+      cBoxes.push({ c: corrOrigArr[i], xywh: getBox(p.flat, k), v: false, a: true, _p: targetPno, _k: k });
     }
   }
   if (!cBoxes.length) return null;
@@ -3446,9 +3530,9 @@ function inferAlignedHit(anchorHit, dstEdId, qLen, targetCh = null) {
     via_page: srcPno,
     score: conf,
     _rank: precRank * 10000 + sharedNg * 10 + conf,
-    context_left: corrOrig.slice(Math.max(0, spanS - 10), spanS),
-    matched_text: corrOrig.slice(spanS, spanE),
-    context_right: corrOrig.slice(spanE, spanE + 12),
+    context_left: corrOrigArr.slice(Math.max(0, spanS - 10), spanS).join(''),
+    matched_text: corrOrigArr.slice(spanS, spanE).join(''),
+    context_right: corrOrigArr.slice(spanE, spanE + 12).join(''),
     canvas_w: targetPg.w,
     canvas_h: targetPg.h,
     region_xywh: rxywh,
@@ -4299,9 +4383,9 @@ function drawReadCursor(v, pno, start, end, isSync = false) {
   const edId = v._meta.ed_id;
   const ent = PAGE_BY_NO[`${edId}:${pno}`];
   const pg = ent && ent.pg;
-  if (!pg || !pg.orig || !pg.orig.length) return;
-  const s = Math.max(0, Math.min(pg.orig.length - 1, start));
-  const e = Math.max(s + 1, Math.min(pg.orig.length, end));
+  if (!pg || !pg.len) return;
+  const s = Math.max(0, Math.min(pg.len - 1, start));
+  const e = Math.max(s + 1, Math.min(pg.len, end));
   v._meta.readCursor = { pno, start: s, end: e, isSync };
 
   const boxes = [];
@@ -4313,7 +4397,7 @@ function drawReadCursor(v, pno, start, end, isSync = false) {
       boxes.push(xywh);
       const el = document.createElement('div');
       el.className = isSync ? 'iiif-box-read-sync' : 'iiif-box-read';
-      el.title = pg.orig[k] || '';
+      el.title = pg.origArr[k] || '';
       try {
         v.addOverlay({ element: el, location: v.viewport.imageToViewportRectangle(xywh[0], xywh[1], xywh[2], xywh[3]) });
         added.push(el);
@@ -4343,8 +4427,9 @@ function drawReadCursor(v, pno, start, end, isSync = false) {
 
   const bar = v._meta.win && v._meta.win.querySelector('.win-read-bar');
   if (bar) {
-    const rawTxt = pg.orig.slice(s, e);
-    const snip = rawTxt.length > 22 ? rawTxt.slice(0, 22) + '…' : rawTxt;
+    const rawSlice = pg.origArr.slice(s, e);
+    const rawTxt = rawSlice.join('');
+    const snip = rawSlice.length > 22 ? rawSlice.slice(0, 22).join('') + '…' : rawTxt;
     const t = I18N[LANG];
     const txtEl = bar.querySelector('.win-read-text');
     if (txtEl) {
@@ -4366,7 +4451,7 @@ async function syncFollowersForReading(leaderEdId, leaderPno, start, end, seqTok
   if (!followers.length) return;
 
   const leaderPg = (PAGE_BY_NO[`${leaderEdId}:${leaderPno}`] || {}).pg;
-  const leaderSlice = leaderPg ? leaderPg.norm.slice(start, end) : '';
+  const leaderSlice = leaderPg ? leaderPg.normArr.slice(start, end) : [];
   const mid = Math.floor((start + end) / 2);
   const segs = ((BUNDLE && BUNDLE.segments && BUNDLE.segments[leaderEdId]) || {})[String(leaderPno)] || [];
   let chosenSeg = null;
@@ -4426,14 +4511,14 @@ async function syncFollowersForReading(leaderEdId, leaderPno, start, end, seqTok
 
     const dstPg = (PAGE_BY_NO[`${dstEd}:${dstPage}`] || {}).pg;
     let fStart = dstCs, fEnd = dstCs + stepLen;
-    if (dstPg && dstPg.norm && dstPg.norm.length) {
-      const dl = dstPg.norm.length;
+    if (dstPg && dstPg.len) {
+      const dl = dstPg.len;
       const winStart = Math.max(0, dstCs - 45);
       const winEnd = Math.min(dl, (dstCe > dstCs ? dstCe : dl) + 45);
-      const winStr = dstPg.norm.slice(winStart, winEnd);
+      const winArr = dstPg.normArr.slice(winStart, winEnd);
       let refined = false;
-      if (leaderSlice.length >= 4 && winStr.length >= 4) {
-        const blocks = matchingBlocks(leaderSlice, winStr).filter(b => b.size >= 2);
+      if (leaderSlice.length >= 4 && winArr.length >= 4) {
+        const blocks = matchingBlocks(leaderSlice, winArr).filter(b => b.size >= 2);
         const totMatch = blocks.reduce((acc, b) => acc + b.size, 0);
         if (totMatch >= 3 && blocks.length) {
           const minB = Math.min(...blocks.map(b => b.b));
@@ -4484,7 +4569,7 @@ async function stepReading(dir = 1) {
 
   const pnos = v._meta.ed.showcase_pnos || [];
   const curPg = (PAGE_BY_NO[`${edId}:${curPno}`] || {}).pg;
-  const curLen = (curPg && curPg.norm) ? curPg.norm.length : 0;
+  const curLen = curPg ? curPg.len : 0;
 
   let targetPno = curPno;
   let start = 0, end = 0;
@@ -4525,7 +4610,7 @@ async function stepReading(dir = 1) {
     await ensureBoxShards(pageChs(edId, targetPno).map(c => [edId, c]));
     if (seq !== READ_SEQ) return;
     const npg = (PAGE_BY_NO[`${edId}:${targetPno}`] || {}).pg;
-    const nLen = (npg && npg.norm) ? npg.norm.length : 0;
+    const nLen = npg ? npg.len : 0;
     start = 0;
     end = Math.min(nLen, step);
   } else if (dir < 0 && (curLen === 0 || end <= 0)) {
@@ -4535,7 +4620,7 @@ async function stepReading(dir = 1) {
     await ensureBoxShards(pageChs(edId, targetPno).map(c => [edId, c]));
     if (seq !== READ_SEQ) return;
     const ppg = (PAGE_BY_NO[`${edId}:${targetPno}`] || {}).pg;
-    const pLen = (ppg && ppg.norm) ? ppg.norm.length : 0;
+    const pLen = ppg ? ppg.len : 0;
     end = pLen;
     start = Math.max(0, pLen - step);
   }
@@ -5208,6 +5293,7 @@ async function executeBatchSearch(initial, targetHitIdx) {
     const chs = new Set();
     Object.values(hbe).forEach(arr => (arr || []).forEach(h => {
       if (Number.isFinite(h.chapter) && h.chapter >= 0) chs.add(h.chapter);
+      if (h.ed_id && h.page_no) pageChs(h.ed_id, h.page_no).forEach(c => { if (Number.isFinite(c) && c >= 0) chs.add(c); });
       if (h.chapter === 17) chs.add(18);
       if (h.chapter === 18) chs.add(17);
     }));
@@ -5301,7 +5387,7 @@ async function executeBatchSearch(initial, targetHitIdx) {
         ? Array.from(new Set([q, ...matchedEnt.search_aliases.filter(Boolean)]))
         : [q];
       const isAliasExpanded = expandedTerms.length > 1;
-      const qLen = normStr(q).length;
+      const qLen = Array.from(normStr(q)).length;
       const fetchMax = qLen >= 6 ? 4 : 24;
 
       if (isAliasExpanded) {

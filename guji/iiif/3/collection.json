@@ -224,25 +224,5 @@
         ]
       }
     }
-  ],
-  "provider": [
-    {
-      "id": "https://digitalhongloumeng.com/",
-      "type": "Agent",
-      "label": {
-        "zh-Hans": [
-          "数字红楼梦项目（开源学术整理，非藏馆官方发布）"
-        ],
-        "zh-Hant": [
-          "數字紅樓夢項目（開源學術整理，非藏館官方發佈）"
-        ],
-        "ja": [
-          "デジタル紅楼夢プロジェクト（オープンソース学術整理・所蔵機関公式公開ではない）"
-        ],
-        "en": [
-          "Digital Hongloumeng Project (Independent Open Scholarly Edition, not official museum release)"
-        ]
-      }
-    }
   ]
 }

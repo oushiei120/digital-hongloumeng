@@ -676,6 +676,7 @@ def upload_data_shards_to_cos():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--upload-manifests", action="store_true")
+    ap.add_argument("--upload-data", action="store_true")
     args = ap.parse_args()
 
     con = sqlite3.connect(str(DB_PATH))
@@ -916,13 +917,16 @@ def main():
     al_by_ch: dict[int, dict[str, list]] = defaultdict(dict)
     ch_lookup = {e["ed_id"]: [(r[0], r[1], r[2], r[3], r[4]) for r in chapters_out[e["ed_id"]]] for e in CORE_EDITIONS}
 
+    seg_owner_ch: dict[tuple[str, int, int], int] = {}
     seg_cnt = 0
     for r in con.execute("SELECT ed_id, page_no, seg_idx, char_start, char_end FROM page_segments ORDER BY ed_id, page_no, seg_idx"):
         eid, pno = r["ed_id"], int(r["page_no"])
         if eid not in ch_lookup:
             continue
+        sidx = int(r["seg_idx"])
         ch = chapter_of_pos(ch_lookup[eid], pno, (int(r["char_start"]) + int(r["char_end"])) // 2)
-        seg_by_ch[ch][f"{eid}:{pno}"].append([int(r["seg_idx"]), int(r["char_start"]), int(r["char_end"])])
+        seg_owner_ch[(eid, pno, sidx)] = ch
+        seg_by_ch[ch][f"{eid}:{pno}"].append([sidx, int(r["char_start"]), int(r["char_end"])])
         seg_cnt += 1
 
     al_cnt = 0
@@ -930,8 +934,9 @@ def main():
         se, sp, de, dp = r["src_ed"], int(r["src_page"]), r["dst_ed"], int(r["dst_page"])
         if se not in ch_lookup or de not in ch_lookup:
             continue
-        ch = page_ch_map.get((se, sp), 0)
-        key = f"{se}:{sp}:{r['src_seg']}:{de}"
+        sidx = int(r["src_seg"])
+        ch = seg_owner_ch.get((se, sp, sidx), page_ch_map.get((se, sp), 0))
+        key = f"{se}:{sp}:{sidx}:{de}"
         al_by_ch[ch][key] = [dp, int(r["dst_page_span"]), int(r["dst_char_start"]), int(r["dst_char_end"]), int(r["shared_ngrams"]), round(float(r["confidence"]), 3)]
         al_cnt += 1
 
@@ -1005,6 +1010,9 @@ def main():
     if args.upload_manifests:
         print("\n=== [4/4] 上传 9 套 manifest.json / collection.json / bibframe.jsonld 至腾讯云 COS ===")
         upload_manifests_to_cos()
+    if args.upload_data:
+        print("\n=== [5/5] 上传全部预压缩 data/ 分片至腾讯云 COS ===")
+        upload_data_shards_to_cos()
 
 
 if __name__ == "__main__":
