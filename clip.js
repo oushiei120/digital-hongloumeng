@@ -699,7 +699,10 @@
       msgEl.textContent = T[curLang].loadFail;
       msgEl.hidden = false;
     };
-    img.src = spec.img_url;
+    const rawUrl = spec.img_url || '';
+    img.src = /^https?:\/\//i.test(rawUrl)
+      ? rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'cors=1'
+      : rawUrl;
   }
 
   window.HLMClip = { open };
