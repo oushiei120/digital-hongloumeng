@@ -1,0 +1,21 @@
+# 严禁上传古籍原版大体积扫描件、全量 OCR JSON、编译索引库及任何凭证
+*.pdf
+*.djvu
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+_tile_cache/
+_cos_export/
+__pycache__/
+*.pyc
+.DS_Store
+._*
+docs/
+guji/images/
+data/showcase_bundle.json
+ROADMAP_v1.md
+scripts/build_public_demo.py
+scripts/build_cite_config.py
+.env
+*token*.json
+*secret*

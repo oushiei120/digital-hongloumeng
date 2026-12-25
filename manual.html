@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>使用手册 · 数字红楼梦（诸本原页检索）</title>
+<meta name="description" content="数字红楼梦（ver1.0）交互式图文使用手册：检索语法、L1–L3 三层定位、联动翻页、固定坐标引证与九种早期底本说明（简体 / 繁体 / 日语 / 英文）。" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="使用手册 · 数字红楼梦（ver1.0）" />
+<meta property="og:url" content="https://digitalhongloumeng.com/manual.html" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23a83228'/%3E%3Crect x='5' y='5' width='54' height='54' rx='6' fill='none' stroke='%23f7f4ee' stroke-width='2.5' opacity='0.88'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23f7f4ee' font-family='serif' font-weight='700'%3E紅%3C/text%3E%3C/svg%3E" />
+<script defer src="https://cloud.umami.is/script.js" data-website-id="7a569abb-3c49-4154-a500-19f700be192c" data-domains="digitalhongloumeng.com,www.digitalhongloumeng.com,oushiei120.github.io"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Source+Han+Serif+SC:wght@400;600&family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --washi: #faf7f1;
+    --washi-pure: #fcfbf8;
+    --paper-deep: #f2ece0;
+    --sumi: #1c1917;
+    --sumi-soft: #433c35;
+    --stone: #6f665c;
+    --hairline: rgba(42, 35, 29, 0.13);
+    --cinnabar: #a83228;
+    --cinnabar-soft: rgba(168, 50, 40, 0.08);
+    --gold: #b07418;
+    --blue: #2563eb;
+    --serif: "Source Han Serif SC", "Noto Serif JP", "Songti SC", "Hiragino Mincho ProN", Georgia, serif;
+    --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--washi); color: var(--sumi);
+    font-family: var(--sans); font-size: 15px; line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  header.topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 0 22px; height: 54px;
+    background: #1b1815; color: #f5f1e8;
+    border-bottom: 1px solid rgba(198, 173, 138, 0.25);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .seal {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0;
+    background: var(--cinnabar); color: #fcf9f2; border-radius: 3px;
+    font-family: var(--serif); font-size: 11px; line-height: 1; letter-spacing: 0.02em; font-weight: 600;
+  }
+  .brand-title {
+    margin: 0; font-family: var(--serif); font-size: 16px; font-weight: 600; letter-spacing: 0.06em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nav-bar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .back-btn {
+    border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #e8e1d5;
+    padding: 5px 12px; border-radius: 5px; font-size: 12.5px; text-decoration: none;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: rgba(224,90,78,0.7); color: #fff; background: rgba(168,50,40,0.22); }
+  .seg-group {
+    display: inline-flex; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 5px; padding: 2px; gap: 2px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: #b8afa3; padding: 4px 10px;
+    border-radius: 3px; font-size: 12.5px; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .seg-btn:hover { color: #fff; }
+  .seg-btn.active { background: rgba(245,238,226,0.2); color: #fff; font-weight: 600; }
+
+  .layout {
+    max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px;
+    display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px;
+  }
+  aside.toc {
+    position: sticky; top: 76px; align-self: start;
+    background: var(--washi-pure); border: 1px solid var(--hairline);
+    border-radius: 8px; padding: 14px 16px;
+  }
+  .toc-title {
+    margin: 0 0 10px; font-family: var(--serif); font-size: 13.5px; font-weight: 600;
+    color: var(--cinnabar); letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--hairline); padding-bottom: 6px;
+  }
+  .toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .toc a {
+    display: block; padding: 4px 8px; border-radius: 4px; color: var(--sumi-soft);
+    text-decoration: none; font-size: 13px; line-height: 1.45;
+  }
+  .toc a:hover { background: var(--cinnabar-soft); color: var(--cinnabar); }
+
+  main.doc { min-width: 0; }
+  .hero {
+    background: var(--washi-pure); border: 1px solid var(--hairline);
+    border-top: 3px solid var(--cinnabar); border-radius: 8px;
+    padding: 26px 28px; margin-bottom: 28px;
+  }
+  .hero h1 {
+    margin: 0 0 10px; font-family: var(--serif); font-size: 27px; font-weight: 600;
+    letter-spacing: 0.03em; line-height: 1.35; color: var(--sumi);
+  }
+  .hero p { margin: 0 0 14px; color: var(--sumi-soft); font-size: 15px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    background: var(--paper-deep); color: var(--sumi-soft); border: 1px solid var(--hairline);
+  }
+  .pill strong { color: var(--cinnabar); font-weight: 600; }
+
+  section.sec {
+    background: var(--washi-pure); border: 1px solid var(--hairline);
+    border-radius: 8px; padding: 24px 28px; margin-bottom: 24px;
+    scroll-margin-top: 72px;
+  }
+  section.sec h2 {
+    margin: 0 0 14px; font-family: var(--serif); font-size: 20px; font-weight: 600;
+    color: var(--sumi); padding-bottom: 8px; border-bottom: 1px solid var(--hairline);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  section.sec h2 .sec-num {
+    font-family: var(--mono); font-size: 13px; color: var(--cinnabar); font-weight: 600;
+  }
+  section.sec h3 {
+    margin: 18px 0 8px; font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--sumi);
+  }
+  section.sec p { margin: 0 0 12px; color: var(--sumi-soft); }
+  section.sec ul, section.sec ol { margin: 0 0 14px; padding-left: 1.4em; color: var(--sumi-soft); }
+  section.sec li { margin-bottom: 6px; }
+
+  .callout {
+    margin: 14px 0; padding: 12px 16px; border-radius: 6px;
+    background: #f5efe3; border-left: 3px solid var(--cinnabar); font-size: 14px; color: var(--sumi);
+  }
+  blockquote.origin-quote {
+    margin: 14px 0 16px; padding: 13px 18px; border-radius: 6px;
+    background: #f6f0e4; border-left: 3px solid #9d7b52;
+    font-size: 14px; line-height: 1.82; color: var(--sumi);
+  }
+  figure.fig {
+    margin: 16px 0 18px; padding: 12px; border-radius: 8px;
+    background: var(--paper-deep); border: 1px solid var(--hairline);
+  }
+  figure.fig img, figure.fig video {
+    display: block; width: 100%; height: auto; border-radius: 4px;
+    border: 1px solid rgba(42,35,29,0.14); background: #141210;
+  }
+  figure.fig figcaption {
+    margin-top: 9px; font-size: 13px; line-height: 1.55; color: var(--stone);
+  }
+  .legend-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 14px; margin: 10px 0 4px; padding: 12px 14px;
+    background: #faf6ee; border: 1px dashed rgba(42,35,29,0.2); border-radius: 6px;
+    font-size: 13px; color: var(--sumi-soft);
+  }
+  .legend-item { display: flex; align-items: flex-start; gap: 8px; }
+  .num-dot {
+    flex-shrink: 0; display: inline-grid; place-items: center;
+    width: 20px; height: 20px; border-radius: 50%; margin-top: 1px;
+    background: var(--cinnabar); color: #fff; font-size: 11.5px; font-weight: 600; font-family: var(--sans);
+  }
+  .swatch {
+    display: inline-block; width: 11px; height: 11px; border-radius: 2px;
+    vertical-align: middle; margin-right: 6px;
+  }
+  .swatch-red { background: rgba(201,42,42,0.16); border: 1.5px solid #c92a2a; }
+  .swatch-gold { background: rgba(196,138,36,0.2); border: 1.5px solid #b07418; }
+  .swatch-blue { background: rgba(37,99,235,0.12); border: 1.5px dashed #2563eb; }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0 16px; }
+  table.tbl {
+    width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px;
+  }
+  table.tbl th, table.tbl td {
+    text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--hairline); vertical-align: top;
+  }
+  table.tbl th {
+    background: var(--paper-deep); color: var(--sumi); font-weight: 600; font-size: 13px;
+    border-top: 1px solid rgba(42,35,29,0.2);
+  }
+  code, kbd {
+    font-family: var(--mono); font-size: 12.5px;
+    background: #efeae0; color: #7c241c; padding: 1px 5px; border-radius: 3px;
+    border: 1px solid rgba(42,35,29,0.12);
+  }
+  kbd { background: #fff; color: var(--sumi); box-shadow: 0 1px 0 rgba(0,0,0,0.08); }
+  .try-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  .try-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12.5px;
+    background: #fff; color: var(--cinnabar); border: 1px solid rgba(168,50,40,0.38);
+    text-decoration: none; transition: all 0.15s;
+  }
+  .try-btn:hover { background: var(--cinnabar); color: #fff; }
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; margin: 12px 0 16px;
+  }
+  .step-card {
+    background: #faf6ee; border: 1px solid var(--hairline); border-radius: 6px; padding: 13px 15px;
+  }
+  .step-card .st-k { font-family: var(--mono); font-size: 11.5px; color: var(--cinnabar); font-weight: 600; }
+  .step-card h4 { margin: 4px 0 5px; font-family: var(--serif); font-size: 15px; color: var(--sumi); }
+  .step-card p { margin: 0; font-size: 13.5px; line-height: 1.55; }
+
+  footer.foot {
+    text-align: center; font-size: 12.5px; color: var(--stone);
+    padding: 20px 12px 0; border-top: 1px solid var(--hairline);
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; padding: 16px 14px 60px; gap: 18px; }
+    aside.toc { position: static; }
+    .hero, section.sec { padding: 18px 16px; }
+    header.topbar { padding: 0 12px; gap: 8px; }
+    .brand-title { font-size: 14px; }
+    .seg-btn { padding: 3px 7px; font-size: 11.5px; }
+    .back-btn { padding: 4px 8px; font-size: 11.5px; }
+  }
+  @media (max-width: 640px) {
+    .brand-title { display: none; }
+    .hero h1 { font-size: 20px; }
+    section.sec h2 { font-size: 17.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="seal" aria-hidden="true">紅樓</span>
+    <span class="brand-title" id="topTitle"></span>
+  </div>
+  <div class="nav-bar">
+    <a class="back-btn" id="backLink" href="index.html"></a>
+    <div class="seg-group" role="group" aria-label="Language">
+      <button type="button" class="seg-btn" id="langZh" onclick="setLang('zh')" lang="zh-Hans">简体</button>
+      <button type="button" class="seg-btn" id="langZhHant" onclick="setLang('zh-Hant')" lang="zh-Hant">繁體</button>
+      <button type="button" class="seg-btn" id="langJa" onclick="setLang('ja')" lang="ja">日本語</button>
+      <button type="button" class="seg-btn" id="langEn" onclick="setLang('en')" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="toc" aria-label="Table of contents">
+    <h2 class="toc-title" id="tocTitle"></h2>
+    <ul id="tocList"></ul>
+  </aside>
+  <main class="doc" id="docRoot"></main>
+</div>
+
+<script>
+const DOCS = {
+  zh: {
+    pageTitle: '使用手册 · 数字红楼梦（诸本原页检索）',
+    topTitle: '使用手册 · 数字红楼梦',
+    backBtn: '← 返回检索台',
+    tocTitle: '手册目录',
+    heroTitle: '“数字红楼梦”多版本影印检索与引证系统 · 使用手册（ver1.0）',
+    heroLead: '本手册说明如何使用数字红楼梦（ver1.0）跨版本检索清代抄本与原刻本影印原页、理解三层防漏检定位框、生成可复核的合并引用链接与带题签切片，以及切换简体、繁体、日语、英文四语种界面。',
+    pills: ['<strong>核心原则</strong> OCR 只负责带路，终判请看原图', '<strong>标准协议</strong> IIIF Presentation v3', '<strong>四语界面</strong> 简 / 繁 / 日 / 英', '<strong>开源许可</strong> 代码 MIT · 文档 CC BY-SA 4.0'],
+    toc: [
+      ['#sec-start', '1. 快速上手与界面总览'],
+      ['#sec-syntax', '2. 单框复合检索语法'],
+      ['#sec-layers', '3. L1–L3 三层定位与框色'],
+      ['#sec-compare', '4. 多版本对比、基准与快捷键'],
+      ['#sec-cite', '5. 生成引用与原页切片导出'],
+      ['#sec-bib', '6. 底本说明与开放导出'],
+      ['#sec-i18n', '7. 四语种切换与 URL 深链'],
+      ['#sec-editions', '8. 核心底本范围与许可说明'],
+      ['#sec-origin', '9. 缘起小记']
+    ],
+    html: (lnk) => `
+      <section class="sec" id="sec-start">
+        <h2><span class="sec-num">01</span>快速上手与界面总览</h2>
+        <div class="callout"><strong>学术原则：</strong>机器识别（OCR）文本仅用于快速检索定位与跨版本对页；所有异文考证与论文引证，请务必以对应影印原页图像为准。</div>
+        <div class="steps-grid">
+          <div class="step-card"><div class="st-k">STEP 1</div><h4>输入词句</h4><p>在左侧主检索框输入词句或复合语法。简体、繁体、日文新字体与高频清抄异体字均可直接命中原书字形。</p></div>
+          <div class="step-card"><div class="st-k">STEP 2</div><h4>勾选底本并检索</h4><p>点「检索各本原页」。默认自动勾选除甲辰本外的七部早期脂本（随时可增减），并在整回跨页连续字流中检索。</p></div>
+          <div class="step-card"><div class="st-k">STEP 3</div><h4>并观原页与引用</h4><p>右侧同步打开全部命中原页并逐字标框。点任意窗口右上角 <code>✂ 切片</code> 导出带框 PNG，或点「生成引用」复制合并脚注。</p></div>
+        </div>
+        <div class="try-links">
+          <a class="try-btn" href="${lnk('病如西子胜三分', '&eds=1-8')}" target="_blank" rel="noopener">试试：病如西子胜三分 ↗</a>
+          <a class="try-btn" href="${lnk('似?非?', '&eds=1-8')}" target="_blank" rel="noopener">试试单字通配：似?非? ↗</a>
+          <a class="try-btn" href="${lnk('宝玉 NEAR/15 袭人', '&ch=23&eds=1-9&hit=1')}" target="_blank" rel="noopener">试试临近检索：宝玉 NEAR/15 袭人 ↗</a>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/01_overview.png"><source src="manual_assets/demo_01_search.mp4" type="video/mp4" /><img src="manual_assets/demo_01_search.gif" alt="跨本原页检索动态演示" /></video>
+          <figcaption>图 1　系统主界面动态演示（第 3 回「病如西子胜三分」七本并观、点击放大核图与 <code>M</code> 键单页切换）。</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>顶部工具栏：快速说明、本手册入口、简体/繁體/日本語/EN 四语切换。</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>单框复合检索栏：支持直输与六类语法，右侧可展开「语法速查」。</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>底本勾选与基准选择：默认自动联合基准，亦可指定单一基准本。</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>结果操作栏：多处对比计数、生成引用、导出 CSV / W3C JSON-LD。</span></div>
+            <div class="legend-item"><span class="num-dot">5</span><span>IIIF 影印原页窗：滚轮缩放、拖拽平移、逐字红/金/蓝框与 <code>✂ 切片</code>。</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-syntax">
+        <h2><span class="sec-num">02</span>单框复合检索语法</h2>
+        <p>借鉴桌面文献检索工具的单框表达习惯，系统把所有模式整合在同一个主检索框中。点击输入框右上角的「语法速查 ▾」可随时展开示例并一键填入执行；所有语法均在<strong>整回跨页连续字流</strong>上运行，不受不同抄本每页字数疏密（177–516 字/页）影响。</p>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>语法</th><th>匹配规则</th><th>示例</th><th>适用场景</th></tr></thead>
+            <tbody>
+              <tr><td><code>直接输入</code></td><td>简繁与异体字规范通检（OpenCC + open-guji/hanzi 双表）</td><td><code>病如西子胜三分</code></td><td>常规查找词句在各版本中的页码与原图位置</td></tr>
+              <tr><td><code>?</code>（兼容全角）</td><td>匹配任意 1 个字（句末问号仍按标点处理）</td><td><code>似?非?</code></td><td>原书有墨污、缺字，或各本单个用字不同时</td></tr>
+              <tr><td><code>*</code></td><td>跨 0–30 个字（超过 8 字省略中间原图字框）</td><td><code>病如*三分</code></td><td>只记得句首与句尾，或中间隔了夹批与漏字</td></tr>
+              <tr><td><code>NEAR</code> / <code>NEAR/N</code></td><td>整回跨页无序临近共现（默认 N=20 字内）</td><td><code>宝玉 NEAR/15 袭人</code></td><td>查两个人名或意象在相近段落同时出现的位置</td></tr>
+              <tr><td><code>BEFORE/N</code></td><td>整回跨页有序先后临近（前词在先，亦兼容 <code>AFTER/N</code>）</td><td><code>宝玉 BEFORE/10 黛玉</code></td><td>区分叙事出场先后顺序或主客语序</td></tr>
+              <tr><td><code>|</code> 与 <code>-词</code></td><td>多词并查（或 <code>OR</code>）；排除前后 50 字内含干扰词（或 <code>NOT 词</code>）</td><td><code>石头记 | 红楼梦</code><br><code>宝玉 -通灵</code></td><td>一次并查多种异文写法，或在前后 50 字内降噪</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/02_compound_l3.png"><source src="manual_assets/demo_02_compound_l3.mp4" type="video/mp4" /><img src="manual_assets/demo_02_compound_l3.gif" alt="复合检索与 L3 基准对位动态演示" /></video>
+          <figcaption>图 2　动态演示：限定第 23 回执行「宝玉 NEAR/15 袭人」（第 1 / 3 处对比），展开语法速查并聚焦 L3 蓝虚框自动拉回的郑藏本 p.20。</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>折叠式「语法速查」抽屉：点击任一示例胶囊即可填入并搜索。</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>多处对比翻页器：显示 <code>第 X / Y 处对比</code>，支持 <code>[</code> / <code>]</code> 快捷键。</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>本组「基准」徽章：标记当前反向对位拉齐所依托的锚点抄本。</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>L3 蓝虚框：郑藏本 p.20 因 OCR 将「襲」误作「龍」，由上下文锚点自动找回。</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-layers">
+        <h2><span class="sec-num">03</span>L1–L3 三层定位与框色说明</h2>
+        <p>系统底层为每个识别字并行保存三项信息：<strong>原书字</strong>（绝不改写）、<strong>规范字</strong>（经 OpenCC 繁简表与 open-guji/hanzi 多典共识异体字表映射，专供检索）、以及<strong>原图坐标</strong>。每次查询按由严到宽的顺序走过三层：</p>
+        <ul>
+          <li><strong>L1 规范字流直找：</strong>将查询词规范化后连续匹配。字面一致者画红实框，经繁简或异体字表映射命中者（如 勝→胜）画金框提示字形不同。</li>
+          <li><strong>L2 跳过夹批杂字与通配/临近：</strong>当侧批或墨污混入正文（如甲戌本 p.101 识别作「病如西子勝一三分」），跳过 1–2 个多余杂字重新接续；<code>?</code>、<code>*</code>、<code>NEAR/N</code>、<code>BEFORE/N</code> 同样在这一层完成跨页定位。</li>
+          <li><strong>L3 借他本上下文反向找回：</strong>若某本因严重 OCR 误识（如郑藏本 p.20 将「襲人」误识作「龍人」）导致 L1/L2 均未直中，系统先核查该本存回登记——确属缺回者直接标为缺回（<strong>零误配</strong>）；确存该回者则依据百字分段跨本对齐表跳转到对应页，按基准前后文锚点夹出对应片段并标蓝虚框。</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>框色图例</th><th>含义</th><th>阅读提示</th></tr></thead>
+            <tbody>
+              <tr><td><span class="swatch swatch-red"></span><strong>红实框</strong></td><td>与检索句相同的字（同字直中）</td><td>可直接核对笔画、墨色与行款</td></tr>
+              <tr><td><span class="swatch swatch-gold"></span><strong>金框</strong></td><td>繁简/异体差异字，或 OCR 误识字</td><td>提示原书字形与输入不同，留意是否属于异文</td></tr>
+              <tr><td><span class="swatch swatch-blue"></span><strong>蓝虚框</strong></td><td>基准对位推算位置（L3）</td><td>原页字面未直中，已由他本上下文拉齐，请人工细读原图</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-compare">
+        <h2><span class="sec-num">04</span>多版本对比、基准模式与快捷键</h2>
+        <ul>
+          <li><strong>多版本对比自动分组与回次筛选：</strong>对于出现多处的查询（如人物共现或通配词），系统把各版本同回同位命中自动聚为一组「多版本对比」，按原书顺序排列；右侧顶栏与左侧结果顶部同步显示 <code>第 X / Y 处对比</code>。可在「回次：」下拉框限定单个回次（如第 23 回）避免高频词被前文占满。</li>
+          <li><strong>自动联合基准 vs. 固定单一基准：</strong>默认采用「自动联合基准（推荐）」，全部勾选版本联合检索再推选每组锚点，避免因单本缺回漏召；也可在「基准：」下拉框中固定以某一版本（如庚辰本）作为唯一基准。</li>
+          <li><strong>联动翻页、左右翻页键与逐句步进：</strong>鼠标点选任意古籍窗口即设为「当前 / 主控」（红框标示），点击画面左右侧翻页箭头或按 <kbd>←</kbd> / <kbd>→</kbd> 即可翻页；工具栏「联动翻页：关 / 开」（<kbd>S</kbd> 键，默认关闭）开启后，翻动当前窗口时其余已开窗口自动跟跳对应页（缺回本与无回号空白页不乱跳）。按 <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> 可在当前窗口按句向下/向上推进并标出绿框（到页尾自动续翻，联动开启时其余各本同步跟读对位）。</li>
+          <li><strong>可自定义快捷键（Mac / Windows 通用）：</strong>点击工具栏「<code>⌨ 快捷键</code>」（或按 <kbd>?</kbd>）可自由设置 <kbd>Tab</kbd> 步长（短句 12 字 / 一句 20 字 / 长句 35 字 / 短段 50 字 / 对齐段 100 字 / 一整页，或任意自定义字数）以及全部常用单键——默认 <kbd>Tab</kbd> 下一句、<kbd>←</kbd>/<kbd>→</kbd> 翻页、<kbd>S</kbd> 联动翻页、<kbd>M</kbd> 单页放大/恢复并观、<kbd>B</kbd> 开关字框、<kbd>F</kbd> 回到焦点、<kbd>C</kbd> 切片、<kbd>W</kbd> 切下一个窗口、<kbd>1</kbd>–<kbd>9</kbd> 直选窗口、<kbd>[</kbd>/<kbd>]</kbd> 切换对比组。</li>
+        </ul>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls><source src="manual_assets/demo_03_sync_tab.mp4" type="video/mp4" /><img src="manual_assets/demo_03_sync_tab.gif" alt="联动翻页与 Tab 逐句跟读动态演示" /></video>
+          <figcaption>图 3　动态演示：点选庚辰本为主控 → 开启「联动翻页」→ 连按 <code>Tab</code> 逐句翠绿推进、其余三本蓝虚框同步跟读 → 点画面右箭头四本同步翻页。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-cite">
+        <h2><span class="sec-num">05</span>生成引用与原页切片导出</h2>
+        <p><strong>生成引用（固定坐标与双口径）：</strong>检索后点击「生成引用」，可自由切换<code>本组检索结果</code>或<code>当前可见页面</code>（翻页后自动切到当前页），勾选要引用的底本并切换 5 种格式——<code>脚注简注</code>（默认：仅报出版本、回次与影印页码，附带固定版本页区坐标的 <code>?at=</code> 链接，不将 OCR 文本自动写成原书异文）、<code>逐本分条</code>、<code>Markdown</code>、<code>BibTeX</code> 与 <code>仅引用键</code>（如 <code>001-p0101</code>）。</p>
+        <p><strong>单本原页引证切片（<code>✂ 切片</code>）：</strong>每个影像窗口右上角均提供浏览器端纯前端 Canvas 切片工具，无需服务器即可把原图、定位框与学术题签合成为高清 PNG。支持 4 种裁切范围（适中 / 紧凑 / 当前视窗 / 整叶）与 4 种标框样式（单字细框 / 句段外框 / 浅红底高亮 / 无框纯原图），可一键复制图片、下载 PNG 或复制单本引文。</p>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/03_cite_and_clip.png"><source src="manual_assets/demo_04_clip_cite.mp4" type="video/mp4" /><img src="manual_assets/demo_04_clip_cite.gif" alt="切片导出与生成引用动态演示" /></video>
+          <figcaption>图 4　动态演示：打开甲戌本 <code>✂ 切片</code> 切换标框样式与生成固定坐标 <code>?at=</code> 合并引用脚注。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-bib">
+        <h2><span class="sec-num">06</span>底本说明与开放导出</h2>
+        <p>在左侧切换到「底本书架」后，点击任一版本的说明按钮即可查看已核验的基础信息（藏馆、版本类型、现存回数、行款、整理/配补注记及本系统影印页序区间）；未经核实的年代推算与递藏史不作冗长著录。</p>
+        <p>检索结果上方可一键导出 <strong>CSV</strong> 表格与 <strong>W3C Web Annotation（JSON-LD）</strong> 标注，各本影印图均附 <strong>IIIF Presentation v3</strong> 清单，可直接用 Mirador 3 打开。</p>
+        <figure class="fig">
+          <img src="manual_assets/05_edition_info.png" alt="底本说明弹窗" />
+          <figcaption>图 4　底本说明弹窗（仅保留已核验的基础信息与影印页序、IIIF 清单入口）。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-i18n">
+        <h2><span class="sec-num">07</span>四语种切换与 URL 深链参数</h2>
+        <p>检索台与本手册均支持 <strong>简体中文（<code>zh</code>）、繁體中文（<code>zh-Hant</code>）、日本語（<code>ja</code>）、English（<code>en</code>）</strong> 四语种实时切换，包括按钮标签、语法速查、版本书志弹窗、引用生成器与切片题签。切换语言会同步更新 URL 中的 <code>?lang=</code> 参数。</p>
+        <figure class="fig">
+          <img src="manual_assets/04_multilingual_ui.png" alt="四语种界面实景" />
+          <figcaption>图 5　四语种实时切换界面实景（左上简体、右上繁體、左下日本語、右下 English）。</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>URL 参数</th><th>示例值</th><th>作用说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>?q=</code></td><td><code>病如西子胜三分</code></td><td>自动填入并执行主检索框查询（支持所有复合语法）</td></tr>
+              <tr><td><code>&amp;lang=</code></td><td><code>zh</code> / <code>zh-Hant</code> / <code>ja</code> / <code>en</code></td><td>指定界面语言（亦兼容 <code>zh-TW</code>、<code>zh-HK</code>、<code>zh-CN</code>）</td></tr>
+              <tr><td><code>&amp;eds=</code></td><td><code>1-4,6-9</code></td><td>以短编号范围指定勾选的底本（1甲戌 2己卯 3庚辰 4舒序 5郑藏 6戚序 7梦稿 8甲辰 9程甲）</td></tr>
+              <tr><td><code>&amp;ch=</code></td><td><code>23</code></td><td>将检索范围限定在指定回次（1–120）</td></tr>
+              <tr><td><code>&amp;hit=</code></td><td><code>4</code></td><td>当命中多处对比时，直接定位到第 N 处对比组</td></tr>
+              <tr><td><code>&amp;base=</code></td><td><code>gengchen</code></td><td>指定固定单一基准版本 ID（默认 <code>auto</code> 自动联合基准）</td></tr>
+              <tr><td><code>?at=</code></td><td><code>jiaxu:101:x,y,w,h</code></td><td>固定版本、页码与坐标直达链接（多本用英文分号 <code>;</code> 串联；省略坐标则打开整页），正式引用默认采用此格式以防漂移</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-editions">
+        <h2><span class="sec-num">08</span>核心底本范围、局限与开源许可</h2>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>编号</th><th>版本简称</th><th>性质与存回口径</th><th>影印页数与接入状态</th></tr></thead>
+            <tbody>
+              <tr><td><code>001</code></td><td>甲戌本</td><td>清代抄本（黑白影印），存 16 回（1–8、13–16、25–28）</td><td>489 页全本已入检（IIIF v3）</td></tr>
+              <tr><td><code>002</code></td><td>己卯本</td><td>清代抄本整理影印（据 1980 上古《凡例》清除陶洙补抄/过录批改），原抄 41 回又两半回，另收嘉庆钞补 64、67 回</td><td>996 页全本已入检（IIIF v3）</td></tr>
+              <tr><td><code>003</code></td><td>庚辰本</td><td>清代抄本（双开合拍），存 78 回（缺 64、67；17/18 原未分）</td><td>955 幅双开图已入检（IIIF v3）</td></tr>
+              <tr><td><code>004</code></td><td>舒序本</td><td>清代抄本，存 40 回（1–40）</td><td>1,242 页全本已入检（IIIF v3）</td></tr>
+              <tr><td><code>005</code></td><td>郑藏本</td><td>清代残抄本，存 2 回（23–24）</td><td>62 页全本已入检（IIIF v3）</td></tr>
+              <tr><td><code>006</code></td><td>戚序本</td><td>1975 影印有正大字石印本（出版说明记有描改与删减部分眉批），存 80 回</td><td>1,595 页全本已入检（IIIF v3）</td></tr>
+              <tr><td><code>007</code></td><td>杨藏本·梦稿本</td><td>清代抄本，存 120 回（含 12 回程本抄配及后四十回）</td><td>1,364 页全本已入检（IIIF v3）</td></tr>
+              <tr><td><code>008</code></td><td>甲辰本</td><td>清代抄本，存 80 回（p.2695 右侧明印其后文字据蒙府本补）</td><td>2,693 页全本已入检（IIIF v3）</td></tr>
+              <tr><td><code>009</code></td><td>程甲本</td><td>乾隆五十六年（1791）萃文书屋木活字印本，120 回</td><td>3,234 页全本已入检（IIIF v3）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>使用范围、局限与许可：</strong>系统 ver1.0 全量收录以上九种影印材料共 <strong>12,630 张影印图像</strong>（含 581 条版本内回次导航记录，按回静态分片载入）。底层文字为机器 OCR 初稿，未经逐页人工精校，遇墨污、涂改、夹批与整理配补页须目视原图并参照书志注记核实。程序代码采用 <strong>MIT License</strong> 开源，原创手册、元数据与索引说明采用 <strong>CC BY-SA 4.0</strong>，影印图像标记为 <strong>RightsStatements.org CNE/1.0</strong>（版权未评估，仅供非营利学术比勘）。</p>
+      </section>
+      <section class="sec" id="sec-origin">
+        <h2><span class="sec-num">09</span>缘起小记：为什么要做一个「数字红楼梦」</h2>
+        <p>2024 年下半年，我第一次接触到日本数字人文团队的「数字源氏物语」（デジタル源氏物語）项目，并翻译了中村美里、木越みち、小川夏代子三位学者发表在《大学图书馆研究》2024 年 9 月刊的论文《活用数字数据构建研究平台：研究人员与图书馆员协作下的“数字源氏物语”尝试》。</p>
+        <p>当时在人大公众号发布译文时，我在译者按里写下了这样一段话：</p>
+        <blockquote class="origin-quote">除了积极建设和开放数字资源之外，古籍数字人文研究的另外一个重要议题，是如何借助新兴技术使数字资源超越简单的“数字化”状态，催生新的、更具普惠性的人文价值。中村美里、木越みち、小川夏代子三位女士发表的这篇论文，为此议题的实践路径提供了极佳的参考。“数字源氏物语”团队由共同兴趣而发的非功利精神，在 DH 实践中开拓创新的探索精神，源于开源、回馈开源的开放精神，以及团队成员各司其职又各有所得的协作精神，给译者留下了深刻印象。我也从中深切感受到数字文化资源可及性、可用性与开放性的意义，可以说数字资源开放乃数字人文发展之基石。</blockquote>
+        <p>写下这段话向日本团队致敬的同时，一个念头也在我心头挥之不去。我的博士论文研究《红楼梦》的日译本，在追溯译本所据底本、核对异文时，常常要在多套早期抄本与刻本影印件之间反复翻检，既费时又难以直接引证。每到这时，我总会想：日本古典文学有「数字源氏物语」，我们能不能也做一个面向《红楼梦》多版本比勘的「数字红楼梦」？</p>
+        <p>受限于个人的编程能力与时间，这个想法最初只停留在纸面构想。直到 2026 年，AI 时代的能力大幅压缩了这类工具在程序开发与数据整理上耗费的时间，让个人学者也能迅速把设想落到实处。在 Gemini 等 AI 工具的协助下，我很快完成了九种早期影印材料的整理、IIIF 清单封装，以及跨本检索、联动翻页、原页切片与固定坐标引证等功能，交出了这版粗糙却已可直接上手使用的 ver1.0。</p>
+        <p>它距离理想中的「数字红楼梦」还有很长的路要走，底层文字也仍是未经逐页人工精校的机器初稿。但也正因为 AI 替我们省下了大量原本要耗在底层开发上的时间，我更希望把接下来的精力放回机器无法替代的事情上：思考如何长期维护这些公共数字资源，如何把学术资源开放共享的精神传递下去，并逐步凝聚、维系一个分工明确、可持续治理的学术协作团队。就像当初打动我的那支日本团队一样，我愿先把这一版免费、开放地摆到大家面前，源于开源、回馈开源，边用边校，和志同道合的朋友一起慢慢把它做扎实。</p>
+      </section>
+      <footer class="foot">Digital Hongloumeng · 数字红楼梦（ver1.0） · IIIF Presentation v3 · Open-source for verifiable textual scholarship</footer>
+    `
+  },
+  'zh-Hant': {
+    pageTitle: '使用手冊 · 數字紅樓夢（諸本原頁檢索）',
+    topTitle: '使用手冊 · 數字紅樓夢',
+    backBtn: '← 返回檢索台',
+    tocTitle: '手冊目錄',
+    heroTitle: '「數字紅樓夢」多版本影印檢索與引證系統 · 使用手冊（ver1.0）',
+    heroLead: '本手冊說明如何使用數字紅樓夢（ver1.0）跨版本檢索清代抄本與原刻本影印原頁、理解三層防漏檢定位框、產生可復核的合併引用連結與帶題籤切片，以及切換簡體、繁體、日語、英文四語種介面。',
+    pills: ['<strong>核心原則</strong> OCR 只負責帶路，終判請看原圖', '<strong>標準協議</strong> IIIF Presentation v3', '<strong>四語介面</strong> 簡 / 繁 / 日 / 英', '<strong>開源許可</strong> 程式碼 MIT · 文件 CC BY-SA 4.0'],
+    toc: [
+      ['#sec-start', '1. 快速上手與介面總覽'],
+      ['#sec-syntax', '2. 單框複合檢索語法'],
+      ['#sec-layers', '3. L1–L3 三層定位與框色'],
+      ['#sec-compare', '4. 多版本對比、基準與快速鍵'],
+      ['#sec-cite', '5. 產生引用與原頁切片匯出'],
+      ['#sec-bib', '6. 底本說明與開放匯出'],
+      ['#sec-i18n', '7. 四語種切換與 URL 深鏈'],
+      ['#sec-editions', '8. 核心底本範圍與許可說明'],
+      ['#sec-origin', '9. 緣起小記']
+    ],
+    html: (lnk) => `
+      <section class="sec" id="sec-start">
+        <h2><span class="sec-num">01</span>快速上手與介面總覽</h2>
+        <div class="callout"><strong>學術原則：</strong>機器識別（OCR）文字僅用於快速檢索定位與跨版本對頁；所有異文考證與論文引證，請務必以對應影印原頁影像為準。</div>
+        <div class="steps-grid">
+          <div class="step-card"><div class="st-k">STEP 1</div><h4>輸入詞句</h4><p>在左側主檢索框輸入詞句或複合語法。簡體、繁體、日文新字體與高頻清抄異體字均可直接命中原書字形。</p></div>
+          <div class="step-card"><div class="st-k">STEP 2</div><h4>勾選底本並檢索</h4><p>點「檢索各本原頁」。預設自動勾選除甲辰本外的七部早期脂本（隨時可增減），並在整回跨頁連續字流中檢索。</p></div>
+          <div class="step-card"><div class="st-k">STEP 3</div><h4>並觀原頁與引用</h4><p>右側同步打開全部命中原頁並逐字標框。點任意視窗右上角 <code>✂ 切片</code> 匯出帶框 PNG，或點「產生引用」複製合併腳註。</p></div>
+        </div>
+        <div class="try-links">
+          <a class="try-btn" href="${lnk('病如西子勝三分', '&eds=1-8')}" target="_blank" rel="noopener">試試：病如西子勝三分 ↗</a>
+          <a class="try-btn" href="${lnk('似?非?', '&eds=1-8')}" target="_blank" rel="noopener">試試單字通配：似?非? ↗</a>
+          <a class="try-btn" href="${lnk('寶玉 NEAR/15 襲人', '&ch=23&eds=1-9&hit=1')}" target="_blank" rel="noopener">試試臨近檢索：寶玉 NEAR/15 襲人 ↗</a>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/01_overview.png"><source src="manual_assets/demo_01_search.mp4" type="video/mp4" /><img src="manual_assets/demo_01_search.gif" alt="跨本原頁檢索動態演示" /></video>
+          <figcaption>圖 1　系統主介面動態演示（第 3 回「病如西子勝三分」七本並觀、點擊放大核圖與 <code>M</code> 鍵單頁切換）。</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>頂部工具列：快速說明、本手冊入口、简体/繁體/日本語/EN 四語切換。</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>單框複合檢索欄：支援直輸與六類語法，右側可展開「語法速查」。</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>底本勾選與基準選擇：預設自動聯合基準，亦可指定單一基準本。</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>結果操作欄：多處對比計數、產生引用、匯出 CSV / W3C JSON-LD。</span></div>
+            <div class="legend-item"><span class="num-dot">5</span><span>IIIF 影印原頁窗：滾輪縮放、拖曳平移、逐字紅/金/藍框與 <code>✂ 切片</code>。</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-syntax">
+        <h2><span class="sec-num">02</span>單框複合檢索語法</h2>
+        <p>借鏡桌面文獻檢索工具的單框表達習慣，系統把所有模式整合在同一個主檢索框中。點擊輸入框右上角的「語法速查 ▾」可隨時展開示例並一鍵填入執行；所有語法均在<strong>整回跨頁連續字流</strong>上運行，不受不同抄本每頁字數疏密（177–516 字/頁）影響。</p>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>語法</th><th>比對規則</th><th>示例</th><th>適用場景</th></tr></thead>
+            <tbody>
+              <tr><td><code>直接輸入</code></td><td>簡繁與異體字規範通檢（OpenCC + open-guji/hanzi 雙表）</td><td><code>病如西子勝三分</code></td><td>常規查找詞句在各版本中的頁碼與原圖位置</td></tr>
+              <tr><td><code>?</code>（兼容全形）</td><td>比對任意 1 個字（句末問號仍按標點處理）</td><td><code>似?非?</code></td><td>原書有墨污、缺字，或各本單個用字不同時</td></tr>
+              <tr><td><code>*</code></td><td>跨 0–30 個字（超過 8 字省略中間原圖字框）</td><td><code>病如*三分</code></td><td>只記得句首與句尾，或中間隔了夾批與漏字</td></tr>
+              <tr><td><code>NEAR</code> / <code>NEAR/N</code></td><td>整回跨頁無序臨近共現（預設 N=20 字內）</td><td><code>寶玉 NEAR/15 襲人</code></td><td>查兩個人名或意象在相近段落同時出現的位置</td></tr>
+              <tr><td><code>BEFORE/N</code></td><td>整回跨頁有序先後臨近（前詞在先，亦相容 <code>AFTER/N</code>）</td><td><code>寶玉 BEFORE/10 黛玉</code></td><td>區分敘事出場先後順序或主客語序</td></tr>
+              <tr><td><code>|</code> 與 <code>-詞</code></td><td>多詞並查（或 <code>OR</code>）；排除前後 50 字內含干擾詞（或 <code>NOT 詞</code>）</td><td><code>石頭記 | 紅樓夢</code><br><code>寶玉 -通靈</code></td><td>一次並查多種異文寫法，或在前後 50 字內降噪</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/02_compound_l3.png"><source src="manual_assets/demo_02_compound_l3.mp4" type="video/mp4" /><img src="manual_assets/demo_02_compound_l3.gif" alt="複合檢索與 L3 基準對位動態演示" /></video>
+          <figcaption>圖 2　動態演示：限定第 23 回執行「寶玉 NEAR/15 襲人」（第 1 / 3 處對比），L3 藍虛框自動拉回鄭藏本 p.20。</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>折疊式「語法速查」抽屜：點擊任一示例膠囊即可填入並搜尋。</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>多處對比翻頁器：顯示 <code>第 X / Y 處對比</code>，支援 <code>[</code> / <code>]</code> 快速鍵。</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>本組「基準」徽章：標記目前反向對位拉齊所依託的錨點抄本。</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>L3 藍虛框：鄭藏本 p.20 因 OCR 將「襲」誤作「龍」，由上下文錨點自動找回。</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-layers">
+        <h2><span class="sec-num">03</span>L1–L3 三層定位與框色說明</h2>
+        <p>系統底層為每個識別字並行保存三項資訊：<strong>原書字</strong>（絕不改寫）、<strong>規範字</strong>（經 OpenCC 繁簡表與 open-guji/hanzi 多典共識異體字表映射，專供檢索）、以及<strong>原圖座標</strong>。每次查詢按由嚴到寬的順序走過三層：</p>
+        <ul>
+          <li><strong>L1 規範字流直找：</strong>將查詢詞規範化後連續比對。字面一致者畫紅實框，經繁簡或異體字表映射命中者（如 勝→胜）畫金框提示字形不同。</li>
+          <li><strong>L2 跳過夾批雜字與通配/臨近：</strong>當側批或墨污混入正文（如甲戌本 p.101 識別作「病如西子勝一三分」），跳過 1–2 個多餘雜字重新接續；<code>?</code>、<code>*</code>、<code>NEAR/N</code>、<code>BEFORE/N</code> 同樣在這一層完成跨頁定位。</li>
+          <li><strong>L3 借他本上下文反向找回：</strong>若某本因嚴重 OCR 誤識（如鄭藏本 p.20 將「襲人」誤識作「龍人」）導致 L1/L2 均未直中，系統先核查該本存回登記——確屬缺回者直接標為缺回（<strong>零誤配</strong>）；確存該回者則依據百字分段跨本對齊表跳轉到對應頁，按基準前後文錨點夾出對應片段並標藍虛框。</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>框色圖例</th><th>含義</th><th>閱讀提示</th></tr></thead>
+            <tbody>
+              <tr><td><span class="swatch swatch-red"></span><strong>紅實框</strong></td><td>與檢索句相同的字（同字直中）</td><td>可直接核對筆畫、墨色與行款</td></tr>
+              <tr><td><span class="swatch swatch-gold"></span><strong>金框</strong></td><td>繁簡/異體差異字，或 OCR 誤識字</td><td>提示原書字形與輸入不同，留意是否屬於異文</td></tr>
+              <tr><td><span class="swatch swatch-blue"></span><strong>藍虛框</strong></td><td>基準對位推算位置（L3）</td><td>原頁字面未直中，已由他本上下文拉齊，請人工細讀原圖</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-compare">
+        <h2><span class="sec-num">04</span>多版本對比、基準模式與快速鍵</h2>
+        <ul>
+          <li><strong>多版本對比自動分組與回次篩選：</strong>對於出現多處的查詢，系統把各版本同回同位命中自動聚為一組「多版本對比」；可在「回次：」下拉框限定單個回次（如第 23 回）避免高頻詞被前文佔滿。</li>
+          <li><strong>自動聯合基準 vs. 固定單一基準：</strong>預設採用「自動聯合基準（推薦）」，全部勾選版本聯合檢索再推選每組錨點；亦可指定單一版本作為基準。</li>
+          <li><strong>聯動翻頁、左右翻頁鍵與逐句步進：</strong>滑鼠點選任意古籍視窗即設為「目前 / 主控」（紅框標示），點擊畫面左右側翻頁箭頭或按 <kbd>←</kbd> / <kbd>→</kbd> 即可翻頁；工具列「聯動翻頁：關 / 開」（<kbd>S</kbd> 鍵，預設關閉）開啟後，翻動目前視窗時其餘已開視窗自動跟跳對應頁（缺回本與無回號空白頁不亂跳）。按 <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> 可在目前視窗逐句向下/向上推進並標綠框（頁尾自動續翻，聯動開啟時他本同步跟讀對位）。</li>
+          <li><strong>可自訂快速鍵（Mac / Windows 通用）：</strong>點擊工具列「<code>⌨ 快速鍵</code>」（或按 <kbd>?</kbd>）可自訂 <kbd>Tab</kbd> 步長（12 / 20 / 35 / 50 / 100 字、一整頁或自訂字數）與單鍵配置——預設 <kbd>Tab</kbd> 下一句、<kbd>←</kbd>/<kbd>→</kbd> 翻頁、<kbd>S</kbd> 聯動、<kbd>M</kbd> 單頁放大/並觀、<kbd>B</kbd> 字框、<kbd>F</kbd> 回到焦點、<kbd>C</kbd> 切片、<kbd>W</kbd> 與 <kbd>1</kbd>–<kbd>9</kbd> 切換視窗、<kbd>[</kbd>/<kbd>]</kbd> 切換對比組。</li>
+        </ul>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls><source src="manual_assets/demo_03_sync_tab.mp4" type="video/mp4" /><img src="manual_assets/demo_03_sync_tab.gif" alt="聯動翻頁與 Tab 逐句跟讀動態演示" /></video>
+          <figcaption>圖 3　動態演示：點選庚辰本為主控 → 開啟「聯動翻頁」→ 連按 <code>Tab</code> 逐句推進與他本同步跟讀 → 點畫面右箭頭四本同步翻頁。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-cite">
+        <h2><span class="sec-num">05</span>產生引用與原頁切片匯出</h2>
+        <p><strong>產生引用（固定座標與雙口徑）：</strong>檢索後點擊「產生引用」，可切換<code>本組檢索結果</code>或<code>目前可見頁面</code>，並選擇 5 種格式——<code>腳註簡註</code>（預設：僅報出版本、回次與影印頁碼，附固定頁區座標 <code>?at=</code> 連結，不自動將 OCR 文字寫作異文）、<code>逐本分條</code>、<code>Markdown</code>、<code>BibTeX</code> 與 <code>僅引用鍵</code>。</p>
+        <p><strong>單本原頁引證切片（<code>✂ 切片</code>）：</strong>每個影像視窗右上角均提供瀏覽器端純前端 Canvas 切片工具，無需伺服器即可把原圖、定位框與學術題籤合成為高清 PNG，一鍵複製圖片或下載。</p>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/03_cite_and_clip.png"><source src="manual_assets/demo_04_clip_cite.mp4" type="video/mp4" /><img src="manual_assets/demo_04_clip_cite.gif" alt="切片匯出與產生引用動態演示" /></video>
+          <figcaption>圖 4　動態演示：打開甲戌本 <code>✂ 切片</code> 切換標框樣式與產生固定座標 <code>?at=</code> 合併引用腳註。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-bib">
+        <h2><span class="sec-num">06</span>底本說明與開放匯出</h2>
+        <p>切換到左側「底本書架」後，點擊任一版本的說明按鈕即可查看已核驗的基礎資訊（藏館、版本類型、現存回數、行款、整理/配補註記及本系統影印頁序區間），不堆疊未經核實的年代推算或遞藏考證。</p>
+        <p>檢索結果上方可一鍵匯出 <strong>CSV</strong> 與 <strong>W3C Web Annotation（JSON-LD）</strong>；各本影印圖均以 <strong>IIIF Presentation v3</strong> 清單發布，可直接在 Mirador 3 開啟。</p>
+        <figure class="fig">
+          <img src="manual_assets/05_edition_info.png" alt="底本說明彈窗" />
+          <figcaption>圖 4　底本說明彈窗（僅保留已核驗的基礎資訊與影印頁序、IIIF 清單入口）。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-i18n">
+        <h2><span class="sec-num">07</span>四語種切換與 URL 深鏈參數</h2>
+        <p>檢索台與本手冊均支援 <strong>简体中文（<code>zh</code>）、繁體中文（<code>zh-Hant</code>）、日本語（<code>ja</code>）、English（<code>en</code>）</strong> 四語種即時切換，涵蓋按鈕標籤、語法速查、版本書誌彈窗、引用產生器與切片題籤。</p>
+        <figure class="fig">
+          <img src="manual_assets/04_multilingual_ui.png" alt="四語種介面實景" />
+          <figcaption>圖 5　四語種即時切換介面實景（左上簡體、右上繁體、左下日本語、右下 English）。</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>URL 參數</th><th>示例值</th><th>作用說明</th></tr></thead>
+            <tbody>
+              <tr><td><code>?q=</code></td><td><code>病如西子勝三分</code></td><td>自動填入並執行主檢索框查詢（支援所有複合語法）</td></tr>
+              <tr><td><code>&amp;lang=</code></td><td><code>zh</code> / <code>zh-Hant</code> / <code>ja</code> / <code>en</code></td><td>指定介面語言（亦相容 <code>zh-TW</code>、<code>zh-HK</code>、<code>zh-CN</code>）</td></tr>
+              <tr><td><code>&amp;eds=</code></td><td><code>1-4,6-9</code></td><td>以短編號範圍指定勾選底本（1甲戌 2己卯 3庚辰 4舒序 5鄭藏 6戚序 7夢稿 8甲辰 9程甲）</td></tr>
+              <tr><td><code>&amp;ch=</code></td><td><code>23</code></td><td>將檢索範圍限定於指定回次（1–120）</td></tr>
+              <tr><td><code>&amp;hit=</code></td><td><code>4</code></td><td>當命中多處對比時，直接定位到第 N 處對比組</td></tr>
+              <tr><td><code>&amp;base=</code></td><td><code>gengchen</code></td><td>指定固定單一基準版本 ID（預設 <code>auto</code> 自動聯合基準）</td></tr>
+              <tr><td><code>?at=</code></td><td><code>jiaxu:101:x,y,w,h</code></td><td>固定版本、頁碼與座標直達連結（多本以 <code>;</code> 串聯；省略座標即開啟整頁），正式引用預設採用此格式</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-editions">
+        <h2><span class="sec-num">08</span>核心底本範圍、局限與開源許可</h2>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>編號</th><th>版本簡稱</th><th>性質與存回口徑</th><th>影印頁數與接入狀態</th></tr></thead>
+            <tbody>
+              <tr><td><code>001</code></td><td>甲戌本</td><td>清代抄本（黑白影印），存 16 回（1–8、13–16、25–28）</td><td>489 頁全本已入檢（IIIF v3）</td></tr>
+              <tr><td><code>002</code></td><td>己卯本</td><td>清代抄本整理影印（據 1980 上古《凡例》清除陶洙補抄與過錄批改），原抄 41 回又兩半回，另收嘉慶鈔補 64、67 回</td><td>996 頁全本已入檢（IIIF v3）</td></tr>
+              <tr><td><code>003</code></td><td>庚辰本</td><td>清代抄本（雙開合拍），存 78 回（缺 64、67；17/18 原未分）</td><td>955 幅雙開圖已入檢（IIIF v3）</td></tr>
+              <tr><td><code>004</code></td><td>舒序本</td><td>清代抄本，存 40 回（1–40）</td><td>1,242 頁全本已入檢（IIIF v3）</td></tr>
+              <tr><td><code>005</code></td><td>鄭藏本</td><td>清代殘抄本，存 2 回（23–24）</td><td>62 頁全本已入檢（IIIF v3）</td></tr>
+              <tr><td><code>006</code></td><td>戚序本</td><td>1975 影印有正大字石印本（出版說明記有描改與刪減部分眉批），存 80 回</td><td>1,595 頁全本已入檢（IIIF v3）</td></tr>
+              <tr><td><code>007</code></td><td>楊藏本·夢稿本</td><td>清代抄本，存 120 回（含 12 回程本抄配及後四十回）</td><td>1,364 頁全本已入檢（IIIF v3）</td></tr>
+              <tr><td><code>008</code></td><td>甲辰本</td><td>清代抄本，存 80 回（p.2695 右側明印其後文字據蒙府本補）</td><td>2,693 頁全本已入檢（IIIF v3）</td></tr>
+              <tr><td><code>009</code></td><td>程甲本</td><td>乾隆五十六年（1791）萃文書屋木活字印本，120 回</td><td>3,234 頁全本已入檢（IIIF v3）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>使用範圍、局限與許可：</strong>ver1.0 全量收錄以上九種影印材料共 <strong>12,630 張影印圖像</strong>（581 條版本內回次導航記錄），另支援聯動翻頁（快速鍵 <kbd>S</kbd>）與回次篩選。文字為 OCR 初稿，引用時請以原圖為準。程式碼採 <strong>MIT License</strong>，原創文件與索引說明採 <strong>CC BY-SA 4.0</strong>，影像標記 <strong>RightsStatements.org CNE/1.0</strong>。</p>
+      </section>
+      <section class="sec" id="sec-origin">
+        <h2><span class="sec-num">09</span>緣起小記：為什麼要做一個「數字紅樓夢」</h2>
+        <p>2024 年下半年，我首次接觸到日本數位人文團隊的「數位源氏物語」（デジタル源氏物語）計畫，並翻譯了中村美里、木越みち、小川夏代子三位學者發表於《大學圖書館研究》2024 年 9 月號的論文《活用數位資料建構研究平台：研究人員與圖書館員協作下的「數位源氏物語」嘗試》。</p>
+        <p>當時在中國人民大學相關公眾號刊出譯文時，我在譯者按語裡寫下這段感言：</p>
+        <blockquote class="origin-quote">除了積極建設與開放數位資源之外，古籍數位人文研究的另一個重要課題，是如何藉助新興技術，讓數位資源超越單純的「數位化」狀態，進而催生更具普惠性的人文價值。中村美里、木越みち、小川夏代子三位女士發表的這篇論文，正為此一課題的實踐路徑提供了極佳參照。「數位源氏物語」團隊出於共同興趣的非功利精神、在數位人文實踐中敢於開拓的探索精神、源於開源又回饋開源的開放胸懷，以及成員各司其職、各有所得的協作風氣，均令譯者深感敬佩。我也由此切身體會到數位文化資源可及性、可用性與開放性的深層意義——開放數位資源，實乃數位人文發展的根基。</blockquote>
+        <p>寫下這段話向日本團隊致敬之際，一個念頭也在心底悄然生根。我的博士論文以《紅樓夢》日譯本為題，考辨譯文所據底本、比勘諸本異文時，總要在厚重繁雜的早期抄本與刻本影印件之間往復翻檢，不僅費時耗力，也難以簡潔精準地標註出處。每當此時，心頭總會浮起一個想法：日本古典文學已有「數位源氏物語」，我們是否也能動手打造一個面向《紅樓夢》諸本比勘的「數字紅樓夢」？</p>
+        <p>囿於個人程式開發能力與精力，這份設想最初始終停在紙上。直到 2026 年，AI 時代的工具能力大幅壓縮了系統開發與資料整理所需的時間，讓單打獨鬥的研究者也能迅速把構想付諸實踐。在 Gemini 等 AI 工具的協同助力下，我得以完成九種早期影印材料的整理、IIIF 清單封裝，以及跨本檢索、聯動翻頁、原頁切片與固定座標引證等核心功能，先交出這版雖仍粗疏、卻已可即刻上手的 ver1.0。</p>
+        <p>它距離理想中的「數字紅樓夢」仍有長路要走，底層文字目前亦僅是未經逐頁人工精校的機器識別初稿。但也正因 AI 替我們省下了原本要耗費在底層工程上的大量時間，我更期盼將接下來的重心放回機器無法取代之處：思索如何長遠維護這些公共學術資源，如何讓學術資源開放共享的精神得以延續，並逐步凝聚、維繫一個分工明晰、具備良好治理機制的學術協作團隊。正如當初深深觸動我的那支日本團隊，我願先把這一版免費、敞開地呈現在學界與讀者眼前——源於開源，回饋開源，邊用邊校，與同好們一同慢慢將它打磨紮實。</p>
+      </section>
+      <footer class="foot">Digital Hongloumeng · 數字紅樓夢（ver1.0） · IIIF Presentation v3 · Open-source for verifiable textual scholarship</footer>
+    `
+  },
+  ja: {
+    pageTitle: '利用マニュアル · デジタル紅楼夢（諸本原葉検索）',
+    topTitle: '利用マニュアル · デジタル紅楼夢',
+    backBtn: '← 検索画面へ戻る',
+    tocTitle: '目次',
+    heroTitle: '「デジタル紅楼夢」諸本影印検索・引用システム 利用マニュアル（ver1.0）',
+    heroLead: '本マニュアルでは、デジタル紅楼夢（ver1.0）による清代鈔本・原刊本の横断検索、L1〜L3 三層位置特定、統合引用リンク・切り抜き画像の出力、および4言語（簡体・繁体・日本語・英語）UI の使い方を解説します。',
+    pills: ['<strong>基本原則</strong> OCR は案内役、最終判断は原本画像で', '<strong>準拠規格</strong> IIIF Presentation v3', '<strong>4言語対応</strong> 簡 / 繁 / 日 / 英', '<strong>ライセンス</strong> コード MIT ・ 文書 CC BY-SA 4.0'],
+    toc: [
+      ['#sec-start', '1. クイックスタートと画面構成'],
+      ['#sec-syntax', '2. 単一入力欄の複合検索構文'],
+      ['#sec-layers', '3. L1〜L3 三層特定と枠の色'],
+      ['#sec-compare', '4. 諸本対照・基準・ショートカット'],
+      ['#sec-cite', '5. 引用作成と原葉切り抜き'],
+      ['#sec-bib', '6. 底本注記とデータ出力'],
+      ['#sec-i18n', '7. 4言語切替と URL パラメータ'],
+      ['#sec-editions', '8. 収録底本とライセンス'],
+      ['#sec-origin', '9. 開発の背景']
+    ],
+    html: (lnk) => `
+      <section class="sec" id="sec-start">
+        <h2><span class="sec-num">01</span>クイックスタートと画面構成</h2>
+        <div class="callout"><strong>学術的原則：</strong>OCR テキストは検索・対葉のための補助データです。異文の確定や論文での引用には、必ず影印原本の画像を確認してください。</div>
+        <div class="steps-grid">
+          <div class="step-card"><div class="st-k">STEP 1</div><h4>語句を入力</h4><p>左の検索欄に語句または複合構文を入力します。簡体字・繁体字・日本の新字体・清代異体字のいずれも検索可能です。</p></div>
+          <div class="step-card"><div class="st-k">STEP 2</div><h4>底本を選んで検索</h4><p>「諸本の原葉を検索」を押すと、既定で甲辰本を除く早期脂本7種を横断して回内連続テキストから検索します。</p></div>
+          <div class="step-card"><div class="st-k">STEP 3</div><h4>並列閲覧・引用</h4><p>右側に該当葉が並べて開き、一字ずつ枠で示されます。<code>✂ 切抜</code> で PNG 保存、「引用を作成」で統合脚注をコピーできます。</p></div>
+        </div>
+        <div class="try-links">
+          <a class="try-btn" href="${lnk('病如西子勝三分', '&eds=1-8')}" target="_blank" rel="noopener">試す：病如西子勝三分 ↗</a>
+          <a class="try-btn" href="${lnk('似?非?', '&eds=1-8')}" target="_blank" rel="noopener">1字伏字：似?非? ↗</a>
+          <a class="try-btn" href="${lnk('宝玉 NEAR/15 襲人', '&ch=23&eds=1-9&hit=1')}" target="_blank" rel="noopener">近接検索：宝玉 NEAR/15 襲人 ↗</a>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/01_overview.png"><source src="manual_assets/demo_01_search.mp4" type="video/mp4" /><img src="manual_assets/demo_01_search.gif" alt="メイン画面の動作デモ" /></video>
+          <figcaption>図 1　動作デモ：第3回「病如西子勝三分」7本並列表示、拡大照合および <code>M</code> キーによる単葉切替。</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>上部バー：クイック説明、本マニュアル、簡/繁/日/英 の4言語切替。</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>単一入力欄：通常語句と6種の複合構文に対応（右上に「検索構文」）。</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>底本チェックと基準選択：既定は自動統合基準、単一基準も選択可。</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>結果ツールバー：対照件数表示、引用作成、CSV / JSON-LD 出力。</span></div>
+            <div class="legend-item"><span class="num-dot">5</span><span>IIIF 原葉ビューア：拡大縮小・移動・色分け枠・<code>✂ 切抜</code> ボタン。</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-syntax">
+        <h2><span class="sec-num">02</span>単一入力欄の複合検索構文</h2>
+        <p>すべての検索モードを1つの入力欄に統合しました。「検索構文 ▾」を開くと例文をワンクリックで入力できます。いずれも<strong>回内の跨葉連続テキスト</strong>で動作するため、1葉あたり文字数の差（177〜516字）に左右されません。</p>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>構文</th><th>ルール</th><th>例</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td><code>通常入力</code></td><td>OpenCC＋open-guji/hanzi による簡繁・異体字正規化</td><td><code>病如西子勝三分</code></td><td>語句の該当葉と位置を各本から一括検索</td></tr>
+              <tr><td><code>?</code>（全角対応）</td><td>任意の1字（文末疑問符は句読点扱い）</td><td><code>似?非?</code></td><td>汚れ・欠字・1字異文の検索</td></tr>
+              <tr><td><code>*</code></td><td>0〜30字スキップ（9字以上は中間枠を省略）</td><td><code>病如*三分</code></td><td>冒頭と末尾だけ分かる場合や夾批を跨ぐ場合</td></tr>
+              <tr><td><code>NEAR</code> / <code>NEAR/N</code></td><td>回内跨葉・順不同の近接（既定20字以内）</td><td><code>宝玉 NEAR/15 襲人</code></td><td>人物や語彙が近くで共起する箇所の発見</td></tr>
+              <tr><td><code>BEFORE/N</code></td><td>回内跨葉・順序付き近接（<code>AFTER/N</code> も可）</td><td><code>宝玉 BEFORE/10 黛玉</code></td><td>登場順・語順を意識した検索</td></tr>
+              <tr><td><code>|</code> と <code>-語</code></td><td>OR 並列検索／前後50字に含まれる箇所を除外</td><td><code>石頭記 | 紅楼夢</code><br><code>宝玉 -通霊</code></td><td>異文表記の同時検索やノイズ除外</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/02_compound_l3.png"><source src="manual_assets/demo_02_compound_l3.mp4" type="video/mp4" /><img src="manual_assets/demo_02_compound_l3.gif" alt="複合検索とL3基準対位の動作デモ" /></video>
+          <figcaption>図 2　動作デモ：第23回に絞り込んだ「宝玉 NEAR/15 襲人」（第1/3件）と L3 青破線による鄭蔵本 p.20 の自動回収。</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>検索構文ドロワー：例文をクリックするだけで検索実行。</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>対照ページャー：<code>[</code> / <code>]</code> キーで前後の対照組へ移動。</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>基準バッジ：この組で対位アンカーとなった底本を表示。</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>L3 青破線枠：OCR 誤読（「襲」→「龍」）でも前後文から自動特定。</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-layers">
+        <h2><span class="sec-num">03</span>L1〜L3 三層特定と枠の色</h2>
+        <ul>
+          <li><strong>L1 正規化一致：</strong>原字を書き換えずに正規化文字列で連続一致。完全一致は朱枠、繁簡・異体変換経由（勝→胜など）は金枠で示します。</li>
+          <li><strong>L2 夾批スキップ・ワイルドカード・近接：</strong>側批やノイズが混入した箇所（甲戌本 p.101 など）でも1〜2字を飛ばして接続します。<code>?</code>・<code>*</code>・<code>NEAR/N</code>・<code>BEFORE/N</code> もこの層で処理します。</li>
+          <li><strong>L3 他本前後文からの逆引き対位：</strong>OCR の深刻な誤読で L1/L2 が外れても、欠回本は<strong>誤配ゼロ</strong>で除外し、存回本のみ百字区間対位表＋基準アンカーの前後文で青破線枠として回収します。</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>枠の色</th><th>意味</th><th>確認のポイント</th></tr></thead>
+            <tbody>
+              <tr><td><span class="swatch swatch-red"></span><strong>朱実線</strong></td><td>検索語句と一致（正規化後同字）</td><td>筆致・墨色・改行位置を原本で確認</td></tr>
+              <tr><td><span class="swatch swatch-gold"></span><strong>金実線</strong></td><td>繁簡・異体字または OCR 誤読</td><td>異文の可能性に注意して目視確認</td></tr>
+              <tr><td><span class="swatch swatch-blue"></span><strong>青破線</strong></td><td>L3 基準対位による推定箇所</td><td>前後文から揃えた位置のため原本を必ず確認</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-compare">
+        <h2><span class="sec-num">04</span>諸本対照・基準モード・ショートカット</h2>
+        <ul>
+          <li><strong>対照グループの自動統合：</strong>複数箇所がヒットする検索は同回・同位置ごとにグループ化され、<code>第 X / Y 件対照</code> で前後移動できます。</li>
+          <li><strong>自動統合基準 vs. 固定基準：</strong>既定は全選択本から最適アンカーを選ぶ「自動統合基準」。特定の底本（例：庚辰本）を固定することもできます。</li>
+          <li><strong>連動送り・左右矢印・逐句送り：</strong>任意の古籍窓をクリックすると「選択中／主軸」（赤枠）となり、画面左右の矢印ボタンや <kbd>←</kbd> / <kbd>→</kbd> で頁送りできます。「連動送り：切 / 入」（<kbd>S</kbd> キー）オン時は他版本も自動追従。<kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> で設定字数ごとに1句ずつ進み（頁末で自動頁送り）、連動オン時は他版本の対応箇所もハイライトされます。</li>
+          <li><strong>ショートカット設定（Mac / Windows 共通）：</strong>ツールバーの「<code>⌨ キー設定</code>」（または <kbd>?</kbd>）から <kbd>Tab</kbd> の送り幅（12〜100字・1頁・任意字数）と単一キーを自由に変更可能。既定は <kbd>Tab</kbd> 1句先へ、<kbd>←</kbd>/<kbd>→</kbd> 頁送り、<kbd>S</kbd> 連動送り、<kbd>M</kbd> 単葉拡大/並列切替、<kbd>B</kbd> 字枠、<kbd>F</kbd> 該当位置、<kbd>C</kbd> 切抜、<kbd>W</kbd>/<kbd>1</kbd>–<kbd>9</kbd> 窓選択、<kbd>[</kbd>/<kbd>]</kbd> 対照組移動。</li>
+        </ul>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls><source src="manual_assets/demo_03_sync_tab.mp4" type="video/mp4" /><img src="manual_assets/demo_03_sync_tab.gif" alt="連動送りとTab逐句送りの動作デモ" /></video>
+          <figcaption>図 3　動作デモ：庚辰本を選択 → 連動送りオン → <code>Tab</code> 逐句送り（他本も同時ハイライト）→ 右矢印で4本連動頁送り。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-cite">
+        <h2><span class="sec-num">05</span>引用作成と原葉切り抜き（PNG）</h2>
+        <p><strong>引用作成：</strong>結果上部の「引用を作成」では<code>検索ヒット組</code>と<code>表示中の現在頁</code>を切り替えられ、<code>脚注（簡略）</code>（既定・固定座標リンク <code>?at=</code> 付き、OCR 文字を自動的に異文扱いしない）、<code>底本別一覧</code>、<code>Markdown</code>、<code>BibTeX</code>、<code>引用キーのみ</code> の5形式を即座にコピーできます。</p>
+        <p><strong>原葉切り抜き（<code>✂ 切抜</code>）：</strong>ブラウザ内の Canvas 処理のみで、原本画像・枠・出典キャプションを合成した PNG を生成（切り抜き範囲4種 × 枠スタイル4種）。画像コピー・PNG 保存・単本引用文コピーに対応します。</p>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/03_cite_and_clip.png"><source src="manual_assets/demo_04_clip_cite.mp4" type="video/mp4" /><img src="manual_assets/demo_04_clip_cite.gif" alt="切り抜きと引用作成の動作デモ" /></video>
+          <figcaption>図 4　動作デモ：<code>✂ 切抜</code> PNG 作成と固定座標 <code>?at=</code> 付き引用モーダル。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-bib">
+        <h2><span class="sec-num">06</span>底本注記とデータ出力</h2>
+        <p>左タブ「底本一覧」から各底本の確認済み基本情報（所蔵機関・種別・現存回次・行款・整理/補配注記・収録頁順）を確認できます。未検証の推定年代や伝来経緯は簡略化しています。</p>
+        <p>検索結果は <strong>CSV</strong> と <strong>W3C Web Annotation（JSON-LD）</strong> として出力でき、各本画像は <strong>IIIF Presentation v3</strong> マニフェスト経由で Mirador 3 から直接閲覧できます。</p>
+        <figure class="fig">
+          <img src="manual_assets/05_edition_info.png" alt="底本注記ダイアログ" />
+          <figcaption>図 4　底本注記ダイアログ（確認済みの基本情報と収録頁順・IIIF リンクのみ表示）。</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-i18n">
+        <h2><span class="sec-num">07</span>4言語切替と URL パラメータ</h2>
+        <p>検索画面とマニュアルの両方が <strong>简体中文（<code>zh</code>）・繁體中文（<code>zh-Hant</code>）・日本語（<code>ja</code>）・English（<code>en</code>）</strong> に対応しています。</p>
+        <figure class="fig">
+          <img src="manual_assets/04_multilingual_ui.png" alt="4言語UI実画面" />
+          <figcaption>図 5　4言語切替の実画面（簡体・繁体・日本語・English）。</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>パラメータ</th><th>例</th><th>機能</th></tr></thead>
+            <tbody>
+              <tr><td><code>?q=</code></td><td><code>病如西子勝三分</code></td><td>語句や複合構文を自動入力して検索実行</td></tr>
+              <tr><td><code>&amp;lang=</code></td><td><code>zh</code> / <code>zh-Hant</code> / <code>ja</code> / <code>en</code></td><td>表示言語を指定</td></tr>
+              <tr><td><code>&amp;eds=</code></td><td><code>1-4,6-9</code></td><td>対象底本を番号範囲で指定（1甲戌〜9程甲）</td></tr>
+              <tr><td><code>&amp;ch=</code></td><td><code>23</code></td><td>検索対象を指定回次（1–120）に絞り込む</td></tr>
+              <tr><td><code>&amp;hit=</code></td><td><code>4</code></td><td>複数対照のうち N 番目を直接開く</td></tr>
+              <tr><td><code>&amp;base=</code></td><td><code>gengchen</code></td><td>固定基準底本 ID を指定（既定 <code>auto</code>）</td></tr>
+              <tr><td><code>?at=</code></td><td><code>jiaxu:101:x,y,w,h</code></td><td>座標固定リンク（<code>;</code> 区切りで複数本可・座標省略時は全頁表示）。正式引用の既定形式</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-editions">
+        <h2><span class="sec-num">08</span>収録底本一覧とライセンス</h2>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>ID</th><th>略称</th><th>種別・現存状況</th><th>収録画像数</th></tr></thead>
+            <tbody>
+              <tr><td><code>001</code></td><td>甲戌本</td><td>清代鈔本（モノクロ影印）・16回（1–8、13–16、25–28）</td><td>489 画像（IIIF v3）</td></tr>
+              <tr><td><code>002</code></td><td>己卯本</td><td>清代鈔本整理影印（1980上古『凡例』により陶洙補写・過録批語除去）・原鈔41回余＋嘉慶補写64・67回</td><td>996 画像（IIIF v3）</td></tr>
+              <tr><td><code>003</code></td><td>庚辰本</td><td>清代鈔本（見開き撮影）・78回（64・67欠、17/18原未分）</td><td>955 見開き画像（IIIF v3）</td></tr>
+              <tr><td><code>004</code></td><td>舒序本</td><td>清代鈔本・40回（1–40）</td><td>1,242 画像（IIIF v3）</td></tr>
+              <tr><td><code>005</code></td><td>鄭蔵本</td><td>清代残鈔本・2回（23–24）</td><td>62 画像（IIIF v3）</td></tr>
+              <tr><td><code>006</code></td><td>戚序本</td><td>1975影印有正大字石印本（整理注記あり）・80回</td><td>1,595 画像（IIIF v3）</td></tr>
+              <tr><td><code>007</code></td><td>楊蔵本・夢稿本</td><td>清代鈔本・120回（程本補写12回・後40回を含む）</td><td>1,364 画像（IIIF v3）</td></tr>
+              <tr><td><code>008</code></td><td>甲辰本</td><td>清代鈔本・80回（p.2695 以降蒙府本補綴）</td><td>2,693 画像（IIIF v3）</td></tr>
+              <tr><td><code>009</code></td><td>程甲本</td><td>乾隆56年（1791）萃文書屋木活字印本・120回</td><td>3,234 画像（IIIF v3）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>ver1.0 は上記 9 資料・計 <strong>12,630 画像</strong>（581 回次ナビゲーション）を全量公開しています。コードは <strong>MIT License</strong>、自作解説文書・書誌メタデータは <strong>CC BY-SA 4.0</strong>、影印画像は <strong>RightsStatements.org CNE/1.0</strong>（非営利学術利用向け）とします。</p>
+      </section>
+      <section class="sec" id="sec-origin">
+        <h2><span class="sec-num">09</span>開発の背景：なぜ「デジタル紅楼夢」をつくったのか</h2>
+        <p>2024 年の後半、私は日本のデジタル・ヒューマニティーズ（DH）チームによる「デジタル源氏物語」プロジェクトに初めて出会い、中村美里・木越みち・小川夏代子の三氏が『大学図書館研究』2024 年 9 月号に発表された論考「研究プラットフォーム構築のためのデジタルデータ活用――教職協働による『デジタル源氏物語』公開の試み」を中国語に翻訳しました。</p>
+        <p>中国人民大学の関連アカウントで訳文を公開した際、訳者まえがきに次のような言葉を添えています。</p>
+        <blockquote class="origin-quote">デジタル資源を積極的に構築・公開することと並んで、古典籍デジタル・ヒューマニティーズにおけるもう一つの重要な課題は、新しい技術を通じてデジタル資源を単なる「画像化・電子化」の段階にとどめず、より広く開かれた人文学的価値へと昇華させていくことにある。中村美里・木越みち・小川夏代子の三氏による本論文は、その実践的道筋を示すきわめて優れた参照事例である。共通の知的好奇心から生まれた非功利の姿勢、DH 実践における挑戦と開拓の精神、オープンソースに学びオープンソースへ還元する開放性、そして構成員それぞれが専門性を発揮し合いながら成果を分かち合う協働のあり方に、訳者は深い感銘を受けた。同時に、デジタル文化資源のアクセシビリティ・ユーザビリティ・オープンネスの意義をあらためて痛感した。デジタル資源の開放こそが、デジタル・ヒューマニティーズ発展の礎にほかならない。</blockquote>
+        <p>日本のチームの皆様へ敬意を込めてこの文章を記したとき、胸の内にひとつの思いが芽生えました。私の博士論文の主題は『紅楼夢』の日本語訳研究であり、訳文の底本系統を辿り異文を校合するたびに、膨大な清代鈔本・原刊本の影印本を何冊も机に広げて突き合わせる作業を強いられてきました。時間もかかり、論文での出典提示も容易ではありません。「日本古典文学に『デジタル源氏物語』があるのなら、『紅楼夢』の諸本対校を支える『デジタル紅楼夢』もつくれないだろうか」――そう考えるようになったのです。</p>
+        <p>当初は私個人の開発力や時間の制約もあり、構想は頭の中にとどまったままでした。ところが 2026 年に入り、AI 支援ツールの飛躍的な進展によって、システム実装やデータ整備に要する時間は劇的に短縮されました。Gemini をはじめとする AI との協働を通じ、早期九種の影印資料の整理、IIIF マニフェストの構築、諸本横断検索、連動頁送り、原本切り抜き、座標固定リンクによる引用機能までを一気に形にし、不完全ながらも今すぐ現場で使える ver1.0 を公開するに至りました。</p>
+        <p>理想とする「デジタル紅楼夢」にはまだ道半ばであり、検索用の底本テキストも人手による全葉校正を経ていない OCR 初稿に過ぎません。しかし、AI が技術実装の負担を大きく肩代わりしてくれる時代だからこそ、そこで生まれた時間と労力を、機械には代替できない営み――すなわち公共的なデジタル学術資源をいかに長期維持するか、学術資料を分かち合う精神をどう次代へ受け継ぐか、そして明確な役割分担と持続可能なガバナンスを備えた研究協働チームをいかに育て守っていくか――という課題へ注ぎたいと考えています。かつて私を動かした日本のチームに倣い、まずはこの ver1.0 を無償かつオープンな形で世に送り出します。オープンソースに学び、オープンソースへ還元しながら、使い、正し、志を同じくする方々とともに少しずつ確かな基盤へと育てていければ幸いです。</p>
+      </section>
+      <footer class="foot">Digital Hongloumeng · デジタル紅楼夢（ver1.0） · IIIF Presentation v3 · Open-source for verifiable textual scholarship</footer>
+    `
+  },
+  en: {
+    pageTitle: 'User Guide · Digital Hongloumeng (IIIF Facsimile Search)',
+    topTitle: 'User Guide · Digital Hongloumeng',
+    backBtn: '← Back to Viewer',
+    tocTitle: 'Contents',
+    heroTitle: 'Digital Hongloumeng: IIIF Multi-Edition Facsimile Search & Citation Manual (ver1.0)',
+    heroLead: 'A complete illustrated guide to searching early Qing-dynasty manuscript and woodblock facsimiles of Dream of the Red Chamber, reading L1–L3 highlight boxes, generating reproducible citations and leaf clips, and switching across four UI languages.',
+    pills: ['<strong>Core Principle</strong> OCR guides; facsimile image verifies', '<strong>Standard</strong> IIIF Presentation v3', '<strong>4 Languages</strong> SC / TC / JA / EN', '<strong>License</strong> Code MIT · Docs CC BY-SA 4.0'],
+    toc: [
+      ['#sec-start', '1. Quick Start & Workspace'],
+      ['#sec-syntax', '2. Single-Box Search Syntax'],
+      ['#sec-layers', '3. L1–L3 Layers & Box Colors'],
+      ['#sec-compare', '4. Grouping, Base & Shortcuts'],
+      ['#sec-cite', '5. Citations & Leaf Clipping'],
+      ['#sec-bib', '6. Edition Notes & Data Export'],
+      ['#sec-i18n', '7. 4-Language UI & Deep Links'],
+      ['#sec-editions', '8. Editions, Scope & License'],
+      ['#sec-origin', '9. Origin Note']
+    ],
+    html: (lnk) => `
+      <section class="sec" id="sec-start">
+        <h2><span class="sec-num">01</span>Quick Start &amp; Workspace Overview</h2>
+        <div class="callout"><strong>Scholarly Notice:</strong> Machine OCR text is strictly for retrieval and cross-edition leaf alignment. Always inspect and cite the facsimile leaf image directly.</div>
+        <div class="steps-grid">
+          <div class="step-card"><div class="st-k">STEP 1</div><h4>Type a Query</h4><p>Enter a phrase or compound syntax in the left search box. Simplified Chinese, Traditional Chinese, Japanese Shinjitai, and common Qing variants all match.</p></div>
+          <div class="step-card"><div class="st-k">STEP 2</div><h4>Select Editions</h4><p>Click <strong>Search Facsimiles</strong>. Seven early Zhiyanzhai-lineage witnesses are selected by default (Jiachen optional) over whole-chapter continuous streams.</p></div>
+          <div class="step-card"><div class="st-k">STEP 3</div><h4>Compare &amp; Cite</h4><p>All matching leaves open side by side with character boxes. Click <code>✂ Clip</code> for a captioned PNG or <strong>Cite</strong> for a merged footnote and link.</p></div>
+        </div>
+        <div class="try-links">
+          <a class="try-btn" href="${lnk('病如西子胜三分', '&eds=1-8')}" target="_blank" rel="noopener">Try: 病如西子胜三分 ↗</a>
+          <a class="try-btn" href="${lnk('似?非?', '&eds=1-8')}" target="_blank" rel="noopener">1-char wildcard: 似?非? ↗</a>
+          <a class="try-btn" href="${lnk('宝玉 NEAR/15 袭人', '&ch=23&eds=1-9&hit=1')}" target="_blank" rel="noopener">Proximity: 宝玉 NEAR/15 袭人 ↗</a>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/01_overview.png"><source src="manual_assets/demo_01_search.mp4" type="video/mp4" /><img src="manual_assets/demo_01_search.gif" alt="Workspace demo" /></video>
+          <figcaption>Figure 1. Live demo: seven witnesses for Ch. 3 "病如西子胜三分", click-to-zoom verification, and <code>M</code> single-viewer toggle.</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>Header toolbar: Quick Help, User Guide link, and 4-language switcher (SC / TC / JA / EN).</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>Single-box search bar supporting plain and 6 compound modes plus Syntax drawer.</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>Edition checkboxes and Base-witness selector (Auto-union or fixed single witness).</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>Results toolbar: comparison pager, Cite modal, CSV and W3C JSON-LD exports.</span></div>
+            <div class="legend-item"><span class="num-dot">5</span><span>IIIF leaf viewers: zoom/pan, character boxes, and <code>✂ Clip</code> PNG exporter.</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-syntax">
+        <h2><span class="sec-num">02</span>Single-Box Compound Search Syntax</h2>
+        <p>All search modes share one input box. Expand <strong>Syntax ▾</strong> for clickable examples. Every rule operates on <strong>whole-chapter cross-leaf text streams</strong>, eliminating density bias between spacious (177 chars/p.) and dense (516 chars/p.) manuscripts.</p>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Syntax</th><th>Rule</th><th>Example</th><th>Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><code>Plain text</code></td><td>Normalized via OpenCC + open-guji/hanzi consensus tables</td><td><code>病如西子胜三分</code></td><td>Locate a phrase across all witnesses</td></tr>
+              <tr><td><code>?</code></td><td>Any 1 character (trailing question mark treated as punctuation)</td><td><code>似?非?</code></td><td>Blotted ink, lacuna, or single-character variants</td></tr>
+              <tr><td><code>*</code></td><td>0–30 characters (omits middle boxes if gap &gt; 8 chars)</td><td><code>病如*三分</code></td><td>Recall opening/ending words or skip interlinear notes</td></tr>
+              <tr><td><code>NEAR</code> / <code>NEAR/N</code></td><td>Unordered proximity within chapter (default ≤20 chars)</td><td><code>宝玉 NEAR/15 袭人</code></td><td>Co-occurrence of two characters or motifs</td></tr>
+              <tr><td><code>BEFORE/N</code></td><td>Ordered proximity (1st before 2nd; supports <code>AFTER/N</code>)</td><td><code>宝玉 BEFORE/10 黛玉</code></td><td>Narrative order or subject–object sequence</td></tr>
+              <tr><td><code>|</code> &amp; <code>-term</code></td><td>OR union; exclude matches with term within ±50 chars</td><td><code>石头记 | 红楼梦</code><br><code>宝玉 -通灵</code></td><td>Parallel variant search or noise filtering</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/02_compound_l3.png"><source src="manual_assets/demo_02_compound_l3.mp4" type="video/mp4" /><img src="manual_assets/demo_02_compound_l3.gif" alt="Compound search and L3 alignment demo" /></video>
+          <figcaption>Figure 2. Live demo: "宝玉 NEAR/15 袭人" filtered to Ch. 23 (set 1 / 3), recovering Zheng MS p.20 via L3 blue dashed alignment.</figcaption>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="num-dot">1</span><span>Collapsible Syntax cheat sheet with one-click example pills.</span></div>
+            <div class="legend-item"><span class="num-dot">2</span><span>Comparison set pager (<code>[</code> / <code>]</code> shortcuts).</span></div>
+            <div class="legend-item"><span class="num-dot">3</span><span>Base-anchor badge marking the reference witness for this group.</span></div>
+            <div class="legend-item"><span class="num-dot">4</span><span>L3 blue dashed fallback recovering Zhengcang p.20 despite OCR misread ("襲" → "龍").</span></div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-layers">
+        <h2><span class="sec-num">03</span>L1–L3 Three-Layer Retrieval &amp; Box Colors</h2>
+        <ul>
+          <li><strong>L1 Normalized Exact Match:</strong> Searches normalized text while preserving original glyphs and coordinates. Identical characters draw red boxes; SC/TC/variant-normalized matches (e.g., 勝→胜) draw gold boxes.</li>
+          <li><strong>L2 Note-Skip, Wildcard &amp; Proximity:</strong> Skips 1–2 intruding marginal-note/noise characters (e.g., Jiaxu p.101 "病如西子勝一三分") and handles <code>?</code>, <code>*</code>, <code>NEAR/N</code>, and <code>BEFORE/N</code> across leaf breaks.</li>
+          <li><strong>L3 Cross-Edition Context Alignment:</strong> When severe OCR misreads break L1/L2, missing-chapter witnesses are blocked (<strong>zero false matches</strong>), while extant witnesses jump via the 100-char segment alignment table and anchor context to draw a blue dashed box.</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Box Color</th><th>Meaning</th><th>Tip</th></tr></thead>
+            <tbody>
+              <tr><td><span class="swatch swatch-red"></span><strong>Red solid</strong></td><td>Exact normalized match</td><td>Verify brushwork, ink color, and layout</td></tr>
+              <tr><td><span class="swatch swatch-gold"></span><strong>Gold solid</strong></td><td>Variant glyph or OCR misread</td><td>Check whether it is a genuine textual variant</td></tr>
+              <tr><td><span class="swatch swatch-blue"></span><strong>Blue dashed</strong></td><td>L3 cross-edition aligned fallback</td><td>Context-aligned location; always verify the image</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-compare">
+        <h2><span class="sec-num">04</span>Comparison Sets, Base Modes &amp; Shortcuts</h2>
+        <ul>
+          <li><strong>Automatic Grouping:</strong> Multi-hit queries cluster matching leaves by chapter and position into ordered comparison sets (<code>Comparison X / Y</code>).</li>
+          <li><strong>Auto-Union vs. Fixed Base:</strong> Auto-union searches all selected witnesses first so no single witness's lacuna drops hits; switch <strong>Base:</strong> to lock a single reference edition (e.g., Gengchen MS).</li>
+          <li><strong>Active Viewer, Page Arrows &amp; Synced Step-Reading:</strong> Click any viewer to select it (red frame). Use the left/right canvas arrows or <kbd>←</kbd> / <kbd>→</kbd> to flip pages; with <strong>Sync: On</strong> (<kbd>S</kbd>), all other open editions follow automatically (missing chapters and blank pages stay put). Press <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> to advance/retreat clause-by-clause with a green reading highlight (auto-wrapping across pages and highlighting synced follower spans when Sync is On).</li>
+          <li><strong>Customizable Shortcuts (Mac &amp; Windows):</strong> Click <code>⌨ Keys</code> (or press <kbd>?</kbd>) to configure the <kbd>Tab</kbd> step size (12 / 20 / 35 / 50 / 100 chars, full page, or custom count) and rebind any single-key shortcut — defaults: <kbd>Tab</kbd> step clause, <kbd>←</kbd>/<kbd>→</kbd> turn page, <kbd>S</kbd> sync, <kbd>M</kbd> maximize/parallel, <kbd>B</kbd> boxes, <kbd>F</kbd> refocus, <kbd>C</kbd> clip, <kbd>W</kbd>/<kbd>1</kbd>–<kbd>9</kbd> select viewer, <kbd>[</kbd>/<kbd>]</kbd> comparison sets.</li>
+        </ul>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls><source src="manual_assets/demo_03_sync_tab.mp4" type="video/mp4" /><img src="manual_assets/demo_03_sync_tab.gif" alt="Synced turning and Tab step-reading demo" /></video>
+          <figcaption>Figure 3. Live demo: select Gengchen MS → enable Sync → press <code>Tab</code> to step clause-by-clause across all 4 editions → click right arrow to sync-flip leaves.</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-cite">
+        <h2><span class="sec-num">05</span>Citations &amp; Client-Side Page Clipping</h2>
+        <p><strong>Cite Modal:</strong> Switch between <code>Search Result Group</code> and <code>Currently Viewed Pages</code>, toggle editions, and copy in 5 formats: <code>Merged Footnote</code> (default: edition, chapter, facsimile page + fixed coordinate link <code>?at=</code> without turning OCR strings into textual variants), <code>Per-Edition</code>, <code>Markdown</code>, <code>BibTeX</code>, and <code>Cite Keys</code> (e.g., <code>001-p0101</code>).</p>
+        <p><strong>Page Clipping (<code>✂ Clip</code>):</strong> Pure client-side Canvas tool rendering the facsimile crop, boxes, and bibliographic caption bar to PNG (4 crop scopes × 4 box styles). One-click Copy Image, Download PNG, or Copy Citation.</p>
+        <figure class="fig">
+          <video autoplay loop muted playsinline controls poster="manual_assets/03_cite_and_clip.png"><source src="manual_assets/demo_04_clip_cite.mp4" type="video/mp4" /><img src="manual_assets/demo_04_clip_cite.gif" alt="Clip and Cite demo" /></video>
+          <figcaption>Figure 4. Live demo: <code>✂ Clip</code> PNG exporter and fixed-coordinate <code>?at=</code> citation modal.</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-bib">
+        <h2><span class="sec-num">06</span>Edition Notes &amp; Data Export</h2>
+        <p>Open the <strong>Editions (9)</strong> tab to inspect verified baseline facts for each edition (holding institution, type, extant chapters, checked layout, editing/interpolation notes, and indexed PDF page range); unverified dates and provenance chains are omitted.</p>
+        <p>Export results as <strong>CSV</strong> or <strong>W3C Web Annotation (JSON-LD)</strong>, or open any edition's <strong>IIIF Presentation v3</strong> manifest directly in Mirador 3.</p>
+        <figure class="fig">
+          <img src="manual_assets/05_edition_info.png" alt="Edition notes modal" />
+          <figcaption>Figure 4. Verified edition notes modal with PDF page range and IIIF manifest links.</figcaption>
+        </figure>
+      </section>
+
+      <section class="sec" id="sec-i18n">
+        <h2><span class="sec-num">07</span>4-Language Interface &amp; URL Deep Links</h2>
+        <p>Both the search app and this manual support <strong>Simplified Chinese (<code>zh</code>), Traditional Chinese (<code>zh-Hant</code>), Japanese (<code>ja</code>), and English (<code>en</code>)</strong> across all menus, tooltips, modals, citation exports, and captions.</p>
+        <figure class="fig">
+          <img src="manual_assets/04_multilingual_ui.png" alt="Four-language UI showcase" />
+          <figcaption>Figure 5. Live 4-language interface (SC, TC, JA, and EN).</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Parameter</th><th>Example</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>?q=</code></td><td><code>病如西子胜三分</code></td><td>Pre-fill and execute query (supports full syntax)</td></tr>
+              <tr><td><code>&amp;lang=</code></td><td><code>zh</code> / <code>zh-Hant</code> / <code>ja</code> / <code>en</code></td><td>Force interface language (accepts <code>zh-TW</code>, <code>zh-HK</code>, <code>zh-CN</code>)</td></tr>
+              <tr><td><code>&amp;eds=</code></td><td><code>1-4,6-9</code></td><td>Compact edition range (1=Jiaxu … 9=Cheng A)</td></tr>
+              <tr><td><code>&amp;ch=</code></td><td><code>23</code></td><td>Restrict search to a single chapter (1–120)</td></tr>
+              <tr><td><code>&amp;hit=</code></td><td><code>4</code></td><td>Open the Nth comparison set directly</td></tr>
+              <tr><td><code>&amp;base=</code></td><td><code>gengchen</code></td><td>Lock a fixed base edition ID (default <code>auto</code>)</td></tr>
+              <tr><td><code>?at=</code></td><td><code>jiaxu:101:x,y,w,h</code></td><td>Fixed coordinate link (chain multiple with <code>;</code>; omit box for whole page). Default format for scholarly citations</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec" id="sec-editions">
+        <h2><span class="sec-num">08</span>Core Editions, Scope &amp; License</h2>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>ID</th><th>Edition</th><th>Type &amp; Extant Chapters</th><th>Digitized Pages</th></tr></thead>
+            <tbody>
+              <tr><td><code>001</code></td><td>Jiaxu MS</td><td>Qing MS (B&amp;W facsimile), 16 chs. (1–8, 13–16, 25–28)</td><td>489 pp. (IIIF v3)</td></tr>
+              <tr><td><code>002</code></td><td>Jimao MS</td><td>Qing MS edited facsimile (1980 Fanli removed Tao Zhu's additions/notes), 41.5+ orig. chs. + Jiaqing-era 64, 67</td><td>996 pp. (IIIF v3)</td></tr>
+              <tr><td><code>003</code></td><td>Gengchen MS</td><td>Qing MS (double-page openings), 78 chs. (lacks 64, 67; Chs. 17–18 undivided)</td><td>955 openings (IIIF v3)</td></tr>
+              <tr><td><code>004</code></td><td>Shuxu MS</td><td>Qing MS, 40 chs. (1–40)</td><td>1,242 pp. (IIIF v3)</td></tr>
+              <tr><td><code>005</code></td><td>Zheng MS</td><td>Qing fragment MS, 2 chs. (23–24)</td><td>62 pp. (IIIF v3)</td></tr>
+              <tr><td><code>006</code></td><td>Qixu (Youzheng)</td><td>1975 reprint of 1911–12 stone lithograph (preface notes retouching &amp; omitted top notes), 80 chs.</td><td>1,595 pp. (IIIF v3)</td></tr>
+              <tr><td><code>007</code></td><td>Menggao MS</td><td>Qing MS, 120 chs. (12 Cheng-supplied chs. + back 40)</td><td>1,364 pp. (IIIF v3)</td></tr>
+              <tr><td><code>008</code></td><td>Jiachen MS</td><td>Qing MS, 80 chs. (p.2695 right margin notes continuation supplied from Mengfu MS)</td><td>2,693 pp. (IIIF v3)</td></tr>
+              <tr><td><code>009</code></td><td>Cheng A (1791)</td><td>Cuiwen Shuwu wooden movable-type print, 120 chs.</td><td>3,234 pp. (IIIF v3)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Scope &amp; License:</strong> ver1.0 publishes all 9 core facsimile packets totaling <strong>12,630 digitized pages</strong> (581 per-edition chapter navigation entries). Code is released under <strong>MIT License</strong>; original documentation and metadata under <strong>CC BY-SA 4.0</strong>; facsimile images carry <strong>RightsStatements.org CNE/1.0</strong> (non-commercial scholarly use).</p>
+      </section>
+      <section class="sec" id="sec-origin">
+        <h2><span class="sec-num">09</span>Origin Note: Why Build <em>Digital Hongloumeng</em>?</h2>
+        <p>In the second half of 2024, I first encountered the Japanese digital humanities team's <em>Digital Genji</em> (<em>Dejitaru Genji Monogatari</em>) project and translated the September 2024 article by Misato Nakamura, Michi Kigoshi, and Kayoko Ogawa in the <em>Journal of College and University Libraries</em> (<em>Daigaku Toshokan Kenkyū</em>), <em>"Utilizing Digital Data to Build a Research Platform: A Collaborative Effort by Faculty and Librarians to Launch Digital Genji."</em></p>
+        <p>When publishing the Chinese translation on a Renmin University of China academic channel, I wrote the following translator's note:</p>
+        <blockquote class="origin-quote">Beyond actively digitizing and opening cultural collections, another central question in classical-text digital humanities is how emerging technologies can carry digital resources past mere "digitization" to generate broader, more inclusive humanistic value. This paper by Misato Nakamura, Michi Kigoshi, and Kayoko Ogawa offers an exemplary practical model. What moved me most was the team's non-utilitarian ethos born of shared intellectual curiosity, their readiness to experiment in DH practice, their commitment to drawing from and giving back to open source, and a collaborative culture in which every member plays to their strengths while genuinely benefiting from the work. The project also brought home the vital importance of accessibility, usability, and openness—open digital resources are, quite simply, the bedrock on which digital humanities grows.</blockquote>
+        <p>Even as I wrote those words in tribute to the Japanese team, a question began to take root in my own mind. My doctoral dissertation examines Japanese translations of <em>Dream of the Red Chamber</em> (<em>Hongloumeng</em>), which constantly requires tracing source witnesses and comparing textual variants across multiple early Qing manuscripts and prints. Flipping back and forth through heavy printed facsimiles was exhausting, and citing exact passages cleanly was harder still. Time and again I wondered: if classical Japanese literature has <em>Digital Genji</em>, could we build a <em>Digital Hongloumeng</em> for multi-edition textual collation?</p>
+        <p>Limited by my own coding capacity and time, the idea initially stayed on paper. By 2026, however, rapid advances in AI tools dramatically compressed the hours needed for software engineering and data preparation, enabling an individual humanities scholar to turn a long-held vision into working infrastructure. Working alongside Gemini and other AI tools, I organized nine core early facsimile editions, packaged them as IIIF Presentation API 3.0 manifests, and built cross-edition search, synchronized leaf turning, client-side page clipping, and fixed-coordinate citations—resulting in this rough yet immediately usable <strong>ver1.0</strong>.</p>
+        <p>It is still a long way from an ideal <em>Digital Hongloumeng</em>, and its underlying text remains an unproofread machine-OCR draft. Yet precisely because AI now saves so much of the time once consumed by low-level technical implementation, I want to invest the energy it frees up into what machines cannot replace: stewarding shared public resources over the long term, passing on the ethos of open scholarly sharing, and gradually building and sustaining a well-governed collaborative research community. Following the example of the Japanese team that inspired me, I am releasing this first version freely and openly—born of open source, returned to open source—to use, refine, and strengthen step by step alongside fellow scholars.</p>
+      </section>
+      <footer class="foot">Digital Hongloumeng (ver1.0) · IIIF Presentation v3 · Open-source for verifiable textual scholarship</footer>
+    `
+  }
+};
+
+function normLang(raw) {
+  const s = String(raw || '').toLowerCase().trim();
+  if (s === 'ja' || s.startsWith('ja-')) return 'ja';
+  if (s === 'en' || s.startsWith('en-')) return 'en';
+  if (s === 'zh-hant' || s === 'zh-tw' || s === 'zh-hk' || s === 'zh-mo' || s === 'hant') return 'zh-Hant';
+  if (s === 'zh' || s === 'zh-hans' || s === 'zh-cn' || s === 'zh-sg' || s === 'hans') return 'zh';
+  return '';
+}
+
+let LANG = normLang(new URLSearchParams(location.search).get('lang')) || normLang(navigator.language) || 'zh';
+
+function tryLink(q, extra) {
+  return `index.html?q=${encodeURIComponent(q)}${extra || ''}&lang=${encodeURIComponent(LANG)}`;
+}
+
+function render() {
+  const d = DOCS[LANG] || DOCS.zh;
+  document.title = d.pageTitle;
+  document.documentElement.lang = LANG === 'ja' ? 'ja' : LANG === 'en' ? 'en' : LANG === 'zh-Hant' ? 'zh-Hant' : 'zh-Hans';
+  document.getElementById('topTitle').textContent = d.topTitle;
+  const back = document.getElementById('backLink');
+  back.textContent = d.backBtn;
+  back.href = `index.html?lang=${encodeURIComponent(LANG)}`;
+
+  document.getElementById('langZh').classList.toggle('active', LANG === 'zh');
+  document.getElementById('langZhHant').classList.toggle('active', LANG === 'zh-Hant');
+  document.getElementById('langJa').classList.toggle('active', LANG === 'ja');
+  document.getElementById('langEn').classList.toggle('active', LANG === 'en');
+
+  document.getElementById('tocTitle').textContent = d.tocTitle;
+  document.getElementById('tocList').innerHTML = d.toc.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('');
+
+  document.getElementById('docRoot').innerHTML = `
+    <div class="hero">
+      <h1>${d.heroTitle}</h1>
+      <p>${d.heroLead}</p>
+      <div class="hero-pills">${d.pills.map(p => `<span class="pill">${p}</span>`).join('')}</div>
+    </div>
+    ${d.html(tryLink)}
+  `;
+}
+
+function setLang(l) {
+  LANG = DOCS[l] ? l : 'zh';
+  try {
+    const p = new URLSearchParams(location.search);
+    p.set('lang', LANG);
+    history.replaceState(null, '', location.pathname + '?' + p.toString());
+  } catch (e) {}
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

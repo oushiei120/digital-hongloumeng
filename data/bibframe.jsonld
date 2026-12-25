@@ -1,0 +1,1157 @@
+{
+  "@context": {
+    "bf": "http://id.loc.gov/ontologies/bibframe/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  },
+  "@graph": [
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/bibframe.jsonld",
+      "@type": "dcterms:BibliographicResource",
+      "dcterms:title": [
+        {
+          "@value": "《红楼梦》九部核心影印材料基础书目（BIBFRAME 2.0 子集）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "Dream of the Red Chamber Nine-Edition Facsimile Bibliographic Graph (BIBFRAME 2.0 Subset)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:modified": "2026-12-25",
+      "dcterms:description": "Conceptual reference to IFLA LRM separating work, textual branch, digitized facsimile instance, and original holding institution notes; cataloguing refers to GB/T 3792-2021 (superseding historical GB/T 3792.7-2008)."
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng",
+      "@type": "bf:Work",
+      "dcterms:title": [
+        {
+          "@value": "红楼梦",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "紅樓夢",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "紅楼夢",
+          "@language": "ja"
+        },
+        {
+          "@value": "Dream of the Red Chamber",
+          "@language": "en"
+        }
+      ],
+      "bf:title": [
+        {
+          "@type": "bf:Title",
+          "bf:mainTitle": "紅樓夢"
+        },
+        {
+          "@type": "bf:VariantTitle",
+          "bf:mainTitle": "石頭記"
+        },
+        {
+          "@type": "bf:VariantTitle",
+          "bf:mainTitle": "脂硯齋重評石頭記"
+        },
+        {
+          "@type": "bf:VariantTitle",
+          "bf:mainTitle": "情僧錄"
+        },
+        {
+          "@type": "bf:VariantTitle",
+          "bf:mainTitle": "風月寶鑑"
+        },
+        {
+          "@type": "bf:VariantTitle",
+          "bf:mainTitle": "金陵十二釵"
+        }
+      ],
+      "bf:contribution": {
+        "@type": "bf:Contribution",
+        "bf:agent": {
+          "@id": "https://www.wikidata.org/entity/Q182874",
+          "@type": "bf:Person",
+          "rdfs:label": [
+            {
+              "@value": "曹雪芹",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "曹雪芹",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "曹雪芹",
+              "@language": "ja"
+            },
+            {
+              "@value": "Cao Xueqin",
+              "@language": "en"
+            }
+          ]
+        },
+        "bf:role": {
+          "@id": "http://id.loc.gov/vocabulary/relators/aut"
+        }
+      },
+      "dcterms:language": {
+        "@id": "http://id.loc.gov/vocabulary/languages/chi"
+      },
+      "dcterms:conformsTo": [
+        "http://iiif.io/api/presentation/3/",
+        "http://id.loc.gov/ontologies/bibframe/"
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/jiaxu",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "甲戌本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "甲戌本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "甲戌本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Jiaxu MS",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q1051293",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "上海博物馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "上海博物館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "上海博物館",
+              "@language": "ja"
+            },
+            {
+              "@value": "Shanghai Museum",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/jiaxu",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/jiaxu"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "001"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "jiaxu"
+        }
+      ],
+      "dcterms:identifier": "001",
+      "dcterms:title": [
+        {
+          "@value": "脂砚斋重评石头记（甲戌抄阅再评本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "脂硯齋重評石頭記（甲戌抄閱再評本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "脂硯斎重評石頭記（甲戌抄閲再評本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Zhiyanzhai's Re-annotated Story of the Stone (Jiaxu MS)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代写本（过录本）",
+      "dcterms:extent": "489 digitized facsimile images (p.11–499); 16 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶12行，行18字；原件朱墨两色（本影印件为黑白二值图，无法区分朱墨）；存双行夹批、眉批、侧批、回前/回后总批及卷首《凡例》"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "现存 16 回非后人整回配补"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "黑白二值全本影印（原 PDF 519 页），剔除现代扉页及胡适跋文（p.1–10、500–519）后，纳入 p.11–499 共 489 页影印图（全 16 回完整入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jiaxu/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/jimao",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "己卯本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "己卯本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "己卯本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Jimao MS",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q732353",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "国家图书馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "國家圖書館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "中国国家図書館",
+              "@language": "ja"
+            },
+            {
+              "@value": "National Library of China",
+              "@language": "en"
+            }
+          ]
+        },
+        {
+          "@id": "https://www.wikidata.org/entity/Q1074318",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "中国国家博物馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "中國國家博物館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "中国国家博物館",
+              "@language": "ja"
+            },
+            {
+              "@value": "National Museum of China",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/jimao",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/jimao"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "002"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "jimao"
+        }
+      ],
+      "dcterms:identifier": "002",
+      "dcterms:title": [
+        {
+          "@value": "脂砚斋重评石头记（己卯冬月定本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "脂硯齋重評石頭記（己卯冬月定本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "脂硯斎重評石頭記（己卯冬月定本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Zhiyanzhai's Re-annotated Story of the Stone (Jimao MS)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代写本（过录本，含后补回）",
+      "dcterms:extent": "996 digitized facsimile images (p.17–1012); 45 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "所核正文半叶10行，满行约30字（p.73、100 核见；各册及补抄回密度略有差异）；原抄批语较少"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "第 64、67 回（p.854、p.920 起）系嘉庆时藏者钞补；据影印本 p.14–15《凡例》，出版整理时已清除民国陶洙据庚辰、甲戌本钞配之残页、过录批语及可确断之朱笔添补，以复清代原抄面貌，并编加页码（属整理影印参考本）"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "1980 年上海古籍出版社整理影印本体系（黑白二值，原 PDF 1,013 页；卷首《凡例》载明清除民国陶洙补抄与过录批语并编加页码），剔除现代序言与凡例（p.1–16、1013）后，纳入 p.17–1012 共 996 页影印图（全数入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jimao/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/gengchen",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "庚辰本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "庚辰本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "庚辰本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Gengchen MS",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q10902170",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "北京大学图书馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "北京大學圖書館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "北京大学図書館",
+              "@language": "ja"
+            },
+            {
+              "@value": "Peking University Library",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/gengchen",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/gengchen"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "003"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "gengchen"
+        }
+      ],
+      "dcterms:identifier": "003",
+      "dcterms:title": [
+        {
+          "@value": "脂砚斋重评石头记（庚辰秋月定本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "脂硯齋重評石頭記（庚辰秋月定本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "脂硯斎重評石頭記（庚辰秋月定本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Zhiyanzhai's Re-annotated Story of the Stone (Gengchen MS)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代写本（过录本，双开合拍）",
+      "dcterms:extent": "955 digitized facsimile images (p.2–956); 78 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶10行，行30字；朱墨两色；存双行夹批、眉批、侧批及回前/回后总批逾两千条"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "第 64、67 回原缺未补，无后四十回"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "双开全幅彩色影印（中华再造善本体系，原 PDF 956 页），剔除民国题记页（p.1）后，纳入 p.2–956 共 955 幅双开图像（全 78 回入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/gengchen/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/shuxu",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "舒序本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "舒序本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "舒序本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Shuxu MS",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q15922389",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "首都图书馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "首都圖書館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "首都図書館",
+              "@language": "ja"
+            },
+            {
+              "@value": "Capital Library of China",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/shuxu",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/shuxu"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "004"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "shuxu"
+        }
+      ],
+      "dcterms:identifier": "004",
+      "dcterms:title": [
+        {
+          "@value": "红楼梦（乾隆五十四年舒元炜序抄本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "紅樓夢（乾隆五十四年舒元煒序抄本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "紅楼夢（乾隆五十四年舒元煒序鈔本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Dream of the Red Chamber (Shu Yuanwei 1789 Preface MS)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代写本（乌丝栏过录本）",
+      "dcterms:extent": "1242 digitized facsimile images (p.4–1245); 40 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶8行，行24字；墨笔清抄，存少量批语；第17、18回分回位置与庚辰本不同"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "后半散佚，存第 1–40 回"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "黑白二值影印（《古本小说丛刊》体系，原 PDF 1,246 页），剔除现代扉页与尾页（p.1–3、1246）后，纳入 p.4–1245 共 1,242 页影印图（全 40 回入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/shuxu/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/zheng",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "郑藏本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "鄭藏本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "鄭蔵本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Zheng MS",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q732353",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "国家图书馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "國家圖書館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "中国国家図書館",
+              "@language": "ja"
+            },
+            {
+              "@value": "National Library of China",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/zheng",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/zheng"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "005"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "zheng"
+        }
+      ],
+      "dcterms:identifier": "005",
+      "dcterms:title": [
+        {
+          "@value": "郑振铎旧藏残抄本石头记（存第 23–24 回）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "鄭振鐸舊藏殘抄本石頭記（存第 23–24 回）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "鄭振鐸旧蔵残鈔本石頭記（第 23–24 回）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Zheng Zhenduo Fragment Manuscript (Chs. 23–24)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代写本（乌丝栏残本）",
+      "dcterms:extent": "62 digitized facsimile images (p.11–72); 2 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶8行，行24字；木刻乌丝栏抄写，无脂批；回首题《石头记》，版心题《红楼梦》"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "仅存第 23–24 回，其余散佚"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "黑白二值影印（原 PDF 73 页），剔除现代版权页及俞平伯代序（p.1–10、73）后，纳入 p.11–72 共 62 页单面影印图（第 23–24 回全入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/zheng/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/qixu",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "戚序本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "戚序本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "戚序本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Qixu (Youzheng)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q616272",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "上海图书馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "上海圖書館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "上海図書館",
+              "@language": "ja"
+            },
+            {
+              "@value": "Shanghai Library",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/qixu",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/qixu"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "006"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "qixu"
+        }
+      ],
+      "dcterms:identifier": "006",
+      "dcterms:title": [
+        {
+          "@value": "国初抄本原本红楼梦（有正书局石印戚序大字本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "國初抄本原本紅樓夢（有正書局石印戚序大字本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "国初鈔本原本紅楼夢（有正書局石印戚序大字本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Qi Liaosheng Preface Text (Youzheng Large-Type Lithograph, 1911–1912)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清末民初石印本（据戚沪本石印）",
+      "dcterms:extent": "1595 digitized facsimile images (p.9–1603); 80 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶9行，行20字；卷首存戚蓼生序；存双行夹批与回前/回末总评"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "80 回完整，无后四十回；据上海图书馆藏戚沪本石印而成"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "1975 年人民文学出版社影印有正大字石印本（原 PDF 1,604 页；卷首《出版说明》p.5–8 载明对底本局部描改、未印部分眉批及抽去第十三回后重出一叶等出版处理），剔除现代封面、出版说明与尾页（p.1–8、1604）后，纳入 p.9–1603 共 1,595 页影印图（全 80 回入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/qixu/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/menggao",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "杨藏本·梦稿本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "楊藏本·夢稿本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "楊蔵本・夢稿本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Menggao MS",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q63520124",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "中国社会科学院文学研究所",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "中國社會科學院文學研究所",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "中国社会科学院文学研究所",
+              "@language": "ja"
+            },
+            {
+              "@value": "Institute of Literature, Chinese Academy of Social Sciences",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/menggao",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/menggao"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "007"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "menggao"
+        }
+      ],
+      "dcterms:identifier": "007",
+      "dcterms:title": [
+        {
+          "@value": "乾隆抄本百廿回红楼梦稿（杨继震旧藏本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "乾隆抄本百廿回紅樓夢稿（楊繼震舊藏本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "乾隆鈔本百廿回紅楼夢稿（楊継震旧蔵本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "120-Chapter Hongloumeng Draft Manuscript (Yang Jizhen Copy)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代写本（含程本抄配及后四十回）",
+      "dcterms:extent": "1364 digitized facsimile images (p.3–1366); 120 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶7行，行38字；开本宽疏（平均 497 字/页）；多涂改增删及少量批语"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "整回据程本配补 12 回（第 22、41–50、53 回），各册首尾另有零星残页抄配；后四十回系非脂本续书"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "黑白二值影印（原 PDF 1,370 页），剔除封面黑页及现代跋文尾页（p.1–2、1367–1370）后，纳入 p.3–1366 共 1,364 页影印图（全 120 回入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/menggao/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/jiachen",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "甲辰本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "甲辰本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "甲辰本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Jiachen MS",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q732353",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "国家图书馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "國家圖書館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "中国国家図書館",
+              "@language": "ja"
+            },
+            {
+              "@value": "National Library of China",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/jiachen",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/jiachen"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "008"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "jiachen"
+        }
+      ],
+      "dcterms:identifier": "008",
+      "dcterms:title": [
+        {
+          "@value": "梦觉主人序本红楼梦（甲辰本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "夢覺主人序本紅樓夢（甲辰本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "夢覚主人序本紅楼夢（甲辰本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Mengjue Zhuren 1784 Preface MS (Jiachen)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代写本（晚期删改过渡本）",
+      "dcterms:extent": "2693 digitized facsimile images (p.3–2695); 80 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶9行，正文行21字（序文行18字）；脂批大幅删削，仅留少量双行夹批"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "80 回完整；p.2695 右侧明印「以下據蒙古王府本石頭記補」，其后文字据蒙府本补缀，引用时不可作独立甲辰本证据"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "黑白二值影印（原 PDF 2,696 页），剔除现代封面、空白页及尾页（p.1–2、2696）后，纳入 p.3–2695 共 2,693 页影印图（全 80 回入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jiachen/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/chengjia",
+      "@type": "bf:Work",
+      "bf:expressionOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/work/hongloumeng"
+      },
+      "rdfs:label": [
+        {
+          "@value": "程甲本",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "程甲本",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "程甲本",
+          "@language": "ja"
+        },
+        {
+          "@value": "Cheng A (1791)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:source": [
+        {
+          "@id": "https://www.wikidata.org/entity/Q732353",
+          "@type": "bf:Organization",
+          "rdfs:label": [
+            {
+              "@value": "国家图书馆",
+              "@language": "zh-Hans"
+            },
+            {
+              "@value": "國家圖書館",
+              "@language": "zh-Hant"
+            },
+            {
+              "@value": "中国国家図書館",
+              "@language": "ja"
+            },
+            {
+              "@value": "National Library of China",
+              "@language": "en"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/facsimile/chengjia",
+      "@type": [
+        "bf:Instance",
+        "bf:Electronic"
+      ],
+      "bf:instanceOf": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/bib/branch/chengjia"
+      },
+      "bf:identifiedBy": [
+        {
+          "@type": "bf:Local",
+          "rdf:value": "009"
+        },
+        {
+          "@type": "bf:Identifier",
+          "rdf:value": "chengjia"
+        }
+      ],
+      "dcterms:identifier": "009",
+      "dcterms:title": [
+        {
+          "@value": "新镌全部绣像红楼梦（乾隆辛亥萃文书屋木活字本）",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "新鐫全部繡像紅樓夢（乾隆辛亥萃文書屋木活字本）",
+          "@language": "zh-Hant"
+        },
+        {
+          "@value": "新鐫全部繍像紅楼夢（乾隆辛亥萃文書屋木活字本）",
+          "@language": "ja"
+        },
+        {
+          "@value": "Dream of the Red Chamber (Cheng A, 1791 Wooden Movable-Type Print)",
+          "@language": "en"
+        }
+      ],
+      "dcterms:type": "清代木活字印本（程高刻本祖本）",
+      "dcterms:extent": "3234 digitized facsimile images (p.24–3257); 120 navigation chapter entries",
+      "dcterms:rights": {
+        "@id": "http://rightsstatements.org/vocab/CNE/1.0/"
+      },
+      "bf:note": [
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "layout_and_commentary",
+          "rdfs:label": "半叶10行，行24字；白口四周双边；卷首存程伟元序、高鹗叙及绣像24幅，无脂批"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "extent_and_interpolation",
+          "rdfs:label": "首部 120 回排印本，无脂批；前八十回与早期脂本存在显著改订差异"
+        },
+        {
+          "@type": "bf:Note",
+          "bf:noteType": "facsimile_source",
+          "rdfs:label": "1992 年书目文献出版社影印本（原 PDF 3,258 页），剔除现代扉页、鲁迅《中国小说史略》附页及空白末页（p.1–23、3258）后，纳入 p.24–3257 共 3,234 页影印图（全 120 回入检）"
+        }
+      ],
+      "rdfs:seeAlso": {
+        "@id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/chengjia/manifest.json",
+        "dcterms:format": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+      }
+    }
+  ]
+}

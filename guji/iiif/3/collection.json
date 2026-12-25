@@ -1,0 +1,248 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/collection.json",
+  "type": "Collection",
+  "label": {
+    "zh-Hans": [
+      "《红楼梦》早期九部核心版本影印影像集（IIIF v3）"
+    ],
+    "zh-Hant": [
+      "《紅樓夢》早期九部核心版本影印影像集（IIIF v3）"
+    ],
+    "ja": [
+      "『紅楼夢』早期九種核心版本影印画像コレクション（IIIF v3）"
+    ],
+    "en": [
+      "Nine Core Early Editions of Dream of the Red Chamber (IIIF v3)"
+    ]
+  },
+  "summary": {
+    "zh-Hans": [
+      "收录甲戌、己卯、庚辰、舒序、郑藏、戚序（有正大字本）、杨藏·梦稿、甲辰及程甲本九部核心版本，共 12,630 页影印图像。"
+    ],
+    "zh-Hant": [
+      "收錄甲戌、己卯、庚辰、舒序、鄭藏、戚序（有正大字本）、楊藏·夢稿、甲辰及程甲本九部核心版本，共 12,630 頁影印圖像。"
+    ],
+    "ja": [
+      "甲戌・己卯・庚辰・舒序・鄭蔵・戚序（有正大字本）・楊蔵夢稿・甲辰・程甲の9種核心版本、計 12,630 画像を収録。"
+    ],
+    "en": [
+      "Includes 9 core early editions (12,630 digitized facsimile pages total) for scholarly collation."
+    ]
+  },
+  "rights": "http://rightsstatements.org/vocab/CNE/1.0/",
+  "requiredStatement": {
+    "label": {
+      "zh-Hans": [
+        "著录与使用说明"
+      ],
+      "zh-Hant": [
+        "著錄與使用說明"
+      ],
+      "ja": [
+        "書誌・利用条件注記"
+      ],
+      "en": [
+        "Attribution & Use Statement"
+      ]
+    },
+    "value": {
+      "zh-Hans": [
+        "清代古籍文本本体属公有领域。本清单所载数字化影印图像整理自网络公开流传影印本，著作权状态标记为 RightsStatements.org CNE/1.0（版权未评估）；本项目仅供非营利古籍比勘与学术研究，如涉权利异议请联系仓库撤除。引用时请同时注明原件藏馆与所据影印版次。"
+      ],
+      "zh-Hant": [
+        "清代古籍文本本體屬公有領域。本清單所載數位化影印圖像整理自網路公開流傳影印本，著作權狀態標記為 RightsStatements.org CNE/1.0（版權未評估）；本項目僅供非營利古籍比勘與學術研究，如涉權利異議請聯繫倉庫撤除。引用時請同時註明原件藏館與所據影印版次。"
+      ],
+      "ja": [
+        "清代古籍テキスト自体はパブリックドメインに属します。本マニフェスト収載画像は公開流通影印本由来であり RightsStatements.org CNE/1.0（著作権未評価）を付しています。非営利の学術校勘目的で提供しており、権利上の疑義がある場合はリポジトリへご連絡ください。"
+      ],
+      "en": [
+        "Underlying Qing texts are in the public domain. Digitized images derive from circulated facsimiles and carry RightsStatements.org CNE/1.0 (Copyright Not Evaluated). Provided for non-commercial scholarly collation; contact the repository for rights inquiries. Cite both original holding and facsimile edition."
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jiaxu/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "001 甲戌本（489 页 / 16 回）"
+        ],
+        "zh-Hant": [
+          "001 甲戌本（489 頁 / 16 回）"
+        ],
+        "ja": [
+          "001 甲戌本（489 画像 / 16 回）"
+        ],
+        "en": [
+          "001 Jiaxu MS (489 pp. / 16 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jimao/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "002 己卯本（996 页 / 45 回）"
+        ],
+        "zh-Hant": [
+          "002 己卯本（996 頁 / 45 回）"
+        ],
+        "ja": [
+          "002 己卯本（996 画像 / 45 回）"
+        ],
+        "en": [
+          "002 Jimao MS (996 pp. / 45 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/gengchen/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "003 庚辰本（955 页 / 78 回）"
+        ],
+        "zh-Hant": [
+          "003 庚辰本（955 頁 / 78 回）"
+        ],
+        "ja": [
+          "003 庚辰本（955 画像 / 78 回）"
+        ],
+        "en": [
+          "003 Gengchen MS (955 pp. / 78 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/shuxu/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "004 舒序本（1,242 页 / 40 回）"
+        ],
+        "zh-Hant": [
+          "004 舒序本（1,242 頁 / 40 回）"
+        ],
+        "ja": [
+          "004 舒序本（1,242 画像 / 40 回）"
+        ],
+        "en": [
+          "004 Shuxu MS (1,242 pp. / 40 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/zheng/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "005 郑藏本（62 页 / 2 回）"
+        ],
+        "zh-Hant": [
+          "005 鄭藏本（62 頁 / 2 回）"
+        ],
+        "ja": [
+          "005 鄭蔵本（62 画像 / 2 回）"
+        ],
+        "en": [
+          "005 Zheng MS (62 pp. / 2 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/qixu/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "006 戚序本（1,595 页 / 80 回）"
+        ],
+        "zh-Hant": [
+          "006 戚序本（1,595 頁 / 80 回）"
+        ],
+        "ja": [
+          "006 戚序本（1,595 画像 / 80 回）"
+        ],
+        "en": [
+          "006 Qixu (Youzheng) (1,595 pp. / 80 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/menggao/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "007 杨藏本·梦稿本（1,364 页 / 120 回）"
+        ],
+        "zh-Hant": [
+          "007 楊藏本·夢稿本（1,364 頁 / 120 回）"
+        ],
+        "ja": [
+          "007 楊蔵本・夢稿本（1,364 画像 / 120 回）"
+        ],
+        "en": [
+          "007 Menggao MS (1,364 pp. / 120 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jiachen/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "008 甲辰本（2,693 页 / 80 回）"
+        ],
+        "zh-Hant": [
+          "008 甲辰本（2,693 頁 / 80 回）"
+        ],
+        "ja": [
+          "008 甲辰本（2,693 画像 / 80 回）"
+        ],
+        "en": [
+          "008 Jiachen MS (2,693 pp. / 80 chs.)"
+        ]
+      }
+    },
+    {
+      "id": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/chengjia/manifest.json",
+      "type": "Manifest",
+      "label": {
+        "zh-Hans": [
+          "009 程甲本（3,234 页 / 120 回）"
+        ],
+        "zh-Hant": [
+          "009 程甲本（3,234 頁 / 120 回）"
+        ],
+        "ja": [
+          "009 程甲本（3,234 画像 / 120 回）"
+        ],
+        "en": [
+          "009 Cheng A (1791) (3,234 pp. / 120 chs.)"
+        ]
+      }
+    }
+  ],
+  "provider": [
+    {
+      "id": "https://digitalhongloumeng.com/",
+      "type": "Agent",
+      "label": {
+        "zh-Hans": [
+          "数字红楼梦项目（开源学术整理，非藏馆官方发布）"
+        ],
+        "zh-Hant": [
+          "數字紅樓夢項目（開源學術整理，非藏館官方發佈）"
+        ],
+        "ja": [
+          "デジタル紅楼夢プロジェクト（オープンソース学術整理・所蔵機関公式公開ではない）"
+        ],
+        "en": [
+          "Digital Hongloumeng Project (Independent Open Scholarly Edition, not official museum release)"
+        ]
+      }
+    }
+  ]
+}
