@@ -1,0 +1,380 @@
+{
+  "schema": "digital-hongloumeng/pid-registry/1.0",
+  "generated_at": "2026-12-26T10:31:00+08:00",
+  "resolver_base": "https://digitalhongloumeng.com/id/",
+  "pid_pattern": "DHL-<pub_id>-<version>-P<pno4>",
+  "legacy_at_policy": "Unversioned ?at=<ed>:<page>[:<xywh>][:<status>] resolves to legacy_at_version (V01) to guarantee historical citation stability.",
+  "by_pub_id": {
+    "001": "jiaxu",
+    "002": "jimao",
+    "003": "gengchen",
+    "004": "shuxu",
+    "005": "zheng",
+    "006": "qixu",
+    "007": "menggao",
+    "008": "jiachen",
+    "009": "chengjia"
+  },
+  "editions": {
+    "jiaxu": {
+      "ed_id": "jiaxu",
+      "pub_id": "001",
+      "zh_name": "甲戌本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-001-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/jiaxu/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jiaxu/manifest.json",
+          "page_count": 489,
+          "first_page": 11,
+          "last_page": 499,
+          "excluded_pages": [],
+          "total_bytes": 208940697,
+          "mode_dimensions": [
+            1696,
+            2400
+          ],
+          "dimension_range": {
+            "w": [
+              1696,
+              1696
+            ],
+            "h": [
+              2400,
+              2400
+            ]
+          },
+          "source_pdf_filename": "[影印][黑白]石头记(甲戌本).pdf",
+          "source_pdf_bytes": 7476611,
+          "source_pdf_sha256": "9dc1c2ec668e8a33a606a552aec9ff2b366619fd0fa703535fc9f7c437773376",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/jiaxu/page_{pno4}.jpg"
+        }
+      }
+    },
+    "jimao": {
+      "ed_id": "jimao",
+      "pub_id": "002",
+      "zh_name": "己卯本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-002-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/jimao/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jimao/manifest.json",
+          "page_count": 996,
+          "first_page": 17,
+          "last_page": 1012,
+          "excluded_pages": [],
+          "total_bytes": 434242712,
+          "mode_dimensions": [
+            1696,
+            2400
+          ],
+          "dimension_range": {
+            "w": [
+              1696,
+              1696
+            ],
+            "h": [
+              2400,
+              2400
+            ]
+          },
+          "source_pdf_filename": "脂砚斋重评石头记[己卯本].pdf",
+          "source_pdf_bytes": 15538062,
+          "source_pdf_sha256": "0a3db1066287a468d5f130015f979419cc5d9159a5a7c18c8201b23793d638c4",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/jimao/page_{pno4}.jpg"
+        }
+      }
+    },
+    "gengchen": {
+      "ed_id": "gengchen",
+      "pub_id": "003",
+      "zh_name": "庚辰本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-003-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/gengchen/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/gengchen/manifest.json",
+          "page_count": 955,
+          "first_page": 2,
+          "last_page": 956,
+          "excluded_pages": [],
+          "total_bytes": 625321652,
+          "mode_dimensions": [
+            2400,
+            2047
+          ],
+          "dimension_range": {
+            "w": [
+              2400,
+              2400
+            ],
+            "h": [
+              2047,
+              2047
+            ]
+          },
+          "source_pdf_filename": "石头记庚辰本（红楼梦）再造善本.pdf",
+          "source_pdf_bytes": 886923708,
+          "source_pdf_sha256": "72ea433f8e6286edc2762eacdd7bc6173f86668e1977a1e9a7f323c675e91b4a",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/gengchen/page_{pno4}.jpg"
+        }
+      }
+    },
+    "shuxu": {
+      "ed_id": "shuxu",
+      "pub_id": "004",
+      "zh_name": "舒序本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-004-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/shuxu/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/shuxu/manifest.json",
+          "page_count": 1242,
+          "first_page": 4,
+          "last_page": 1245,
+          "excluded_pages": [],
+          "total_bytes": 480154453,
+          "mode_dimensions": [
+            1696,
+            2400
+          ],
+          "dimension_range": {
+            "w": [
+              1696,
+              1696
+            ],
+            "h": [
+              2400,
+              2400
+            ]
+          },
+          "source_pdf_filename": "古本小说丛刊—红楼梦(舒元炜序本).pdf",
+          "source_pdf_bytes": 32424597,
+          "source_pdf_sha256": "fb81dd9c8f11cd0e09d0970ee42c4e2e0570380f255510115d63098c7cb59372",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/shuxu/page_{pno4}.jpg"
+        }
+      }
+    },
+    "zheng": {
+      "ed_id": "zheng",
+      "pub_id": "005",
+      "zh_name": "郑藏本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-005-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/zheng/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/zheng/manifest.json",
+          "page_count": 62,
+          "first_page": 11,
+          "last_page": 72,
+          "excluded_pages": [],
+          "total_bytes": 33352253,
+          "mode_dimensions": [
+            1696,
+            2400
+          ],
+          "dimension_range": {
+            "w": [
+              1696,
+              1696
+            ],
+            "h": [
+              2400,
+              2400
+            ]
+          },
+          "source_pdf_filename": "郑振铎藏残本红楼梦.pdf",
+          "source_pdf_bytes": 4605359,
+          "source_pdf_sha256": "aaf57e86ce6e4daaa20ade21bf23254325908e8c889a664566b9bd900905dd5e",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/zheng/page_{pno4}.jpg"
+        }
+      }
+    },
+    "qixu": {
+      "ed_id": "qixu",
+      "pub_id": "006",
+      "zh_name": "戚序本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-006-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/qixu/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/qixu/manifest.json",
+          "page_count": 1595,
+          "first_page": 9,
+          "last_page": 1603,
+          "excluded_pages": [],
+          "total_bytes": 1051397371,
+          "mode_dimensions": [
+            2400,
+            1696
+          ],
+          "dimension_range": {
+            "w": [
+              2400,
+              2400
+            ],
+            "h": [
+              1696,
+              1696
+            ]
+          },
+          "source_pdf_filename": "人民文学影印《戚蓼生序本石头记》1975.pdf",
+          "source_pdf_bytes": 67222030,
+          "source_pdf_sha256": "7f38896c0d0191de81c6a367a9f9c371d554e61832d01f2b9dc55aaf10ebb150",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/qixu/page_{pno4}.jpg"
+        }
+      }
+    },
+    "menggao": {
+      "ed_id": "menggao",
+      "pub_id": "007",
+      "zh_name": "杨藏本·梦稿本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-007-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/menggao/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/menggao/manifest.json",
+          "page_count": 1364,
+          "first_page": 3,
+          "last_page": 1366,
+          "excluded_pages": [],
+          "total_bytes": 508554617,
+          "mode_dimensions": [
+            1696,
+            2400
+          ],
+          "dimension_range": {
+            "w": [
+              1696,
+              1696
+            ],
+            "h": [
+              2400,
+              2400
+            ]
+          },
+          "source_pdf_filename": "《红楼梦稿》本（杨继震藏本、全抄本）.pdf",
+          "source_pdf_bytes": 30906417,
+          "source_pdf_sha256": "80639d9e99b937c8e9d77aac6b175c65af58673737778a4d9649b103c06fcea1",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/menggao/page_{pno4}.jpg"
+        }
+      }
+    },
+    "jiachen": {
+      "ed_id": "jiachen",
+      "pub_id": "008",
+      "zh_name": "甲辰本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-008-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/jiachen/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/jiachen/manifest.json",
+          "page_count": 2693,
+          "first_page": 3,
+          "last_page": 2695,
+          "excluded_pages": [],
+          "total_bytes": 937581484,
+          "mode_dimensions": [
+            1696,
+            2400
+          ],
+          "dimension_range": {
+            "w": [
+              1696,
+              1696
+            ],
+            "h": [
+              2400,
+              2400
+            ]
+          },
+          "source_pdf_filename": "甲辰本（梦觉主人序本）石头记.pdf",
+          "source_pdf_bytes": 45884017,
+          "source_pdf_sha256": "540e3a6ef9ec742598615743a8c37bb48bbe3d21d84ed85267f5924228f46dcc",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/jiachen/page_{pno4}.jpg"
+        }
+      }
+    },
+    "chengjia": {
+      "ed_id": "chengjia",
+      "pub_id": "009",
+      "zh_name": "程甲本",
+      "default_version": "V01",
+      "legacy_at_version": "V01",
+      "versions": {
+        "V01": {
+          "version": "V01",
+          "pid_prefix": "DHL-009-V01",
+          "status": "active",
+          "created": "2026-12-26",
+          "image_template": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/chengjia/page_{pno4}.jpg",
+          "manifest_url": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/iiif/3/chengjia/manifest.json",
+          "page_count": 3234,
+          "first_page": 24,
+          "last_page": 3257,
+          "excluded_pages": [],
+          "total_bytes": 1570052600,
+          "mode_dimensions": [
+            1696,
+            2400
+          ],
+          "dimension_range": {
+            "w": [
+              1696,
+              1696
+            ],
+            "h": [
+              2400,
+              2400
+            ]
+          },
+          "source_pdf_filename": "紅樓夢_程甲本_萃文書屋原版.pdf",
+          "source_pdf_bytes": 60817217,
+          "source_pdf_sha256": "0c6818969969046501a5e87b08a468558cb484226549fc7e239fb3f823e4416d",
+          "cold_archive_relpath": "07_v1影像冷备_V01/images/chengjia/page_{pno4}.jpg"
+        }
+      }
+    }
+  }
+}

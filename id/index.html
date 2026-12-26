@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23a83228'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' fill='%23fff'%3E%E7%B4%85%3C/text%3E%3C/svg%3E" />
+<title>数字红楼梦 · 持久标识解析入口（PID Resolver）</title>
+<style>
+  :root {
+    --bg: #f6f2ea; --paper: #fcfaf5; --ink: #1e1915; --muted: #6e6459;
+    --line: rgba(42, 35, 29, 0.14); --red: #a83228; --gold: #b87c1e; --blue: #2266b4;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+    --serif: "Songti SC", "Noto Serif CJK SC", "Hiragino Mincho ProN", Georgia, serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; }
+  header {
+    background: #161412; color: #f5f0e6; padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid rgba(198, 173, 138, 0.25);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+  .seal {
+    width: 26px; height: 26px; border: 1.5px solid #c94a3f; color: #e05a4e;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 11px; font-weight: 700; border-radius: 2px;
+  }
+  .brand-title { font-family: var(--serif); font-size: 15.5px; font-weight: 600; letter-spacing: 0.05em; }
+  .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav a, .nav button {
+    border: 1px solid rgba(255,255,255,0.18); background: transparent; color: #dcd3c6;
+    padding: 4px 10px; border-radius: 4px; font-size: 12.5px; text-decoration: none; cursor: pointer;
+  }
+  .nav button.active { background: rgba(245,238,226,0.2); color: #fff; font-weight: 600; }
+  .nav a:hover, .nav button:hover { border-color: #d95348; color: #fff; }
+  main { max-width: 1060px; margin: 24px auto 48px; padding: 0 18px; }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
+    padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(30,25,21,0.04);
+  }
+  h1, h2 { font-family: var(--serif); margin: 0 0 10px; }
+  h1 { font-size: 21px; }
+  h2 { font-size: 16.5px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+  .lookup-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .lookup-row input {
+    flex: 1 1 260px; padding: 9px 12px; border: 1px solid rgba(42,35,29,0.24); border-radius: 5px;
+    font-family: var(--mono); font-size: 13.5px; background: #fff; color: var(--ink);
+  }
+  .btn-primary {
+    background: var(--red); color: #fff; border: none; padding: 9px 16px; border-radius: 5px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-sub {
+    background: #fff; color: var(--ink); border: 1px solid rgba(42,35,29,0.24); padding: 7px 12px;
+    border-radius: 5px; font-size: 12.8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-sub:hover { border-color: var(--red); color: var(--red); }
+  .alert {
+    border: 1px solid rgba(168,50,40,0.45); background: #fff4f2; color: #7e2018;
+    border-radius: 6px; padding: 13px 16px; font-size: 13.5px;
+  }
+  .alert.warn { border-color: rgba(184,124,30,0.45); background: #fffaf0; color: #734b0c; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.8px; font-weight: 600;
+    vertical-align: middle; margin-left: 6px;
+  }
+  .badge.active { background: #e8f5ec; color: #1b6b3a; border: 1px solid #b8dfc4; }
+  .badge.archived { background: #fef3dc; color: #8c590c; border: 1px solid #ebd09b; }
+  .badge.aligned { background: #e8f1fb; color: #1c5394; border: 1px solid #b5d2f0; }
+  .badge.approx { background: #fff4df; color: #8c590c; border: 1px solid #e7ca8e; }
+  .res-grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.15fr); gap: 20px; align-items: start; }
+  @media (max-width: 820px) { .res-grid { grid-template-columns: 1fr; } }
+  .kv { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 14px; }
+  .kv th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 10px 6px 0; width: 118px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .kv td { padding: 6px 0; border-bottom: 1px solid var(--line); word-break: break-all; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .preview-box {
+    background: #141210; border-radius: 6px; padding: 10px; text-align: center; position: relative;
+  }
+  .preview-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+  .preview-stage img { display: block; max-width: 100%; max-height: 620px; height: auto; border-radius: 2px; }
+  .preview-overlay {
+    position: absolute; pointer-events: none; box-sizing: border-box;
+    border: 2.5px solid #e03e32; background: rgba(224, 62, 50, 0.12);
+  }
+  .preview-overlay.aligned { border: 2.5px dashed #3b93f5; background: rgba(59, 147, 245, 0.14); }
+  .preview-overlay.approx { border: 2.5px solid #e5a324; background: rgba(229, 163, 36, 0.14); }
+  .preview-cap { color: #c7bdb0; font-size: 12px; margin-top: 8px; line-height: 1.5; }
+  table.reg { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.reg th, table.reg td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  table.reg th { color: var(--muted); font-weight: 600; background: rgba(42,35,29,0.03); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" id="homeLink" href="../">
+    <span class="seal">紅樓</span>
+    <span class="brand-title" id="hdrTitle">数字红楼梦 · 持久标识解析入口</span>
+  </a>
+  <div class="nav">
+    <a id="backApp" href="../">返回检索台</a>
+    <a href="../data/pid_registry.json" target="_blank" rel="noopener">PID Registry JSON</a>
+    <a href="../data/premis.jsonld" target="_blank" rel="noopener">PREMIS 3.0</a>
+    <a href="../data/bibframe.jsonld" target="_blank" rel="noopener">BIBFRAME 2.0</a>
+    <button type="button" data-lg="zh">简体</button>
+    <button type="button" data-lg="zh-Hant">繁體</button>
+    <button type="button" data-lg="ja">日本語</button>
+    <button type="button" data-lg="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h1 id="pageH1">版本化持久标识（PID）解析服务</h1>
+    <p class="sub" id="pageSub">本入口独立于检索工作台，依据静态版本登记表将 <code>DHL-&lt;版本编号&gt;-&lt;影像版本&gt;-P&lt;四位页序&gt;</code> 精准解析至指定影像版本（V01 / V02…），保障网站改版或影像换版后历史学术引证仍可还原原页与坐标。</p>
+    <form class="lookup-row" id="lookupForm">
+      <input id="pidInput" type="text" placeholder="DHL-001-V01-P0101" autocomplete="off" spellcheck="false" />
+      <input id="xywhInput" type="text" style="flex:0 1 200px" placeholder="xywh (可选，如 229,1535,115,574)" autocomplete="off" spellcheck="false" />
+      <button type="submit" class="btn-primary" id="resolveBtn">解析标识</button>
+    </form>
+    <div style="font-size:12px;color:var(--muted)" id="sampleRow"></div>
+  </section>
+
+  <section id="resultArea"></section>
+
+  <section class="card" id="registryCard">
+    <h2 id="regTitle">已登记影像版本清单（V01）</h2>
+    <p class="sub" id="regSub">以下为当前静态登记表中的全部核心影印材料；源 PDF 与 12,630 幅逐页发布用 JPEG 均已完成完整 64 位 SHA-256 校验与本地冷备归档。</p>
+    <div style="overflow-x:auto"><table class="reg" id="regTable"></table></div>
+  </section>
+</main>
+
+<script>
+const TXT = {
+  zh: {
+    hdr: '数字红楼梦 · 持久标识解析入口', back: '返回检索台',
+    h1: '版本化持久标识（PID）解析服务',
+    sub: '本入口独立于检索工作台，依据静态版本登记表将 DHL-<版本编号>-<影像版本>-P<四位页序> 精准解析至指定影像版本（V01 / V02…），确保今后界面改版或替换新版影像后，已发表论文中的历史引证仍能回到当初所引原图与坐标。',
+    resolve: '解析标识', sample: '示例：',
+    regTitle: '已登记影像版本清单',
+    regSub: '以下为当前静态版本登记表中的九种核心影印材料；历史影像版本仅新增编号（V02…），绝不覆盖已发布版本。',
+    openWorkbench: '在对照工作台打开此版本原页 ↗',
+    copyPid: '复制持久标识', copyUrl: '复制解析链接', copyShort: '复制简短编号', copied: '已复制',
+    kPid: '持久标识 (PID)', kShort: '公共页编号', kEdition: '所属底本', kVer: '影像版本',
+    kPage: '影印页序', kBox: '像素坐标 (xywh)', kDim: '实测图像尺寸', kBytes: '文件大小',
+    kSha: '本页 SHA-256', kPdfSha: '源 PDF SHA-256', kImgUrl: '版本影像地址',
+    stActive: '现行版本', stArchived: '历史归档版本（旧引文锁定）',
+    stAligned: '据他本推定 (L3)', stRange: '推定页段', stApprox: '近似匹配，请核图',
+    archivedWarn: '提示：该引证指向历史归档影像版本。为保证论文原坐标不漂移，本页继续加载原版本影像而非最新替换版。',
+    errTitle: '引证标识无法解析或资源缺失',
+    errFmt: raw => `标识格式无效：${raw}。标准格式为 DHL-001-V01-P0101。`,
+    errEd: id => `登记表中未找到版本编号 ${id}。`,
+    errVer: (ed, v) => `底本 ${ed} 中未登记影像版本 ${v}。`,
+    errPage: (ed, v, p, min, max) => `底本 ${ed}（${v}）中不存在第 ${p} 页（有效页序范围：${min}–${max}）。`,
+    errLoad: '加载静态登记表 data/pid_registry.json 失败，请检查网络连接或本地静态服务。',
+    imgFail: '该版本影像暂时加载失败，请核对下方 SHA-256 与离线冷备档案。',
+    thEd: '编号 / 底本', thVer: '版本与状态', thPages: '页数', thDim: '常态尺寸', thPdf: '源 PDF 64 位 SHA-256', thAct: '示例解析',
+  },
+  'zh-Hant': {
+    hdr: '數字紅樓夢 · 持久標識解析入口', back: '返回檢索台',
+    h1: '版本化持久標識（PID）解析服務',
+    sub: '本入口獨立於檢索工作台，依據靜態版本登記表將 DHL-<版本編號>-<影像版本>-P<四位頁序> 精準解析至指定影像版本（V01 / V02…），確保日後改版或替換新版影像後，歷史學術引證仍能還原當初所引原圖與座標。',
+    resolve: '解析標識', sample: '示例：',
+    regTitle: '已登記影像版本清單',
+    regSub: '以下為目前靜態版本登記表中的九種核心影印材料；歷史影像版本僅新增編號（V02…），絕不覆蓋已發佈版本。',
+    openWorkbench: '在對照工作台開啟此版本原頁 ↗',
+    copyPid: '複製持久標識', copyUrl: '複製解析連結', copyShort: '複製簡短編號', copied: '已複製',
+    kPid: '持久標識 (PID)', kShort: '公共頁編號', kEdition: '所屬底本', kVer: '影像版本',
+    kPage: '影印頁序', kBox: '像素座標 (xywh)', kDim: '實測圖像尺寸', kBytes: '檔案大小',
+    kSha: '本頁 SHA-256', kPdfSha: '源 PDF SHA-256', kImgUrl: '版本影像位址',
+    stActive: '現行版本', stArchived: '歷史歸檔版本（舊引文鎖定）',
+    stAligned: '據他本推定 (L3)', stRange: '推定頁段', stApprox: '近似比對，請核圖',
+    archivedWarn: '提示：該引證指向歷史歸檔影像版本。為確保論文原座標不漂移，本頁繼續載入原版本影像而非最新替換版。',
+    errTitle: '引證標識無法解析或資源缺失',
+    errFmt: raw => `標識格式無效：${raw}。標準格式為 DHL-001-V01-P0101。`,
+    errEd: id => `登記表中未找到版本編號 ${id}。`,
+    errVer: (ed, v) => `底本 ${ed} 中未登記影像版本 ${v}。`,
+    errPage: (ed, v, p, min, max) => `底本 ${ed}（${v}）中不存在第 ${p} 頁（有效頁序範圍：${min}–${max}）。`,
+    errLoad: '載入靜態登記表 data/pid_registry.json 失敗。',
+    imgFail: '該版本影像暫時載入失敗，請核對下方 SHA-256 與離線冷備檔案。',
+    thEd: '編號 / 底本', thVer: '版本與狀態', thPages: '頁數', thDim: '常態尺寸', thPdf: '源 PDF 64 位 SHA-256', thAct: '示例解析',
+  },
+  ja: {
+    hdr: 'デジタル紅楼夢 · 永続識別子（PID）解決サービス', back: '検索台へ戻る',
+    h1: '版管理型 永続識別子（PID）解決サービス',
+    sub: '検索UIから独立した静的解決ページです。DHL-<版本番号>-<画像版>-P<4桁頁順> を静的レジストリから該当画像版（V01 / V02…）へ直接解決し、将来のUI改修や画像差替え後も既発表論文の引用箇所を確実に再現します。',
+    resolve: '解決する', sample: '例：',
+    regTitle: '登録済み画像版一覧',
+    regSub: '9種の影印資料の版管理レジストリ。画像更新時は新版（V02…）を追加し、旧版は上書きしません。',
+    openWorkbench: '対照ワークベンチでこの画像版を開く ↗',
+    copyPid: 'PID をコピー', copyUrl: '解決 URL をコピー', copyShort: '短縮キーをコピー', copied: 'コピー済み',
+    kPid: '永続識別子 (PID)', kShort: '公開頁キー', kEdition: '底本', kVer: '画像版',
+    kPage: '影印頁順', kBox: '画素座標 (xywh)', kDim: '実測画像寸法', kBytes: 'ファイル容量',
+    kSha: '本頁 SHA-256', kPdfSha: '原 PDF SHA-256', kImgUrl: '版別画像 URL',
+    stActive: '現行版', stArchived: 'アーカイブ済旧版（引用固定）',
+    stAligned: '他本推定 (L3)', stRange: '推定頁範囲', stApprox: '近似一致・要確認',
+    archivedWarn: '注記：この引用はアーカイブ済みの旧画像版を指しています。座標ずれを防ぐため新版ではなく元の画像版を表示します。',
+    errTitle: '識別子を解決できないか対象資源が欠損しています',
+    errFmt: raw => `書式不正：${raw}（標準書式：DHL-001-V01-P0101）。`,
+    errEd: id => `版本番号 ${id} はレジストリに登録されていません。`,
+    errVer: (ed, v) => `底本 ${ed} に画像版 ${v} は存在しません。`,
+    errPage: (ed, v, p, min, max) => `底本 ${ed}（${v}）に第 ${p} 頁は存在しません（有効範囲：${min}–${max}）。`,
+    errLoad: 'data/pid_registry.json の読み込みに失敗しました。',
+    imgFail: '画像を読み込めませんでした。下の SHA-256 とオフライン保存版を確認してください。',
+    thEd: '番号 / 底本', thVer: '版・状態', thPages: '頁数', thDim: '代表寸法', thPdf: '原 PDF SHA-256', thAct: '例',
+  },
+  en: {
+    hdr: 'Digital Hongloumeng · Persistent Identifier Resolver', back: 'Back to Workbench',
+    h1: 'Versioned Persistent Identifier (PID) Resolver',
+    sub: 'Standalone static resolver independent of the search UI. Resolves DHL-<pub_id>-<version>-P<pno4> directly to its immutable image release (V01 / V02…) so published scholarly citations remain verifiable across future UI or facsimile updates.',
+    resolve: 'Resolve', sample: 'Examples: ',
+    regTitle: 'Registered Facsimile Releases',
+    regSub: 'Static registry of all nine core facsimile sets. Future higher-resolution scans are added as V02+ without overwriting V01.',
+    openWorkbench: 'Open This Exact Release in Workbench ↗',
+    copyPid: 'Copy PID', copyUrl: 'Copy Resolver URL', copyShort: 'Copy Short Key', copied: 'Copied',
+    kPid: 'Persistent ID', kShort: 'Short Page Key', kEdition: 'Edition', kVer: 'Image Release',
+    kPage: 'Facsimile Page', kBox: 'Pixel Box (xywh)', kDim: 'Measured Size', kBytes: 'File Size',
+    kSha: 'Page SHA-256', kPdfSha: 'Source PDF SHA-256', kImgUrl: 'Versioned Image URL',
+    stActive: 'Active Release', stArchived: 'Archived Release (Citation-Pinned)',
+    stAligned: 'Aligned Fallback (L3)', stRange: 'Estimated Range', stApprox: 'Approx. Match — Verify Image',
+    archivedWarn: 'Notice: This citation points to an archived image release. To keep original coordinates exact, this resolver serves the preserved release rather than a newer scan.',
+    errTitle: 'Unable to Resolve Persistent Identifier / Missing Resource',
+    errFmt: raw => `Invalid PID syntax: ${raw}. Expected format: DHL-001-V01-P0101.`,
+    errEd: id => `Edition code ${id} was not found in the registry.`,
+    errVer: (ed, v) => `Image release ${v} is not registered for edition ${ed}.`,
+    errPage: (ed, v, p, min, max) => `Page ${p} does not exist in ${ed} (${v}); valid range is ${min}–${max}.`,
+    errLoad: 'Failed to load data/pid_registry.json.',
+    imgFail: 'Failed to load image from online storage. Verify SHA-256 against the offline cold archive.',
+    thEd: 'ID / Edition', thVer: 'Release & Status', thPages: 'Pages', thDim: 'Mode Size', thPdf: 'Source PDF SHA-256', thAct: 'Sample',
+  }
+};
+
+let LANG = 'zh';
+let REGISTRY = null;
+let INVENTORY = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function detectLang() {
+  const qs = new URLSearchParams(location.search);
+  const q = (qs.get('lang') || '').trim();
+  if (TXT[q]) return q;
+  if (/^zh-(tw|hk|mo|hant)/i.test(q)) return 'zh-Hant';
+  if (/^ja/i.test(q)) return 'ja';
+  if (/^en/i.test(q)) return 'en';
+  return 'zh';
+}
+
+function fmtBytes(n) {
+  if (!Number.isFinite(n)) return '—';
+  if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB (' + n.toLocaleString() + ' B)';
+  if (n >= 1024) return (n / 1024).toFixed(1) + ' KB (' + n.toLocaleString() + ' B)';
+  return n + ' B';
+}
+
+function copyVal(btn, val) {
+  const orig = btn.textContent;
+  const done = () => { btn.textContent = TXT[LANG].copied; setTimeout(() => { btn.textContent = orig; }, 1300); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(done, () => {});
+}
+
+function applyLang() {
+  const t = TXT[LANG];
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hans' : LANG;
+  document.getElementById('hdrTitle').textContent = t.hdr;
+  document.getElementById('backApp').textContent = t.back;
+  document.getElementById('backApp').href = `../?lang=${encodeURIComponent(LANG)}`;
+  document.getElementById('homeLink').href = `../?lang=${encodeURIComponent(LANG)}`;
+  document.getElementById('pageH1').textContent = t.h1;
+  document.getElementById('pageSub').textContent = t.sub;
+  document.getElementById('resolveBtn').textContent = t.resolve;
+  document.getElementById('regTitle').textContent = t.regTitle;
+  document.getElementById('regSub').textContent = t.regSub;
+  document.querySelectorAll('.nav button[data-lg]').forEach(b => b.classList.toggle('active', b.dataset.lg === LANG));
+  document.getElementById('sampleRow').innerHTML = `${esc(t.sample)}
+    <a href="?p=DHL-001-V01-P0101&xywh=229,1535,115,574&lang=${LANG}">DHL-001-V01-P0101 (甲戌 p.101)</a> ·
+    <a href="?p=DHL-003-V01-P0035&xywh=774,579,143,1236&lang=${LANG}">DHL-003-V01-P0035 (庚辰 p.35)</a> ·
+    <a href="?p=DHL-005-V01-P0020&xywh=603,791,103,865&status=a&lang=${LANG}">DHL-005-V01-P0020 (郑藏 p.20 · L3)</a>`;
+}
+
+function renderRegistryTable() {
+  const tbl = document.getElementById('regTable');
+  if (!REGISTRY || !tbl) return;
+  const t = TXT[LANG];
+  const rows = [];
+  Object.values(REGISTRY.editions).forEach(ed => {
+    Object.values(ed.versions || {}).forEach(v => {
+      const samplePid = `${v.pid_prefix}-P${String(v.first_page || 1).padStart(4, '0')}`;
+      const badgeCls = v.status === 'archived' ? 'archived' : 'active';
+      const badgeTxt = v.status === 'archived' ? t.stArchived : t.stActive;
+      rows.push(`<tr>
+        <td><strong>${esc(ed.pub_id)}</strong> ${esc(ed.zh_name)} <span class="mono" style="color:var(--muted)">(${esc(ed.ed_id)})</span></td>
+        <td><span class="mono">${esc(v.version)}</span><span class="badge ${badgeCls}">${esc(badgeTxt)}</span></td>
+        <td>${v.page_count}</td>
+        <td class="mono">${v.mode_dimensions ? v.mode_dimensions.join('×') : '—'}</td>
+        <td class="mono" title="${esc(v.source_pdf_sha256 || '')}">${esc((v.source_pdf_sha256 || '').slice(0, 24))}…</td>
+        <td><a class="mono" href="?p=${encodeURIComponent(samplePid)}&lang=${encodeURIComponent(LANG)}">${esc(samplePid)}</a></td>
+      </tr>`);
+    });
+  });
+  tbl.innerHTML = `<thead><tr><th>${esc(t.thEd)}</th><th>${esc(t.thVer)}</th><th>${esc(t.thPages)}</th><th>${esc(t.thDim)}</th><th>${esc(t.thPdf)}</th><th>${esc(t.thAct)}</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+}
+
+async function ensureInventory() {
+  if (INVENTORY) return INVENTORY;
+  try {
+    const r = await fetch('../data/image_inventory.json');
+    if (r.ok) INVENTORY = await r.json();
+  } catch (e) {}
+  return INVENTORY;
+}
+
+function parseQueryTarget() {
+  const qs = new URLSearchParams(location.search);
+  let raw = (qs.get('p') || qs.get('pid') || '').trim();
+  if (!raw && location.hash && location.hash.length > 1) {
+    raw = decodeURIComponent(location.hash.slice(1)).trim();
+  }
+  const xywhRaw = (qs.get('xywh') || '').trim();
+  const status = (qs.get('status') || '').trim().toLowerCase();
+  return { raw, xywhRaw, status };
+}
+
+async function resolveCurrent() {
+  const area = document.getElementById('resultArea');
+  const t = TXT[LANG];
+  const { raw, xywhRaw, status } = parseQueryTarget();
+  document.getElementById('pidInput').value = raw;
+  document.getElementById('xywhInput').value = xywhRaw;
+  if (!raw) { area.innerHTML = ''; return; }
+  if (!REGISTRY) {
+    area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errLoad)}</div></div>`;
+    return;
+  }
+
+  const m = /^DHL-(\d{3})-(V\d+)-P(\d{1,5})(?::(\d+),(\d+),(\d+),(\d+))?(?::([arx]))?$/i.exec(raw);
+  if (!m) {
+    area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errFmt(raw))}</div></div>`;
+    return;
+  }
+  const pubId = m[1];
+  const ver = m[2].toUpperCase();
+  const pno = parseInt(m[3], 10);
+  const pno4 = String(pno).padStart(4, '0');
+  const pidCanon = `DHL-${pubId}-${ver}-P${pno4}`;
+  const boxStr = m[4] !== undefined ? `${m[4]},${m[5]},${m[6]},${m[7]}` : xywhRaw;
+  const bm = /^(\d+),(\d+),(\d+),(\d+)$/.exec(boxStr || '');
+  const xywh = bm ? [+bm[1], +bm[2], +bm[3], +bm[4]] : null;
+  const st = (m[8] || status || '').toLowerCase();
+
+  const edId = (REGISTRY.by_pub_id || {})[pubId];
+  const ed = edId && REGISTRY.editions && REGISTRY.editions[edId];
+  if (!ed) {
+    area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errEd(pubId))}</div></div>`;
+    return;
+  }
+  const vObj = ed.versions && ed.versions[ver];
+  if (!vObj) {
+    area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errVer(`${ed.pub_id} ${ed.zh_name}`, ver))}</div></div>`;
+    return;
+  }
+  const minP = vObj.first_page || 1;
+  const maxP = vObj.last_page || vObj.page_count;
+  const excluded = Array.isArray(vObj.excluded_pages) ? vObj.excluded_pages : [];
+  if (!Number.isFinite(pno) || pno < minP || pno > maxP || excluded.includes(pno)) {
+    area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errPage(`${ed.pub_id} ${ed.zh_name}`, ver, pno, minP, maxP))}</div></div>`;
+    return;
+  }
+
+  const imgUrl = (vObj.image_template || '').replace('{pno4}', pno4);
+  const shortKey = `${pubId}-p${pno4}`;
+  const atTok = `${edId}@${ver}:${pno}${xywh ? ':' + xywh.join(',') : ''}${/^[arx]$/.test(st) ? ':' + st : ''}`;
+  const wbUrl = `../?at=${encodeURIComponent(atTok)}&lang=${encodeURIComponent(LANG)}`;
+  const canonUrl = `${location.origin}${location.pathname}?p=${encodeURIComponent(pidCanon)}${xywh ? '&xywh=' + xywh.join(',') : ''}${/^[arx]$/.test(st) ? '&status=' + st : ''}&lang=${encodeURIComponent(LANG)}`;
+
+  const inv = await ensureInventory();
+  let pageRow = null;
+  if (inv && inv.editions && inv.editions[edId] && inv.editions[edId].version === ver) {
+    pageRow = (inv.editions[edId].pages || []).find(r => r[0] === pno) || null;
+  }
+  const realW = pageRow ? pageRow[1] : (vObj.mode_dimensions ? vObj.mode_dimensions[0] : 1696);
+  const realH = pageRow ? pageRow[2] : (vObj.mode_dimensions ? vObj.mode_dimensions[1] : 2400);
+  const realBytes = pageRow ? pageRow[3] : null;
+  const realSha = pageRow ? pageRow[4] : '—';
+
+  const verBadgeCls = vObj.status === 'archived' ? 'archived' : 'active';
+  const verBadgeTxt = vObj.status === 'archived' ? t.stArchived : t.stActive;
+  const statusBadge = st === 'a' ? `<span class="badge aligned">${esc(t.stAligned)}</span>`
+    : st === 'r' ? `<span class="badge aligned">${esc(t.stRange)}</span>`
+    : st === 'x' ? `<span class="badge approx">${esc(t.stApprox)}</span>` : '';
+
+  let overlayHtml = '';
+  if (xywh && realW > 0 && realH > 0) {
+    const [bx, by, bw, bh] = xywh;
+    const cls = (st === 'a' || st === 'r') ? 'aligned' : (st === 'x' ? 'approx' : '');
+    overlayHtml = `<div class="preview-overlay ${cls}" style="left:${(bx/realW*100).toFixed(3)}%;top:${(by/realH*100).toFixed(3)}%;width:${(bw/realW*100).toFixed(3)}%;height:${(bh/realH*100).toFixed(3)}%;"></div>`;
+  }
+
+  area.innerHTML = `<div class="card">
+    ${vObj.status === 'archived' ? `<div class="alert warn" style="margin-bottom:14px">${esc(t.archivedWarn)}</div>` : ''}
+    <div class="res-grid">
+      <div>
+        <h2><span class="mono">${esc(pidCanon)}</span>${statusBadge}</h2>
+        <table class="kv">
+          <tr><th>${esc(t.kPid)}</th><td class="mono"><strong>${esc(pidCanon)}</strong></td></tr>
+          <tr><th>${esc(t.kShort)}</th><td class="mono">${esc(shortKey)}</td></tr>
+          <tr><th>${esc(t.kEdition)}</th><td>${esc(ed.pub_id)} ${esc(ed.zh_name)} <span class="mono">(${esc(edId)})</span></td></tr>
+          <tr><th>${esc(t.kVer)}</th><td><span class="mono">${esc(ver)}</span><span class="badge ${verBadgeCls}">${esc(verBadgeTxt)}</span></td></tr>
+          <tr><th>${esc(t.kPage)}</th><td>p.${pno} <span style="color:var(--muted)">(p.${minP}–${maxP}, ${vObj.page_count}p)</span></td></tr>
+          ${xywh ? `<tr><th>${esc(t.kBox)}</th><td class="mono">[${xywh.join(', ')}]</td></tr>` : ''}
+          <tr><th>${esc(t.kDim)}</th><td class="mono">${realW} × ${realH} px</td></tr>
+          <tr><th>${esc(t.kBytes)}</th><td class="mono">${esc(fmtBytes(realBytes))}</td></tr>
+          <tr><th>${esc(t.kSha)}</th><td class="mono">${esc(realSha)}</td></tr>
+          <tr><th>${esc(t.kPdfSha)}</th><td class="mono">${esc(vObj.source_pdf_sha256 || '—')}</td></tr>
+          <tr><th>${esc(t.kImgUrl)}</th><td class="mono"><a href="${esc(imgUrl)}" target="_blank" rel="noopener">${esc(imgUrl)}</a></td></tr>
+        </table>
+        <div class="actions">
+          <a class="btn-primary" id="openWorkbenchBtn" href="${esc(wbUrl)}">${esc(t.openWorkbench)}</a>
+          <button type="button" class="btn-sub" id="copyPidBtn">${esc(t.copyPid)}</button>
+          <button type="button" class="btn-sub" id="copyUrlBtn">${esc(t.copyUrl)}</button>
+          <button type="button" class="btn-sub" id="copyShortBtn">${esc(t.copyShort)}</button>
+        </div>
+      </div>
+      <div class="preview-box">
+        <div class="preview-stage">
+          <img id="resolvedImg" src="${esc(imgUrl)}" alt="${esc(pidCanon)}" />
+          ${overlayHtml}
+        </div>
+        <div class="preview-cap" id="previewCap">${esc(ed.zh_name)} (${esc(ver)}) · p.${pno}${xywh ? ` · xywh=${xywh.join(',')}` : ''}</div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('copyPidBtn').onclick = function () { copyVal(this, pidCanon); };
+  document.getElementById('copyUrlBtn').onclick = function () { copyVal(this, canonUrl); };
+  document.getElementById('copyShortBtn').onclick = function () { copyVal(this, shortKey); };
+  document.getElementById('resolvedImg').onerror = () => {
+    document.getElementById('previewCap').textContent = t.imgFail;
+  };
+}
+
+document.getElementById('lookupForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const p = document.getElementById('pidInput').value.trim();
+  const xywh = document.getElementById('xywhInput').value.trim();
+  const params = new URLSearchParams();
+  if (p) params.set('p', p);
+  if (xywh) params.set('xywh', xywh);
+  params.set('lang', LANG);
+  history.replaceState(null, '', `?${params.toString()}`);
+  resolveCurrent();
+});
+
+document.querySelectorAll('.nav button[data-lg]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    LANG = btn.dataset.lg;
+    applyLang();
+    renderRegistryTable();
+    resolveCurrent();
+  });
+});
+
+(async function init() {
+  LANG = detectLang();
+  applyLang();
+  try {
+    const r = await fetch('../data/pid_registry.json', { cache: 'no-cache' });
+    if (r.ok) REGISTRY = await r.json();
+  } catch (e) {}
+  renderRegistryTable();
+  await resolveCurrent();
+})();
+</script>
+</body>
+</html>

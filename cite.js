@@ -8,7 +8,7 @@
       title: '生成引用', scope: '引用范围', s_hit: '本组检索结果', s_view: '当前可见页面',
       flippedNote: '检测到您已手动翻页，已自动切换为「当前可见页面」（可切回原检索结果）。',
       eds: '要引用的底本', fmt: '格式', copy: '全部复制', copyNote: '复制脚注', copyLink: '复制链接', linkLab: '固定坐标并观链接（?at=）', copied: '已复制', close: '关闭',
-      f_note: '脚注简注', f_detail: '逐本分条', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '仅引用键',
+      f_note: '脚注简注', f_detail: '逐本分条', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '仅引用键', f_pid: '持久标识 (PID)',
       none: '当前范围内，所选底本没有可引用的页面。',
       hint: '默认仅输出版本、回次、影印页序及固定页区坐标并观链接（?at=），不自动改写或判定异文；正式引用正文请核对影印原图。',
       ch: n => `第${n}回`, pg: n => `影印p.${n}`, sep: '，', aligned: '据他本推定', approx: '近似匹配，请核图', noimg: '影像未公开',
@@ -22,7 +22,7 @@
       title: '產生引用', scope: '引用範圍', s_hit: '本組檢索結果', s_view: '目前可見頁面',
       flippedNote: '偵測到您已手動翻頁，已自動切換為「目前可見頁面」（可切回原檢索結果）。',
       eds: '要引用的底本', fmt: '格式', copy: '全部複製', copyNote: '複製腳註', copyLink: '複製連結', linkLab: '固定座標併觀連結（?at=）', copied: '已複製', close: '關閉',
-      f_note: '腳註簡註', f_detail: '逐本分條', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '僅引用鍵',
+      f_note: '腳註簡註', f_detail: '逐本分條', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '僅引用鍵', f_pid: '持久標識 (PID)',
       none: '目前範圍內，所選底本沒有可引用的頁面。',
       hint: '預設僅輸出版本、回次、影印頁序及固定頁區座標併觀連結（?at=），不自動判定異文；正式引用正文請核對影印原圖。',
       ch: n => `第${n}回`, pg: n => `影印p.${n}`, sep: '，', aligned: '據他本推定', approx: '近似比對，請核圖', noimg: '影像未公開',
@@ -36,7 +36,7 @@
       title: '引用を作成', scope: '引用対象', s_hit: 'この検索結果', s_view: '現在表示中のページ',
       flippedNote: '手動でページ送りされたため「現在表示中のページ」に自動切替しました（切替可）。',
       eds: '引用する底本', fmt: '形式', copy: 'すべてコピー', copyNote: '脚注のみコピー', copyLink: 'リンクのみコピー', linkLab: '固定座標の併観リンク（?at=）', copied: 'コピーしました', close: '閉じる',
-      f_note: '脚注（簡略）', f_detail: '底本別一覧', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '引用キーのみ',
+      f_note: '脚注（簡略）', f_detail: '底本別一覧', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '引用キーのみ', f_pid: '永続識別子 (PID)',
       none: 'この範囲で選択中の底本に引用可能なページがありません。',
       hint: '既定では版本・回次・影印頁順および固定座標リンク（?at=）のみ出力し、異文を自動判定しません。本文引用時は必ず原本画像を確認してください。',
       ch: n => `第${n}回`, pg: n => `影印p.${n}`, sep: '、', aligned: '他本推定', approx: '近似一致・要確認', noimg: '画像未公開',
@@ -50,7 +50,7 @@
       title: 'Cite', scope: 'Scope', s_hit: 'Search Result Group', s_view: 'Currently Viewed Pages',
       flippedNote: 'Manual page turning detected; switched to "Currently Viewed Pages" (you may switch back).',
       eds: 'Editions to cite', fmt: 'Format', copy: 'Copy All', copyNote: 'Copy Text', copyLink: 'Copy Link', linkLab: 'Fixed-coordinate parallel link (?at=)', copied: 'Copied', close: 'Close',
-      f_note: 'Merged Footnote', f_detail: 'Per-Edition', f_md: 'Markdown', f_bib: 'BibTeX', f_key: 'Cite Keys',
+      f_note: 'Merged Footnote', f_detail: 'Per-Edition', f_md: 'Markdown', f_bib: 'BibTeX', f_key: 'Cite Keys', f_pid: 'Persistent ID',
       none: 'No citable pages for the selected editions in this scope.',
       hint: 'Default outputs edition, chapter, facsimile page, and fixed coordinate link (?at=) without asserting OCR readings as textual variants. Always verify readings on the facsimile image.',
       ch: n => `Ch. ${n}`, pg: n => `facsimile p.${n}`, sep: ', ', aligned: 'aligned fallback', approx: 'approx. match, verify image', noimg: 'image not public',
@@ -83,10 +83,11 @@
     return Array.isArray(xywh) && xywh.length === 4 && (xywh[2] > 0 || xywh[3] > 0);
   }
 
-  function atToken(ed, page, xywh, status) {
+  function atToken(ed, page, xywh, status, ver) {
+    const edPart = (ver && ver !== 'V01') ? `${ed}@${ver}` : ed;
     const st = status ? `:${status}` : '';
-    if (hasValidBox(xywh)) return `${ed}:${page}:${xywh.join(',')}${st}`;
-    return st ? `${ed}:${page}:${st}` : `${ed}:${page}`;
+    if (hasValidBox(xywh)) return `${edPart}:${page}:${xywh.join(',')}${st}`;
+    return st ? `${edPart}:${page}:${st}` : `${edPart}:${page}`;
   }
 
   function entryOf(hit, query) {
@@ -100,15 +101,24 @@
     const isRange = aligned && hit.align_precision === 'range';
     const approx = !aligned && hit.hit_type !== 'proximity' && typeof hit.score === 'number' && hit.score < 0.8;
     const status = aligned ? (isRange ? 'r' : 'a') : (approx ? 'x' : '');
-    const tok = atToken(hit.ed_id, hit.page_no, xywh, status);
+    const ver = (hit.img_version || 'V01').toUpperCase();
+    const pubId = ed.pub_id || ed.mid;
+    const pno4 = String(hit.page_no).padStart(4, '0');
+    const pid = `DHL-${pubId}-${ver}-P${pno4}`;
+    const tok = atToken(hit.ed_id, hit.page_no, xywh, status, ver);
+    const pidParams = [`p=${encodeURIComponent(pid)}`];
+    if (xywh) pidParams.push(`xywh=${xywh.join(',')}`);
+    if (status) pidParams.push(`status=${status}`);
+    pidParams.push(`lang=${encodeURIComponent(lang)}`);
     return {
       ed: hit.ed_id, name: ed[lang] || ed.zh, page: hit.page_no, ch, query,
-      xywh, isPublic, status,
-      key: `${ed.pub_id || ed.mid}-p${String(hit.page_no).padStart(4, '0')}`,
+      xywh, isPublic, status, ver, pid,
+      key: `${pubId}-p${pno4}`,
       text: hit.matched_text || '',
       aligned,
       approx,
       url: isPublic ? `${CFG.public_site}?at=${tok}&lang=${lang}` : '',
+      pidUrl: isPublic ? `${CFG.public_site}id/?${pidParams.join('&')}` : '',
       where: [ch ? t.ch(ch) : '', t.pg(hit.page_no)].filter(Boolean),
     };
   }
@@ -124,11 +134,11 @@
     return (SHORT_NAMES[lang] && SHORT_NAMES[lang][edId]) || (ed[lang] || ed.zh).replace(/本$/, '');
   }
 
-  // 正式引证链接固定绑定各版本、影印页序、像素区域及可选定位性质 (?at=ed:page:x,y,w,h[:a|r|x])
+  // 正式引证链接固定绑定各版本、影印页序、像素区域及可选定位性质 (?at=ed[@V01]:page:x,y,w,h[:a|r|x])
   function groupUrl(g) {
     const pub = g.list.filter(e => e.isPublic);
     if (!pub.length) return '';
-    const items = pub.map(e => atToken(e.ed, e.page, e.xywh, e.status)).join(';');
+    const items = pub.map(e => atToken(e.ed, e.page, e.xywh, e.status, e.ver)).join(';');
     return `${CFG.public_site}?at=${items}&lang=${lang}`;
   }
 
@@ -191,6 +201,11 @@
       return tags.length ? (isEn ? ` [${tags.join('; ')}]` : `（${tags.join('，')}）`) : '';
     };
     if (fmt === 'key') return groups.map(g => g.list.map(e => e.key).join('; ')).join('\n');
+    if (fmt === 'pid') {
+      return groups.map(g => g.list.map(e =>
+        `${e.pid}  (${e.key}, ${e.name}${e.where.join('')})${e.pidUrl ? '\n  ' + e.pidUrl : ''}`
+      ).join('\n')).join('\n\n');
+    }
     if (fmt === 'detail') {
       return groups.map(g => g.list.map(e =>
         isEn
@@ -369,7 +384,7 @@
     const hasHit = edId => cur.some(r => ((r.by_edition || {})[edId] || []).length);
     dlg.querySelector('[data-box=eds]').innerHTML = Object.entries(CFG.editions).map(([edId, ed]) =>
       `<button class="tg ${!off.has(edId) && hasHit(edId) ? 'on' : ''}" data-ed="${edId}" role="switch" aria-checked="${!off.has(edId)}" ${hasHit(edId) ? '' : 'disabled'}>${ed[lang] || ed.zh}</button>`).join('');
-    dlg.querySelector('[data-box=fmt]').innerHTML = ['note', 'detail', 'md', 'bib', 'key'].map(f =>
+    dlg.querySelector('[data-box=fmt]').innerHTML = ['note', 'detail', 'md', 'bib', 'key', 'pid'].map(f =>
       `<button class="tg ${f === fmt ? 'on' : ''}" data-fmt="${f}">${t['f_' + f]}</button>`).join('');
     const groups = collect(cur);
     lastGroups = groups;
@@ -399,21 +414,61 @@
     if (!dlg.open) dlg.showModal();
   }
 
-  // 解析引用链接里的 at=版本:页[:x,y,w,h][:a|r|x]（向后兼容旧链接；支持 ; 分隔多本）
+  // 解析引用链接里的 at=版本[@V01]:页[:x,y,w,h][:a|r|x]（向后兼容旧链接；支持 ; 分隔多本）
   function parseAtList(search) {
     const raw = new URLSearchParams(search).get('at') || '';
     if (!raw) return [];
     return raw.split(';').map(part => {
-      const m = /^([a-z]+):(\d+)(?::(?:(\d+),(\d+),(\d+),(\d+))?)?(?::([arx]))?$/.exec(part.trim());
-      if (!m) return null;
-      const xywh = m[3] !== undefined ? [+m[3], +m[4], +m[5], +m[6]] : null;
-      return { ed: m[1], page: +m[2], xywh, status: m[7] || '' };
+      const s = part.trim();
+      if (!s) return null;
+      const m = /^([a-z]+)(?:@(V\d+))?:(\d+)(?::(?:(\d+),(\d+),(\d+),(\d+))?)?(?::([arx]))?$/i.exec(s);
+      if (!m) return { invalid: true, raw: s };
+      const xywh = m[4] !== undefined ? [+m[4], +m[5], +m[6], +m[7]] : null;
+      return {
+        ed: m[1].toLowerCase(),
+        ver: m[2] ? m[2].toUpperCase() : '',
+        page: +m[3],
+        xywh,
+        status: (m[8] || '').toLowerCase(),
+        raw: s,
+      };
+    }).filter(Boolean);
+  }
+
+  // 解析单页/多页版本化持久标识 ?pid=DHL-001-V01-P0101[&xywh=...][&status=...]
+  function parsePidList(search) {
+    const qs = new URLSearchParams(search);
+    const raw = (qs.get('pid') || '').trim();
+    if (!raw) return [];
+    const globalXywhRaw = (qs.get('xywh') || '').trim();
+    const globalStatus = (qs.get('status') || '').trim().toLowerCase();
+    const parseBox = s => {
+      const bm = /^(\d+),(\d+),(\d+),(\d+)$/.exec(s || '');
+      return bm ? [+bm[1], +bm[2], +bm[3], +bm[4]] : null;
+    };
+    const gBox = parseBox(globalXywhRaw);
+    return raw.split(';').map(part => {
+      const s = part.trim();
+      if (!s) return null;
+      const m = /^DHL-(\d{3})-(V\d+)-P(\d{1,5})(?::(\d+),(\d+),(\d+),(\d+))?(?::([arx]))?$/i.exec(s);
+      if (!m) return { invalid: true, raw: s };
+      const xywh = m[4] !== undefined ? [+m[4], +m[5], +m[6], +m[7]] : gBox;
+      const st = (m[8] || globalStatus || '').toLowerCase();
+      return {
+        pubId: m[1],
+        ver: m[2].toUpperCase(),
+        page: parseInt(m[3], 10),
+        xywh,
+        status: /^[arx]$/.test(st) ? st : '',
+        pid: `DHL-${m[1]}-${m[2].toUpperCase()}-P${String(parseInt(m[3], 10)).padStart(4, '0')}`,
+        raw: s,
+      };
     }).filter(Boolean);
   }
 
   function parseAt(search) {
-    return parseAtList(search)[0] || null;
+    return parseAtList(search).find(x => !x.invalid) || null;
   }
 
-  window.HLMCite = { init, open, parseAt, parseAtList, _render: (res, lng, f) => { hitResults = res; viewResults = []; scope = 'hit'; lang = lng; fmt = f; return render(collect(res)); } };
+  window.HLMCite = { init, open, parseAt, parseAtList, parsePidList, _render: (res, lng, f) => { hitResults = res; viewResults = []; scope = 'hit'; lang = lng; fmt = f; return render(collect(res)); } };
 })();

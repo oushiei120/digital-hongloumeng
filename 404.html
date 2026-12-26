@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>数字红楼梦 · 页面转向</title>
+<script>
+(function () {
+  var m = /^\/id\/(DHL-[^\/]+)\/?$/i.exec(location.pathname || '');
+  if (m) {
+    var qs = new URLSearchParams(location.search || '');
+    qs.set('p', decodeURIComponent(m[1]));
+    location.replace('/id/?' + qs.toString());
+  }
+})();
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #f6f2ea; color: #1e1915; padding: 48px 20px; text-align: center; }
+  a { color: #a83228; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>404 · 未找到对应页面</h1>
+  <p>请返回 <a href="/">数字红楼梦 · 诸本原页检索</a> 或访问 <a href="/id/">持久标识解析入口（/id/）</a>。</p>
+</body>
+</html>

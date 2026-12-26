@@ -472,6 +472,27 @@
     border-color: rgba(226, 184, 124, 0.55);
     background: rgba(226, 184, 124, 0.12);
   }
+  .win-ver-pill {
+    font-family: var(--sans); font-size: 10.2px; color: #f6d58c;
+    border: 1px solid rgba(232, 184, 91, 0.52); background: rgba(232, 184, 91, 0.14);
+    padding: 0 5px; border-radius: 2px; white-space: nowrap; flex-shrink: 0;
+  }
+  .cite-missing-banner {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding: 9px 14px; flex-shrink: 0;
+    background: #3a1a16; color: #fde8e2; border-bottom: 1px solid rgba(224, 90, 78, 0.55);
+    font-family: var(--sans); font-size: 12.5px; line-height: 1.55;
+  }
+  .cite-missing-banner[hidden] { display: none; }
+  .cite-missing-banner strong { color: #ffcdc2; }
+  .cite-missing-banner code {
+    background: rgba(255, 255, 255, 0.12); padding: 0 4px; border-radius: 3px; font-size: 11.5px;
+  }
+  .cite-missing-close {
+    border: none; background: transparent; color: #f5bfb3; font-size: 16px; line-height: 1;
+    cursor: pointer; padding: 0 4px; flex-shrink: 0;
+  }
+  .cite-missing-close:hover { color: #fff; }
   .win-banxin { color: #cbb693; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 0; min-width: 0; }
   .win-label:has(.win-align-pill) .win-banxin { display: none; }
   .win-nav { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
@@ -919,7 +940,9 @@
       <span class="drawer-foot-actions">
         <button type="button" class="foot-link-btn" onclick="openFeedbackModal()" data-tx="fbBtn"></button>
         <button type="button" class="foot-link-btn" onclick="openSponsorModal()" data-tx="spBtn"></button>
+        <a href="./id/" target="_blank" rel="noopener" class="foot-link-btn">PID ↗</a>
         <a href="./data/bibframe.jsonld" target="_blank" rel="noopener" class="foot-link-btn">BIBFRAME 2.0 ↗</a>
+        <a href="./data/premis.jsonld" target="_blank" rel="noopener" class="foot-link-btn">PREMIS 3.0 ↗</a>
       </span>
     </div>
   </aside>
@@ -955,6 +978,7 @@
       </div>
     </div>
     <div class="win-tabs" id="winTabs"></div>
+    <div class="cite-missing-banner" id="citeMissingBanner" role="alert" hidden></div>
     <div class="windows-grid cols-auto" id="windowsGrid">
       <div class="stage-placeholder" id="loadingStage" data-tx="loadingData"></div>
     </div>
@@ -1219,6 +1243,10 @@ const I18N = {
     missSummary: (list) => `未检出：${list.join('、')}`,
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} 种底本` : `「${title}」 · ${n} 种底本`,
     citedNote: "这是一条引用链接，右侧原页上框出的就是所引位置。要查别的词句，在上面输入后检索。",
+    citeMissingBanner: (n, items) => `⚠ 引证材料缺失提示：本条引用中有 ${n} 项当前无法恢复（${items}），其余版本已按原坐标打开；请核对历史影像档案或版本变更记录。`,
+    citeAllMissing: items => `⚠ 引证材料缺失：所引原页当前均不可用（${items}），可能因版本已移除、影像版本未登记或页序越界，请通过持久标识 /id/ 或离线冷备核验。`,
+    archivedVerPill: v => `历史影像 ${v}`,
+    archivedVerTip: v => `当前加载的是历史归档影像版本 ${v}，以确保既有论文引证坐标不漂移`,
     citeBtn: "生成引用",
     citeTip: "按所选底本生成可粘贴到论文里的引用（引用键、页码与原页链接）",
     exportLabel: "导出",
@@ -1472,6 +1500,10 @@ const I18N = {
     missSummary: (list) => `未檢出：${list.join('、')}`,
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} 種底本` : `「${title}」 · ${n} 種底本`,
     citedNote: "這是一條引用連結，右側原頁上框出的就是所引位置。要查別的詞句，在上面輸入後檢索。",
+    citeMissingBanner: (n, items) => `⚠ 引證材料缺失提示：本條引用中有 ${n} 項目前無法恢復（${items}），其餘版本已按原座標開啟；請核對歷史影像檔案或版本變更紀錄。`,
+    citeAllMissing: items => `⚠ 引證材料缺失：所引原頁目前均不可用（${items}），可能因版本已移除、影像版本未登記或頁序越界，請透過持久標識 /id/ 或離線冷備核驗。`,
+    archivedVerPill: v => `歷史影像 ${v}`,
+    archivedVerTip: v => `目前載入的是歷史歸檔影像版本 ${v}，以確保既有論文引證座標不漂移`,
     citeBtn: "產生引用",
     citeTip: "按所選底本產生可貼到論文裡的引用（引用鍵、頁碼與原頁連結）",
     exportLabel: "匯出",
@@ -1722,9 +1754,13 @@ const I18N = {
     chLabel: (ch) => ch > 0 ? `第${ch}回` : "序目",
     missSummary: (list) => `該当なし：${list.join('・')}`,
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} 種の底本` : `「${title}」 · ${n} 種の底本`,
-    citedNote: "引用リンクから開きました。右の原葉上の枠が引用箇所です。別の語句を調べるには、上の欄に入力して検索してください。",
+    citedNote: "引用リンクから開きました。右の原頁上の枠が引用箇所です。別の語句を調べるには、上の欄に入力して検索してください。",
+    citeMissingBanner: (n, items) => `⚠ 引用資源欠損の通知：本引用のうち ${n} 件を現在復元できません（${items}）。残りの版本は元座標で表示しています。履歴アーカイブをご確認ください。`,
+    citeAllMissing: items => `⚠ 引用資源欠損：指定された原頁はいずれも現在利用できません（${items}）。永続識別子 /id/ またはオフライン保存版をご確認ください。`,
+    archivedVerPill: v => `旧版画像 ${v}`,
+    archivedVerTip: v => `既発表引用の座標を保つため、アーカイブ済み旧画像版 ${v} を表示しています`,
     citeBtn: "引用を作成",
-    citeTip: "選択した底本について、論文に貼り付けられる引用（引用キー・葉番号・原葉リンク）を作成",
+    citeTip: "選択した底本について、論文に貼り付けられる引用（引用キー・頁順・原頁リンク）を作成",
     exportLabel: "出力",
     exportCsvTip: "引用表（CSV・Excel 対応）：底本・葉番号・IIIF 位置リンクを含む",
     exportAnnoTip: "W3C Web Annotation（JSON-LD）：IIIF ビューアに読み込み可能",
@@ -1976,6 +2012,10 @@ const I18N = {
     missSummary: (list) => `Not found: ${list.join(', ')}`,
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} editions` : `"${title}" · ${n} editions`,
     citedNote: "Opened via citation link. Highlighted boxes mark the cited passage. Enter a query above to search elsewhere.",
+    citeMissingBanner: (n, items) => `⚠ Missing citation notice: ${n} cited item(s) could not be restored (${items}). Remaining witnesses are shown at their pinned coordinates; verify against historical archives.`,
+    citeAllMissing: items => `⚠ Missing citation notice: none of the cited leaves could be resolved (${items}). Verify the persistent ID at /id/ or the offline snapshot.`,
+    archivedVerPill: v => `Archived ${v}`,
+    archivedVerTip: v => `Displaying preserved historical image release ${v} so published citation coordinates remain exact`,
     citeBtn: "Cite",
     citeTip: "Generate copyable footnote, Markdown, BibTeX, or cite keys with deep links",
     exportLabel: "Export",
@@ -5398,10 +5438,12 @@ async function boot() {
   HLMCite.init(`${dataRoot}/cite_config.json`).catch(() => HLMCite.init('./data/cite_config.json'));
   applyLangUI();
   const atList = HLMCite.parseAtList ? HLMCite.parseAtList(location.search) : [];
-  const at = atList[0] || HLMCite.parseAt(location.search);     // 引用链接：支持单本或多本 (?at=ed:p:xywh;...)
-  if (at || q0) {
+  const pidList = HLMCite.parsePidList ? HLMCite.parsePidList(location.search) : [];
+  const citedList = atList.length ? atList : pidList;
+  const hasCiteParam = citedList.length > 0;
+  if (hasCiteParam || q0) {
     trackEvent('deep_link_open', {
-      kind: at ? 'at_coord' : 'query_link',
+      kind: pidList.length ? 'pid_coord' : (atList.length ? 'at_coord' : 'query_link'),
       has_eds: Boolean(qs.get('eds')),
       has_hit: Boolean(qs.get('hit')),
       lang: LANG
@@ -5414,20 +5456,19 @@ async function boot() {
     PENDING_SHELF_ED = null;
     if (ed) { switchDrawer('shelf'); openBookLeaf(ed.ed_id, ed.first_leaf); return; }
   }
-  if (at && !q0) {
+  if (hasCiteParam && !q0) {
     document.getElementById('queryInput').value = '';
     document.getElementById('apparatusList').innerHTML = `<div class="notice">${esc(I18N[LANG].citedNote)}</div>`;
     document.getElementById('windowsGrid').innerHTML = '';
   } else {
     executeBatchSearch(true, initHit);
   }
-  if (atList.length) openCitedLeaf(atList);
-  else if (at) openCitedLeaf(at);
+  if (hasCiteParam) await openCitedLeaf(citedList);
 
   // 首次访问主页时展示一图六区透明标注层，点击任意处一次关闭（引用深链直达不打扰）
   let obHidden = false;
   try { obHidden = localStorage.getItem(ONBOARD_HIDE_KEY) === '1'; } catch (e) {}
-  if (!obHidden && !at && !q0 && !initEd && window.parent === window) {
+  if (!obHidden && !hasCiteParam && !q0 && !initEd && window.parent === window) {
     setTimeout(() => openOnboarding(), 750);
   }
 }
@@ -6019,6 +6060,7 @@ function setActiveWin(edId, flash) {
 }
 
 function openParallel(qi, pick) {
+  renderCiteMissingBanner([]);
   const item = LAST_RESULTS && LAST_RESULTS.results[qi];
   if (!item) return;
   const picks = [];
@@ -6154,6 +6196,7 @@ function openHit(qi, edId, hi) {
 }
 
 function openBookLeaf(edId, pno) {
+  renderCiteMissingBanner([]);
   const ed = BUNDLE.editions.find(e => e.ed_id === edId);
   if (!ed) return;
   destroyViewers();
@@ -6244,35 +6287,106 @@ function citeResults() {
   }));
 }
 
-function openCitedLeaf(atOrList) {
+let PID_REGISTRY = null;
+let PID_REGISTRY_PROMISE = null;
+
+async function ensurePidRegistry() {
+  if (PID_REGISTRY) return PID_REGISTRY;
+  if (!PID_REGISTRY_PROMISE) {
+    PID_REGISTRY_PROMISE = fetch('./data/pid_registry.json', { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then(d => { PID_REGISTRY = d; return d; });
+  }
+  return PID_REGISTRY_PROMISE;
+}
+
+function renderCiteMissingBanner(missingItems, allMissing = false) {
+  const el = document.getElementById('citeMissingBanner');
+  if (!el) return;
+  if (!missingItems || !missingItems.length) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const t = I18N[LANG];
+  const labels = missingItems.map(m => esc(m.label || m.raw || '?')).join('、');
+  const msg = allMissing ? t.citeAllMissing(labels) : t.citeMissingBanner(missingItems.length, labels);
+  el.innerHTML = `<span>${msg}</span><button type="button" class="cite-missing-close" onclick="this.parentElement.hidden=true" aria-label="Close">×</button>`;
+  el.hidden = false;
+}
+
+async function openCitedLeaf(atOrList) {
   const list = (Array.isArray(atOrList) ? atOrList : [atOrList]).filter(Boolean);
+  renderCiteMissingBanner([]);
+  const reg = await ensurePidRegistry();
   const picks = [];
+  const missing = [];
   list.forEach(item => {
-    const ed = BUNDLE.editions.find(e => e.ed_id === item.ed);
-    if (!ed || !(ed.showcase_pnos || []).includes(item.page)) return;
-    const pg = (PAGE_BY_NO[`${item.ed}:${item.page}`] || { pg: {} }).pg;
+    if (item.invalid) {
+      missing.push({ raw: item.raw, label: item.raw });
+      return;
+    }
+    let edId = item.ed || '';
+    if (!edId && item.pubId) {
+      edId = (reg && reg.by_pub_id && reg.by_pub_id[item.pubId])
+        || ((BUNDLE.editions.find(e => e.pub_id === item.pubId) || {}).ed_id) || '';
+    }
+    const ed = BUNDLE.editions.find(e => e.ed_id === edId);
+    const regEd = reg && reg.editions && reg.editions[edId];
+    if (!ed) {
+      missing.push({ raw: item.raw || `${edId || item.pubId}:${item.page}`, label: `${edId || item.pubId} p.${item.page}` });
+      return;
+    }
+    const targetVer = (item.ver || (regEd && regEd.legacy_at_version) || 'V01').toUpperCase();
+    const verObj = regEd && regEd.versions && regEd.versions[targetVer];
+    if (regEd && (!verObj || verObj.status === 'unavailable' || verObj.status === 'withdrawn')) {
+      missing.push({ raw: item.raw || `${edId}@${targetVer}:${item.page}`, label: `${editionLabel(ed)} ${targetVer} p.${item.page}` });
+      return;
+    }
+    const inCurPages = (ed.showcase_pnos || []).includes(item.page);
+    const verExcl = (verObj && Array.isArray(verObj.excluded_pages)) ? verObj.excluded_pages : [];
+    const inVerPages = verObj && Number.isFinite(item.page) && item.page >= (verObj.first_page || 1) && item.page <= (verObj.last_page || verObj.page_count || 0) && !verExcl.includes(item.page);
+    if (verObj ? !inVerPages : !inCurPages) {
+      missing.push({ raw: item.raw || `${edId}:${item.page}`, label: `${editionLabel(ed)} p.${item.page}` });
+      return;
+    }
+    const pno4 = String(item.page).padStart(4, '0');
+    const pg = (PAGE_BY_NO[`${ed.ed_id}:${item.page}`] || { pg: {} }).pg;
     const st = item.status || '';
     const isAl = (st === 'a' || st === 'r');
     const isApprox = (st === 'x');
+    const imgUrl = (verObj && verObj.image_template)
+      ? verObj.image_template.replace('{pno4}', pno4)
+      : `${BUNDLE.cos_base}/images/${ed.ed_id}/page_${pno4}.jpg`;
     const hit = {
       ed_id: ed.ed_id, zh_name: ed.zh_name, page_no: item.page,
+      img_version: targetVer,
+      img_version_status: verObj ? verObj.status : 'active',
+      pid: `DHL-${ed.pub_id || ed.mid}-${targetVer}-P${pno4}`,
       chapter: getChapter(ed.ed_id, item.page, 0),
       banxin: pg.banxin || '',
       hit_type: isAl ? 'aligned' : 'direct',
       ...(isAl ? { align_precision: st === 'r' ? 'range' : 'anchor' } : {}),
       score: isApprox ? 0.65 : 1.0,
-      canvas_w: pg.w || ed.sample_w, canvas_h: pg.h || ed.sample_h,
-      img_url: `${BUNDLE.cos_base}/images/${ed.ed_id}/page_${String(item.page).padStart(4, '0')}.jpg`,
-      manifest_url: ed.manifest_url,
+      canvas_w: pg.w || (verObj && verObj.mode_dimensions && verObj.mode_dimensions[0]) || ed.sample_w,
+      canvas_h: pg.h || (verObj && verObj.mode_dimensions && verObj.mode_dimensions[1]) || ed.sample_h,
+      img_url: imgUrl,
+      manifest_url: (verObj && verObj.manifest_url) || ed.manifest_url,
       char_boxes: item.xywh ? [{ c: '', xywh: item.xywh, v: isApprox, a: isAl }] : [],
       region_xywh: item.xywh || null
     };
-    picks.push({ edId: item.ed, hi: 0, hit });
+    picks.push({ edId: ed.ed_id, hi: 0, hit });
   });
-  if (!picks.length) return;
   destroyViewers();
   markActiveEntry(-1, null);
   const grid = document.getElementById('windowsGrid');
+  if (!picks.length) {
+    renderCiteMissingBanner(missing, true);
+    grid.innerHTML = `<div class="stage-placeholder">${esc(I18N[LANG].citeAllMissing(missing.map(m => m.label).join('、')))}</div>`;
+    return;
+  }
+  renderCiteMissingBanner(missing, false);
   CUR = { qi: -1, picks, activeEd: picks[0].edId, focusKey: null };
   picks.forEach((p, idx) => {
     p.viewerId = mountWin(grid, p.hit, idx);
@@ -6392,8 +6506,8 @@ function mountWin(grid, hit, idx, opts = {}) {
   win.dataset.edition = hit.ed_id;
   const id = `osd-${idx}-${Date.now()}`;
   const isAl = hit.hit_type === 'aligned';
-
   const isRange = isAl && hit.align_precision === 'range';
+  const isArchivedVer = hit.img_version && hit.img_version_status === 'archived';
 
   win.innerHTML = `
     <div class="win-hud">
@@ -6401,6 +6515,7 @@ function mountWin(grid, hit, idx, opts = {}) {
         <button type="button" class="win-close" data-t="closeWin" onclick="event.stopPropagation(); closeEditionWin('${hit.ed_id}')">×</button>
         <span class="win-ed" title="${esc(editionLabel(ed))}">${esc(editionLabel(ed))}</span>
         <span class="win-active-pill">${esc((SYNC_READING && VIEWERS.length > 0) ? I18N[LANG].masterPill : I18N[LANG].activePill)}</span>
+        ${isArchivedVer ? `<span class="win-ver-pill" title="${esc(I18N[LANG].archivedVerTip(hit.img_version))}">${esc(I18N[LANG].archivedVerPill(hit.img_version))}</span>` : ''}
         ${isAl ? `<span class="win-align-pill" data-tx="${isRange ? 'rangeHud' : 'alignHud'}" data-t="legAlignedFull"></span>` : ''}
         <span class="win-banxin">${hit.banxin ? esc(hit.banxin) : ''}</span>
       </div>

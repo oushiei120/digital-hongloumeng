@@ -1,0 +1,571 @@
+{
+  "@context": {
+    "premis": "http://www.loc.gov/premis/rdf/v3/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "profile": "Lightweight PREMIS 3.0 Preservation Metadata Profile (Digital Hongloumeng v1.0)",
+  "generatedAt": "2026-12-26T10:31:00+08:00",
+  "objects": [
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-CORPUS-V01",
+      "type": "premis:IntellectualEntity",
+      "dcterms:title": "数字红楼梦 v1.0（V01）首批九种早期影印材料保存集合",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-CORPUS-V01"
+        }
+      ],
+      "premis:note": "参照 PREMIS 3.0 构建的轻量级保存元数据清单；逐页 12,630 幅 JPEG 的完整 64 位 SHA-256 与实测像素尺寸见配套文件 data/image_inventory.json。",
+      "premis:relationship": [
+        {
+          "type": "structural",
+          "subType": "includes",
+          "relatedObject": "https://digitalhongloumeng.com/data/image_inventory.json",
+          "relatedObjectSha256": "a6185ecf79c9b66e574ff5b8e6280f91515e3a82212737dfb8c48e6cba392d1f",
+          "relatedObjectPageCount": 12630,
+          "relatedObjectTotalBytes": 5849597839
+        }
+      ]
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-001-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "甲戌本（001）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-001-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "001"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 489,
+      "premis:totalSizeBytes": 208940697,
+      "premis:measuredDimensions": {
+        "mode": [
+          1696,
+          2400
+        ],
+        "widthRange": [
+          1696,
+          1696
+        ],
+        "heightRange": [
+          2400,
+          2400
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/jiaxu/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/jiaxu/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "[影印][黑白]石头记(甲戌本).pdf",
+        "format": "application/pdf",
+        "sizeBytes": 7476611,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "9dc1c2ec668e8a33a606a552aec9ff2b366619fd0fa703535fc9f7c437773376"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.jiaxu"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-002-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "己卯本（002）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-002-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "002"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 996,
+      "premis:totalSizeBytes": 434242712,
+      "premis:measuredDimensions": {
+        "mode": [
+          1696,
+          2400
+        ],
+        "widthRange": [
+          1696,
+          1696
+        ],
+        "heightRange": [
+          2400,
+          2400
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/jimao/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/jimao/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "脂砚斋重评石头记[己卯本].pdf",
+        "format": "application/pdf",
+        "sizeBytes": 15538062,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "0a3db1066287a468d5f130015f979419cc5d9159a5a7c18c8201b23793d638c4"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.jimao"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-003-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "庚辰本（003）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-003-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "003"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 955,
+      "premis:totalSizeBytes": 625321652,
+      "premis:measuredDimensions": {
+        "mode": [
+          2400,
+          2047
+        ],
+        "widthRange": [
+          2400,
+          2400
+        ],
+        "heightRange": [
+          2047,
+          2047
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/gengchen/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/gengchen/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "石头记庚辰本（红楼梦）再造善本.pdf",
+        "format": "application/pdf",
+        "sizeBytes": 886923708,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "72ea433f8e6286edc2762eacdd7bc6173f86668e1977a1e9a7f323c675e91b4a"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.gengchen"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-004-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "舒序本（004）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-004-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "004"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 1242,
+      "premis:totalSizeBytes": 480154453,
+      "premis:measuredDimensions": {
+        "mode": [
+          1696,
+          2400
+        ],
+        "widthRange": [
+          1696,
+          1696
+        ],
+        "heightRange": [
+          2400,
+          2400
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/shuxu/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/shuxu/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "古本小说丛刊—红楼梦(舒元炜序本).pdf",
+        "format": "application/pdf",
+        "sizeBytes": 32424597,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "fb81dd9c8f11cd0e09d0970ee42c4e2e0570380f255510115d63098c7cb59372"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.shuxu"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-005-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "郑藏本（005）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-005-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "005"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 62,
+      "premis:totalSizeBytes": 33352253,
+      "premis:measuredDimensions": {
+        "mode": [
+          1696,
+          2400
+        ],
+        "widthRange": [
+          1696,
+          1696
+        ],
+        "heightRange": [
+          2400,
+          2400
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/zheng/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/zheng/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "郑振铎藏残本红楼梦.pdf",
+        "format": "application/pdf",
+        "sizeBytes": 4605359,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "aaf57e86ce6e4daaa20ade21bf23254325908e8c889a664566b9bd900905dd5e"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.zheng"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-006-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "戚序本（006）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-006-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "006"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 1595,
+      "premis:totalSizeBytes": 1051397371,
+      "premis:measuredDimensions": {
+        "mode": [
+          2400,
+          1696
+        ],
+        "widthRange": [
+          2400,
+          2400
+        ],
+        "heightRange": [
+          1696,
+          1696
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/qixu/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/qixu/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "人民文学影印《戚蓼生序本石头记》1975.pdf",
+        "format": "application/pdf",
+        "sizeBytes": 67222030,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "7f38896c0d0191de81c6a367a9f9c371d554e61832d01f2b9dc55aaf10ebb150"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.qixu"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-007-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "杨藏本·梦稿本（007）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-007-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "007"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 1364,
+      "premis:totalSizeBytes": 508554617,
+      "premis:measuredDimensions": {
+        "mode": [
+          1696,
+          2400
+        ],
+        "widthRange": [
+          1696,
+          1696
+        ],
+        "heightRange": [
+          2400,
+          2400
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/menggao/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/menggao/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "《红楼梦稿》本（杨继震藏本、全抄本）.pdf",
+        "format": "application/pdf",
+        "sizeBytes": 30906417,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "80639d9e99b937c8e9d77aac6b175c65af58673737778a4d9649b103c06fcea1"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.menggao"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-008-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "甲辰本（008）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-008-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "008"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 2693,
+      "premis:totalSizeBytes": 937581484,
+      "premis:measuredDimensions": {
+        "mode": [
+          1696,
+          2400
+        ],
+        "widthRange": [
+          1696,
+          1696
+        ],
+        "heightRange": [
+          2400,
+          2400
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/jiachen/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/jiachen/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "甲辰本（梦觉主人序本）石头记.pdf",
+        "format": "application/pdf",
+        "sizeBytes": 45884017,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "540e3a6ef9ec742598615743a8c37bb48bbe3d21d84ed85267f5924228f46dcc"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.jiachen"
+    },
+    {
+      "id": "https://digitalhongloumeng.com/id/DHL-009-V01",
+      "type": "premis:Representation",
+      "dcterms:title": "程甲本（009）影印影像集 V01",
+      "premis:identifier": [
+        {
+          "type": "local-pid",
+          "value": "DHL-009-V01"
+        },
+        {
+          "type": "public-edition-id",
+          "value": "009"
+        }
+      ],
+      "premis:preservationLevel": "bit-level-verified",
+      "premis:format": "image/jpeg",
+      "premis:pageCount": 3234,
+      "premis:totalSizeBytes": 1570052600,
+      "premis:measuredDimensions": {
+        "mode": [
+          1696,
+          2400
+        ],
+        "widthRange": [
+          1696,
+          1696
+        ],
+        "heightRange": [
+          2400,
+          2400
+        ]
+      },
+      "premis:storageLocations": [
+        {
+          "role": "online-delivery",
+          "uriTemplate": "https://dhhongloumeng-1314383219.cos.ap-guangzhou.myqcloud.com/guji/images/chengjia/page_{pno4}.jpg"
+        },
+        {
+          "role": "local-cold-archive",
+          "pathTemplate": "07_v1影像冷备_V01/images/chengjia/page_{pno4}.jpg"
+        }
+      ],
+      "premis:sourcePdf": {
+        "type": "premis:File",
+        "filename": "紅樓夢_程甲本_萃文書屋原版.pdf",
+        "format": "application/pdf",
+        "sizeBytes": 60817217,
+        "fixity": {
+          "messageDigestAlgorithm": "SHA-256",
+          "messageDigest": "0c6818969969046501a5e87b08a468558cb484226549fc7e239fb3f823e4416d"
+        }
+      },
+      "premis:inventoryPointer": "https://digitalhongloumeng.com/data/image_inventory.json#editions.chengjia"
+    }
+  ],
+  "events": [
+    {
+      "id": "urn:dhl:event:2026-12-25:boundary-and-codepoint-audit",
+      "type": "premis:Event",
+      "eventType": "validation",
+      "eventDateTime": "2026-12-25",
+      "eventDetail": "修正 25 处跨回误切边界、统一 121 份跨版本对齐分片归档并完成 130 页扩展区汉字 Unicode 码点偏移全量核验（Git 提交 edf0a75）。",
+      "eventOutcome": "pass",
+      "linkingAgent": "urn:dhl:agent:project"
+    },
+    {
+      "id": "urn:dhl:event:2026-12-26:v01-full-fixity-and-cold-archive",
+      "type": "premis:Event",
+      "eventType": "fixity check",
+      "eventDateTime": "2026-12-26T10:31:00+08:00",
+      "eventDetail": "对 9 部源影印 PDF（1151798018 字节）与全部 12630 幅 V01 发布用 JPEG（5849597839 字节）执行全量本地冷备归档、逐页实测图像宽高与 64 位 SHA-256 校验，结果已写入 data/image_inventory.json 与本地 SHA256SUMS_V01.txt。",
+      "eventOutcome": "pass",
+      "linkingAgent": "urn:dhl:agent:archiver-script"
+    }
+  ],
+  "agents": [
+    {
+      "id": "urn:dhl:agent:project",
+      "type": "premis:Organization",
+      "agentName": "Digital Hongloumeng Project (数字红楼梦项目)",
+      "agentNote": "项目维护者，负责底本整理、静态索引发布与保存策略制定。"
+    },
+    {
+      "id": "urn:dhl:agent:archiver-script",
+      "type": "premis:Software",
+      "agentName": "archive_v01_and_build_preservation.py (Python hashlib SHA-256 + Pillow)",
+      "agentNote": "本机校验与归档脚本，用于逐文件计算 64 位 SHA-256 及读取实际 JPEG 像素尺寸。"
+    }
+  ],
+  "rights": [
+    {
+      "id": "urn:dhl:rights:code-and-metadata",
+      "type": "premis:RightsStatement",
+      "rightsBasis": "license",
+      "applicableTo": "项目原创前端代码、静态索引分片、跨版本对齐表、BIBFRAME/PREMIS 元数据与四语使用手册",
+      "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseName": "CC BY-SA 4.0"
+    },
+    {
+      "id": "urn:dhl:rights:facsimile-images",
+      "type": "premis:RightsStatement",
+      "rightsBasis": "copyright-not-evaluated",
+      "applicableTo": "九种公开发行/公开流传影印本所衍生之 12,630 幅逐页 JPEG 影像",
+      "rightsUri": "http://rightsstatements.org/vocab/CNE/1.0/",
+      "rightsNote": "仅限非商业学术研究比勘与引证复核；影印影像本身不随 Zenodo 开源代码包再分发，如涉权利争议即时核查处置。"
+    }
+  ]
+}
