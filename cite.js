@@ -7,7 +7,7 @@
     zh: {
       title: '生成引用', scope: '引用范围', s_hit: '本组检索结果', s_view: '当前可见页面',
       flippedNote: '检测到您已手动翻页，已自动切换为「当前可见页面」（可切回原检索结果）。',
-      eds: '要引用的底本', fmt: '格式', copy: '复制', copied: '已复制', close: '关闭',
+      eds: '要引用的底本', fmt: '格式', copy: '全部复制', copyNote: '复制脚注', copyLink: '复制链接', linkLab: '固定坐标并观链接（?at=）', copied: '已复制', close: '关闭',
       f_note: '脚注简注', f_detail: '逐本分条', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '仅引用键',
       none: '当前范围内，所选底本没有可引用的页面。',
       hint: '默认仅输出版本、回次、影印页序及固定页区坐标并观链接（?at=），不自动改写或判定异文；正式引用正文请核对影印原图。',
@@ -21,7 +21,7 @@
     'zh-Hant': {
       title: '產生引用', scope: '引用範圍', s_hit: '本組檢索結果', s_view: '目前可見頁面',
       flippedNote: '偵測到您已手動翻頁，已自動切換為「目前可見頁面」（可切回原檢索結果）。',
-      eds: '要引用的底本', fmt: '格式', copy: '複製', copied: '已複製', close: '關閉',
+      eds: '要引用的底本', fmt: '格式', copy: '全部複製', copyNote: '複製腳註', copyLink: '複製連結', linkLab: '固定座標併觀連結（?at=）', copied: '已複製', close: '關閉',
       f_note: '腳註簡註', f_detail: '逐本分條', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '僅引用鍵',
       none: '目前範圍內，所選底本沒有可引用的頁面。',
       hint: '預設僅輸出版本、回次、影印頁序及固定頁區座標併觀連結（?at=），不自動判定異文；正式引用正文請核對影印原圖。',
@@ -35,7 +35,7 @@
     ja: {
       title: '引用を作成', scope: '引用対象', s_hit: 'この検索結果', s_view: '現在表示中のページ',
       flippedNote: '手動でページ送りされたため「現在表示中のページ」に自動切替しました（切替可）。',
-      eds: '引用する底本', fmt: '形式', copy: 'コピー', copied: 'コピーしました', close: '閉じる',
+      eds: '引用する底本', fmt: '形式', copy: 'すべてコピー', copyNote: '脚注のみコピー', copyLink: 'リンクのみコピー', linkLab: '固定座標の併観リンク（?at=）', copied: 'コピーしました', close: '閉じる',
       f_note: '脚注（簡略）', f_detail: '底本別一覧', f_md: 'Markdown', f_bib: 'BibTeX', f_key: '引用キーのみ',
       none: 'この範囲で選択中の底本に引用可能なページがありません。',
       hint: '既定では版本・回次・影印頁順および固定座標リンク（?at=）のみ出力し、異文を自動判定しません。本文引用時は必ず原本画像を確認してください。',
@@ -49,7 +49,7 @@
     en: {
       title: 'Cite', scope: 'Scope', s_hit: 'Search Result Group', s_view: 'Currently Viewed Pages',
       flippedNote: 'Manual page turning detected; switched to "Currently Viewed Pages" (you may switch back).',
-      eds: 'Editions to cite', fmt: 'Format', copy: 'Copy', copied: 'Copied', close: 'Close',
+      eds: 'Editions to cite', fmt: 'Format', copy: 'Copy All', copyNote: 'Copy Text', copyLink: 'Copy Link', linkLab: 'Fixed-coordinate parallel link (?at=)', copied: 'Copied', close: 'Close',
       f_note: 'Merged Footnote', f_detail: 'Per-Edition', f_md: 'Markdown', f_bib: 'BibTeX', f_key: 'Cite Keys',
       none: 'No citable pages for the selected editions in this scope.',
       hint: 'Default outputs edition, chapter, facsimile page, and fixed coordinate link (?at=) without asserting OCR readings as textual variants. Always verify readings on the facsimile image.',
@@ -83,8 +83,10 @@
     return Array.isArray(xywh) && xywh.length === 4 && (xywh[2] > 0 || xywh[3] > 0);
   }
 
-  function atToken(ed, page, xywh) {
-    return hasValidBox(xywh) ? `${ed}:${page}:${xywh.join(',')}` : `${ed}:${page}`;
+  function atToken(ed, page, xywh, status) {
+    const st = status ? `:${status}` : '';
+    if (hasValidBox(xywh)) return `${ed}:${page}:${xywh.join(',')}${st}`;
+    return st ? `${ed}:${page}:${st}` : `${ed}:${page}`;
   }
 
   function entryOf(hit, query) {
@@ -94,14 +96,18 @@
     const xywh = hasValidBox(hit.region_xywh) ? hit.region_xywh.map(Math.round) : null;
     const isPublic = ed.public_pages.includes(hit.page_no);
     const ch = chapterOf(hit.ed_id, hit.page_no, hit.char_start);
-    const tok = atToken(hit.ed_id, hit.page_no, xywh);
+    const aligned = hit.hit_type === 'aligned';
+    const isRange = aligned && hit.align_precision === 'range';
+    const approx = !aligned && hit.hit_type !== 'proximity' && typeof hit.score === 'number' && hit.score < 0.8;
+    const status = aligned ? (isRange ? 'r' : 'a') : (approx ? 'x' : '');
+    const tok = atToken(hit.ed_id, hit.page_no, xywh, status);
     return {
       ed: hit.ed_id, name: ed[lang] || ed.zh, page: hit.page_no, ch, query,
-      xywh, isPublic,
+      xywh, isPublic, status,
       key: `${ed.pub_id || ed.mid}-p${String(hit.page_no).padStart(4, '0')}`,
       text: hit.matched_text || '',
-      aligned: hit.hit_type === 'aligned',
-      approx: hit.hit_type !== 'aligned' && hit.hit_type !== 'proximity' && typeof hit.score === 'number' && hit.score < 0.8,
+      aligned,
+      approx,
       url: isPublic ? `${CFG.public_site}?at=${tok}&lang=${lang}` : '',
       where: [ch ? t.ch(ch) : '', t.pg(hit.page_no)].filter(Boolean),
     };
@@ -118,11 +124,11 @@
     return (SHORT_NAMES[lang] && SHORT_NAMES[lang][edId]) || (ed[lang] || ed.zh).replace(/本$/, '');
   }
 
-  // 正式引证链接固定绑定各版本、影印页序与像素区域 (?at=)，不依赖可能因删选或索引更新漂移的动态 hit 序号
+  // 正式引证链接固定绑定各版本、影印页序、像素区域及可选定位性质 (?at=ed:page:x,y,w,h[:a|r|x])
   function groupUrl(g) {
     const pub = g.list.filter(e => e.isPublic);
     if (!pub.length) return '';
-    const items = pub.map(e => atToken(e.ed, e.page, e.xywh)).join(';');
+    const items = pub.map(e => atToken(e.ed, e.page, e.xywh, e.status)).join(';');
     return `${CFG.public_site}?at=${items}&lang=${lang}`;
   }
 
@@ -148,7 +154,7 @@
     return groups;
   }
 
-  function formatGroupNote(g, t) {
+  function formatGroupNote(g, t, includeUrl = true) {
     const chs = [...new Set(g.list.map(e => e.ch).filter(Boolean))];
     const chLabel = chs.length === 1 ? t.ch(chs[0]) : '';
     const isEn = lang === 'en';
@@ -169,11 +175,12 @@
       ? `${t.bookTitle}${chLabel ? ', ' + chLabel : ''}${qWrap}`
       : `${t.bookTitle}${chLabel}${qWrap}`;
     const body = `${head}${t.headSep}${items.join(t.listSep)}${t.endPunc}`;
+    if (!includeUrl) return body;
     const u = groupUrl(g);
     return u ? `${body}\n${t.mergedLink}${u}` : body;
   }
 
-  function render(groups) {
+  function render(groups, opts = {}) {
     const t = T[lang];
     const isEn = lang === 'en';
     const ocrNote = e => {
@@ -234,8 +241,10 @@
       });
       return `% \\cite{${citeKeys.join(',')}}\n\n` + items.join('\n\n');
     }
-    return groups.map(g => formatGroupNote(g, t)).join('\n\n');
+    return groups.map(g => formatGroupNote(g, t, opts.includeUrl !== false)).join('\n\n');
   }
+
+  let lastGroups = [];
 
   function build() {
     if (dlg) return;
@@ -253,11 +262,18 @@
       .hlm-cite .tg { border: 1px solid rgba(42,35,29,.22); background: transparent; color: #6f665c; padding: 4px 11px; border-radius: 3px; font-size: 13px; cursor: pointer; font-family: inherit; }
       .hlm-cite .tg.on { background: #25211e; border-color: #25211e; color: #f7f3eb; }
       .hlm-cite .tg:disabled { opacity: .4; cursor: default; }
-      .hlm-cite textarea { display: block; width: 100%; height: 190px; box-sizing: border-box; resize: vertical; padding: 11px 13px; border: 1px solid rgba(42,35,29,.22); border-radius: 4px;
+      .hlm-cite textarea { display: block; width: 100%; height: 142px; box-sizing: border-box; resize: vertical; padding: 11px 13px; border: 1px solid rgba(42,35,29,.22); border-radius: 4px;
         background: #f7f4ee; color: #1c1917; font: 12.8px/1.68 "SF Mono", Menlo, "PingFang SC", monospace; }
-      .hlm-cite .foot { display: flex; align-items: flex-start; gap: 14px; margin-top: 12px; }
-      .hlm-cite .hint { flex: 1; margin: 0; font-size: 12px; line-height: 1.65; color: #6f665c; }
-      .hlm-cite .go { background: #a83228; color: #fcf9f2; border: none; padding: 9px 22px; border-radius: 4px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: inherit; }
+      .hlm-cite .link-box { margin-top: 10px; }
+      .hlm-cite .link-input { display: block; width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid rgba(42,35,29,.18); border-radius: 4px;
+        background: #f3efe6; color: #4a433c; font: 11.5px/1.4 "SF Mono", Menlo, monospace; }
+      .hlm-cite .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 12px; }
+      .hlm-cite .hint { flex: 1 1 260px; margin: 0; font-size: 11.8px; line-height: 1.6; color: #6f665c; }
+      .hlm-cite .btn-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+      .hlm-cite .go { background: #a83228; color: #fcf9f2; border: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: inherit; }
+      .hlm-cite .go-sub { border: 1px solid rgba(42,35,29,.26); background: #fff; color: #2b241d; padding: 7px 12px; border-radius: 4px; font-size: 12.8px; font-weight: 500; cursor: pointer; white-space: nowrap; font-family: inherit; }
+      .hlm-cite .go-sub:hover { border-color: #a83228; color: #a83228; }
+      .hlm-cite .go-sub:disabled, .hlm-cite .go:disabled { opacity: .45; cursor: default; }
       .hlm-cite .x { border: 1px solid rgba(42,35,29,.25); background: transparent; color: #4a433c; padding: 6px 12px; border-radius: 4px; font-size: 12.5px; cursor: pointer; font-family: inherit; }`;
     document.head.appendChild(style);
     dlg = document.createElement('dialog');
@@ -272,7 +288,18 @@
         <p class="lab" data-k="eds"></p><div class="row" data-box="eds"></div>
         <p class="lab" data-k="fmt"></p><div class="row" data-box="fmt"></div>
         <textarea readonly spellcheck="false"></textarea>
-        <div class="foot"><p class="hint" data-k="hint"></p><button class="go" data-act="copy"></button></div>
+        <div class="link-box" data-sec="link" hidden>
+          <p class="lab" data-k="linkLab"></p>
+          <input class="link-input" data-el="linkInput" type="text" readonly spellcheck="false" onclick="this.select()" />
+        </div>
+        <div class="foot">
+          <p class="hint" data-k="hint"></p>
+          <div class="btn-bar">
+            <button class="go-sub" data-act="copyNote"></button>
+            <button class="go-sub" data-act="copyLink"></button>
+            <button class="go" data-act="copy"></button>
+          </div>
+        </div>
       </div>`;
     document.body.appendChild(dlg);
     dlg.addEventListener('click', ev => {
@@ -282,22 +309,48 @@
       if (b.dataset.scope) { scope = b.dataset.scope; refresh(); }
       if (b.dataset.ed) { off.has(b.dataset.ed) ? off.delete(b.dataset.ed) : off.add(b.dataset.ed); store('hlmCiteOff', [...off].join(',')); refresh(); }
       if (b.dataset.fmt) { fmt = b.dataset.fmt; store('hlmCiteFmt', fmt); refresh(); }
-      if (b.dataset.act === 'copy') copy(b);
+      if (b.dataset.act === 'copy') copyText(b, 'copy', fullCopyPayload());
+      if (b.dataset.act === 'copyNote') copyText(b, 'copyNote', dlg.querySelector('textarea').value);
+      if (b.dataset.act === 'copyLink') copyText(b, 'copyLink', mergedLinksPayload());
     });
   }
 
-  function copy(btn) {
-    const ta = dlg.querySelector('textarea');
-    const done = () => { btn.textContent = T[lang].copied; setTimeout(() => { btn.textContent = T[lang].copy; }, 1400); };
-    const fallback = () => { ta.focus(); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fallback);
+  function mergedLinksPayload() {
+    return lastGroups.map(g => groupUrl(g)).filter(Boolean).join('\n');
+  }
+
+  function fullCopyPayload() {
+    if (!lastGroups.length) return '';
+    return render(lastGroups, { includeUrl: true });
+  }
+
+  function copyText(btn, labelKey, text) {
+    if (!text) return;
+    const origLabel = T[lang][labelKey];
+    const done = () => { btn.textContent = T[lang].copied; setTimeout(() => { btn.textContent = origLabel; }, 1400); };
+    const fallback = () => {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      tmp.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
   }
 
   function refresh() {
     const t = T[lang];
     dlg.querySelectorAll('[data-k]').forEach(el => { el.textContent = t[el.dataset.k]; });
-    dlg.querySelector('[data-act=copy]').textContent = t.copy;
+    const btnAll = dlg.querySelector('[data-act=copy]');
+    const btnNote = dlg.querySelector('[data-act=copyNote]');
+    const btnLink = dlg.querySelector('[data-act=copyLink]');
+    btnAll.textContent = t.copy;
+    btnNote.textContent = t.copyNote;
+    btnLink.textContent = t.copyLink;
 
     const showScope = hitResults.length > 0 && viewResults.length > 0;
     const scopeSec = dlg.querySelector('[data-sec=scope]');
@@ -319,7 +372,18 @@
     dlg.querySelector('[data-box=fmt]').innerHTML = ['note', 'detail', 'md', 'bib', 'key'].map(f =>
       `<button class="tg ${f === fmt ? 'on' : ''}" data-fmt="${f}">${t['f_' + f]}</button>`).join('');
     const groups = collect(cur);
-    dlg.querySelector('textarea').value = groups.length ? render(groups) : t.none;
+    lastGroups = groups;
+    const linkStr = mergedLinksPayload();
+    const linkSec = dlg.querySelector('[data-sec=link]');
+    const linkInp = dlg.querySelector('[data-el=linkInput]');
+    // 脚注模式下正文与链接分离预览，避免超长链接挤占脚注阅读空间
+    dlg.querySelector('textarea').value = groups.length ? render(groups, { includeUrl: fmt !== 'note' }) : t.none;
+    linkSec.hidden = !linkStr;
+    if (linkInp) linkInp.value = linkStr;
+    btnNote.hidden = (fmt !== 'note');
+    btnLink.disabled = !linkStr;
+    btnNote.disabled = !groups.length;
+    btnAll.disabled = !groups.length;
   }
 
   async function open(res, lng, opts = {}) {
@@ -335,15 +399,15 @@
     if (!dlg.open) dlg.showModal();
   }
 
-  // 解析引用链接里的 at=版本:页[:x,y,w,h]（支持 ; 分隔多本，无坐标则打开整页）
+  // 解析引用链接里的 at=版本:页[:x,y,w,h][:a|r|x]（向后兼容旧链接；支持 ; 分隔多本）
   function parseAtList(search) {
     const raw = new URLSearchParams(search).get('at') || '';
     if (!raw) return [];
     return raw.split(';').map(part => {
-      const m = /^([a-z]+):(\d+)(?::(\d+),(\d+),(\d+),(\d+))?$/.exec(part.trim());
+      const m = /^([a-z]+):(\d+)(?::(?:(\d+),(\d+),(\d+),(\d+))?)?(?::([arx]))?$/.exec(part.trim());
       if (!m) return null;
       const xywh = m[3] !== undefined ? [+m[3], +m[4], +m[5], +m[6]] : null;
-      return { ed: m[1], page: +m[2], xywh };
+      return { ed: m[1], page: +m[2], xywh, status: m[7] || '' };
     }).filter(Boolean);
   }
 

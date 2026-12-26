@@ -653,6 +653,41 @@
   .sp-qr-wrap img { display: block; width: min(230px, 65vw); height: auto; border-radius: 6px; }
   .sp-cap { margin: 10px 0 0; font-size: 12px; color: var(--stone); }
   .fb-body { padding: 14px 20px 18px; overflow-y: auto; max-height: calc(100dvh - 150px); font-size: 13px; color: var(--sumi-soft); }
+  .fb-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 10px; padding: 8px 10px; border-radius: 5px; background: #f6f1e7; border: 1px solid rgba(42, 35, 29, 0.1); }
+  .fb-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--sumi); cursor: pointer; user-select: none; }
+  .fb-check input { accent-color: var(--cinnabar); margin: 0; }
+  .fb-privacy-note { margin: 5px 0 0; font-size: 11.4px; line-height: 1.5; color: var(--stone); }
+  .fb-sec-links { display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .filter-summary-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 7px; padding: 5px 9px; border-radius: 5px;
+    background: #f3ede2; border: 1px solid rgba(42, 35, 29, 0.11);
+    font-size: 11.6px; color: var(--sumi-soft);
+  }
+  .filter-summary-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .filter-toggle-btn {
+    flex-shrink: 0; border: 1px solid rgba(42, 35, 29, 0.22); background: #fff; color: var(--sumi-soft);
+    border-radius: 4px; padding: 2px 8px; font-size: 11.2px; cursor: pointer; font-family: inherit;
+  }
+  .filter-toggle-btn:hover { border-color: var(--cinnabar); color: var(--cinnabar); }
+  .composer.filters-collapsed .composer-filters { display: none; }
+  .composer.filters-collapsed .intro { display: none; }
+  .legend > span { cursor: pointer; border-radius: 4px; padding: 1px 3px; transition: background 0.15s; }
+  .legend > span:hover { background: rgba(255, 248, 235, 0.1); }
+  .legend-toast {
+    position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 9200;
+    max-width: min(440px, calc(100vw - 24px)); padding: 8px 14px; border-radius: 8px;
+    background: rgba(24, 21, 18, 0.94); color: #f6efe3; border: 1px solid rgba(232, 184, 91, 0.5);
+    font-size: 12.2px; line-height: 1.5; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); pointer-events: none;
+  }
+  .empty-guide {
+    margin: 14px; padding: 16px 16px 14px; border-radius: 7px;
+    background: #fcfaf5; border: 1px solid rgba(42, 35, 29, 0.14);
+    color: var(--sumi-soft); font-size: 13px; line-height: 1.65;
+  }
+  .empty-guide-title { margin: 0 0 6px; font-weight: 600; color: var(--sumi); font-size: 13.5px; }
+  .empty-guide-desc { margin: 0 0 10px; color: var(--stone); font-size: 12.5px; }
+  .empty-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .fb-ctx {
     margin: 0 0 12px; padding: 8px 11px; border-radius: 5px; background: #f3ede2;
     border: 1px solid rgba(42, 35, 29, 0.12); font-size: 11.8px; color: #5b5248; line-height: 1.55;
@@ -741,9 +776,11 @@
 
   @media (max-width: 820px) {
     header { padding: 0 8px; gap: 5px; }
-    .pilot-tag, .brand-title { display: none; }
-    .brand { gap: 4px; flex-shrink: 0; }
-    .nav-bar { gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .pilot-tag { display: none; }
+    .brand-title { font-size: 12.5px; letter-spacing: 0.01em; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .brand { gap: 5px; flex: 0 0 auto; }
+    #fbHeaderBtn { display: none; }
+    .nav-bar { flex: 1 1 auto; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .nav-bar::-webkit-scrollbar { display: none; }
     .seg-btn { padding: 3px 5.5px; font-size: 11px; white-space: nowrap; }
     .ghost-action { padding: 3px 6px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
@@ -753,7 +790,7 @@
     body.m-stage .drawer, body.m-stage .drawer * { visibility: hidden !important; }
     #pane-search.active { display: block; overflow-y: auto; }
     .apparatus-scroll { overflow: visible; }
-    .kbd-hint, #layoutGroup, #kbBtn, .win-active-pill { display: none; }
+    .kbd-hint, #layoutGroup, #kbBtn, .win-active-pill, #zoomModeGroup { display: none; }
     .stage-bar { padding: 5px 10px; }
     .win-banxin { display: none; }
     .win-nav .hud-btn[data-t="zoomOut"], .win-nav .hud-btn[data-t="zoomIn"] { display: none; }
@@ -765,18 +802,23 @@
       background: #1c1917; border-top: 1px solid rgba(198, 173, 138, 0.18);
     }
     .m-read-btn {
-      flex: 1; padding: 6px 10px; border-radius: 5px;
+      flex: 1; padding: 6px 8px; border-radius: 5px;
       border: 1px solid rgba(255, 248, 235, 0.18); background: rgba(255, 248, 235, 0.08);
-      color: #efe8dc; font-size: 12.8px; font-weight: 500; text-align: center;
+      color: #efe8dc; font-size: 12.2px; font-weight: 500; text-align: center; white-space: nowrap;
     }
     .m-read-btn.primary {
       background: rgba(168, 50, 40, 0.88); border-color: rgba(217, 83, 72, 0.75);
       color: #fff; font-weight: 600;
     }
     .m-read-step {
-      flex: 0 0 auto; padding: 6px 10px; border-radius: 5px;
+      flex: 0 0 auto; padding: 6px 8px; border-radius: 5px;
       border: 1px solid rgba(198, 173, 138, 0.24); background: transparent;
-      color: #cbbda6; font-size: 12px; white-space: nowrap;
+      color: #cbbda6; font-size: 11.8px; white-space: nowrap;
+    }
+    .m-read-cite {
+      flex: 0 0 auto; padding: 6px 9px; border-radius: 5px;
+      border: 1px solid rgba(232, 184, 91, 0.42); background: rgba(232, 184, 91, 0.14);
+      color: #f4d898; font-size: 12px; font-weight: 600; white-space: nowrap;
     }
     .mobile-tabs { display: flex; flex-shrink: 0; background: #161412; border-top: 1px solid rgba(198, 173, 138, 0.22); padding-bottom: env(safe-area-inset-bottom); }
     .mobile-tabs button {
@@ -800,6 +842,7 @@
     <button class="ghost-action" id="tourBtn" onclick="openOnboarding()" data-tx="obReplayBtn"></button>
     <button class="ghost-action" onclick="openHelp()" data-tx="help"></button>
     <a class="ghost-action" id="manualLink" href="manual.html" target="_blank" rel="noopener" data-tx="manualLink"></a>
+    <button class="ghost-action" id="fbHeaderBtn" onclick="openFeedbackModal()" data-tx="fbHeaderBtn"></button>
     <div class="seg-group" role="group" aria-label="Language">
       <button class="seg-btn" id="langZh" onclick="setLang('zh')" lang="zh-Hans">简体</button>
       <button class="seg-btn" id="langZhHant" onclick="setLang('zh-Hant')" lang="zh-Hant">繁體</button>
@@ -835,25 +878,31 @@
           <span data-tx="proxUnit"></span>
         </div>
         <div class="syntax-drawer" id="syntaxDrawer" hidden></div>
-        <div class="preset-row">
-          <span data-tx="presetLabel"></span>
-          <div class="preset-bar" id="presetBar"></div>
+        <div class="filter-summary-bar" id="filterSummaryBar">
+          <span class="filter-summary-text" id="filterSummaryText"></span>
+          <button type="button" class="filter-toggle-btn" id="filterToggleBtn" onclick="toggleFiltersCollapsed()"></button>
         </div>
-        <div class="wit-block">
-          <div class="wit-head-row" style="flex-wrap:wrap;gap:6px;">
-            <span class="field-label" data-tx="witLabel"></span>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
-              <label class="base-select-wrap">
-                <span data-tx="chFilterLabel"></span>
-                <select id="chFilterSelect" class="base-select" onchange="onChFilterChange(this.value)"></select>
-              </label>
-              <label class="base-select-wrap">
-                <span data-tx="baseLabel"></span>
-                <select id="baseEdSelect" class="base-select" onchange="onBaseEdChange(this.value)"></select>
-              </label>
-            </div>
+        <div class="composer-filters" id="composerFilters">
+          <div class="preset-row">
+            <span data-tx="presetLabel"></span>
+            <div class="preset-bar" id="presetBar"></div>
           </div>
-          <div class="witness-bar" id="witnessBar"></div>
+          <div class="wit-block">
+            <div class="wit-head-row" style="flex-wrap:wrap;gap:6px;">
+              <span class="field-label" data-tx="witLabel"></span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
+                <label class="base-select-wrap">
+                  <span data-tx="chFilterLabel"></span>
+                  <select id="chFilterSelect" class="base-select" onchange="onChFilterChange(this.value)"></select>
+                </label>
+                <label class="base-select-wrap">
+                  <span data-tx="baseLabel"></span>
+                  <select id="baseEdSelect" class="base-select" onchange="onBaseEdChange(this.value)"></select>
+                </label>
+              </div>
+            </div>
+            <div class="witness-bar" id="witnessBar"></div>
+          </div>
         </div>
         <div class="composer-foot">
           <button class="search-submit" id="searchBtn" onclick="executeBatchSearch()" data-tx="searchBtn" disabled></button>
@@ -887,9 +936,13 @@
       <div class="stage-caption" id="stageCaption"></div>
       <div class="stage-tools">
         <div class="legend">
-          <span data-t="legSameFull"><i class="legend-dot legend-same"></i><span class="lg-text" data-tx="legSame"></span></span>
-          <span data-t="legDiffFull"><i class="legend-dot legend-diff"></i><span class="lg-text" data-tx="legDiff"></span></span>
-          <span data-t="legAlignedFull"><i class="legend-dot legend-aligned"></i><span class="lg-text" data-tx="legAligned"></span></span>
+          <span data-t="legSameFull" onclick="showLegendToast(this)" role="button" tabindex="0"><i class="legend-dot legend-same"></i><span class="lg-text" data-tx="legSame"></span></span>
+          <span data-t="legDiffFull" onclick="showLegendToast(this)" role="button" tabindex="0"><i class="legend-dot legend-diff"></i><span class="lg-text" data-tx="legDiff"></span></span>
+          <span data-t="legAlignedFull" onclick="showLegendToast(this)" role="button" tabindex="0"><i class="legend-dot legend-aligned"></i><span class="lg-text" data-tx="legAligned"></span></span>
+        </div>
+        <div class="seg-group" id="zoomModeGroup">
+          <button class="seg-btn active" id="zoomFocusBtn" onclick="setZoomMode('focus')" data-tx="zoomFocus" data-t="zoomFocusTip"></button>
+          <button class="seg-btn" id="zoomFullBtn" onclick="setZoomMode('full')" data-tx="zoomFull" data-t="zoomFullTip"></button>
         </div>
         <div class="seg-group" id="layoutGroup">
           <button class="seg-btn active" data-cols="auto" onclick="setCols('auto')" data-tx="colAuto" data-t="colAutoTip"></button>
@@ -909,9 +962,11 @@
       <button type="button" class="m-read-btn" onclick="stepReading(-1)" data-tx="mPrevSent"></button>
       <button type="button" class="m-read-step" id="mStepSizeBtn" onclick="openShortcutModal()"></button>
       <button type="button" class="m-read-btn primary" onclick="stepReading(1)" data-tx="mNextSent"></button>
+      <button type="button" class="m-read-cite" onclick="openCiteModal()" data-tx="mCiteBtn"></button>
     </div>
   </main>
 </div>
+<div class="legend-toast" id="legendToast" hidden></div>
 
 <nav class="mobile-tabs">
   <button id="mTabSearch" class="active" onclick="setMobileView('search')" data-tx="mSearch"></button>
@@ -976,28 +1031,55 @@ const I18N = {
     title: "数字红楼梦 · 诸本原页检索",
     pilot: "v1.0",
     fbBtn: "✉ 意见反馈",
+    fbHeaderBtn: "意见反馈",
     spBtn: "☕ 支持维护",
     spTitle: "支持维护 · 数字红楼梦",
     spNote: "本平台完全免费开放，无任何付费功能；赞赏纯属自愿，仅用于分担云存储流量与古籍 OCR 识别成本，不涉及古籍影印图像售卖。感谢每一份支持！",
     spCap: "支付宝扫一扫（自愿赞赏服务器与 OCR 维护成本）",
     fbTitle: "意见反馈与勘误汇报",
-    fbCtxPrefix: "已自动附带当前定位现场：",
+    fbCtxPrefix: "当前定位信息：",
     fbCatLabel: "反馈类型",
-    fbCats: ["OCR / 页码纠错", "功能建议", "版权联系", "其他"],
+    fbCats: ["版本与书志", "页码与回次", "检索与定位", "文字识别", "使用与功能建议", "版权与其他联系"],
+    fbIncEd: "附带当前版本与影印页序",
+    fbIncLink: "附带当前定位链接（含框坐标）",
+    fbIncQuery: "附带当前检索词",
+    fbPrivacyNote: "选填，仅用于作者回复；通过 GitHub 公开提交时不会带入您的邮箱，直发邮件由第三方 FormSubmit 转发。",
     fbMsgLabel: "具体说明",
-    fbMsgPh: "例如：某本某页识别有误、回次错位、联动翻页异常或功能改进建议…",
-    fbMailLabel: "您的联系邮箱（选填，便于回复）",
+    fbMsgPh: "例如：某本某页定位框偏移、回次边界有误、OCR 误识或功能建议…",
+    fbMailLabel: "联系邮箱（选填，仅供作者回复）",
     fbMailPh: "name@example.com",
-    fbSendEmail: "直接发送到邮箱",
+    fbSendEmail: "发送反馈",
     fbOpenGh: "GitHub 勘误 ↗",
     fbOpenDisc: "公开讨论区 ↗",
     fbCopy: "复制反馈文本",
-    fbCopied: "已复制完整反馈内容（含当前版本、页码与复现链接）",
+    fbCopied: "已复制反馈内容",
     fbSending: "正在发送至作者邮箱…",
     fbSentOk: "已成功发送至作者邮箱，感谢反馈！",
-    fbSendErr: "直发失败（可能受当前网络限制），可点击右侧「GitHub 反馈」或「复制反馈文本」。",
+    fbSendErr: "直发失败（可能受当前网络限制），可改用「复制反馈文本」或「GitHub 勘误」。",
     fbNeedMsg: "请先填写具体反馈内容。",
-    fbNoEndpoint: "作者尚未配置直发邮箱地址，请点击「GitHub 反馈」或「复制反馈文本」。",
+    fbNoEndpoint: "作者尚未配置直发邮箱地址，请改用「复制反馈文本」或「GitHub 勘误」。",
+    fbPageTip: "反馈此页问题（自动带入当前底本、页序与框坐标）",
+    zoomFocus: "聚焦文句", zoomFull: "查看全页",
+    zoomFocusTip: "按各本字宽自适应聚焦命中句段，使多窗字号接近",
+    zoomFullTip: "全部窗口切换为整页视图，便于观察行款、批语与涂改",
+    filterExpand: "展开筛选 ▾", filterCollapse: "收起筛选 ▴",
+    filterSummary: (chTxt, nEd, baseTxt) => `${chTxt} · ${nEd} 种底本 · ${baseTxt}`,
+    mCiteBtn: "引用",
+    stageGroupSummary: (chPrefix, idx, tot, n, dCnt, aCnt, missCnt) => {
+      const head = tot > 1 ? `${chPrefix}第 ${idx}/${tot} 处` : chPrefix.replace(/ · $/, '');
+      const parts = [`本组 ${n} 本`, `直中 ${dCnt}`];
+      if (aCnt > 0) parts.push(`推定 ${aCnt}`);
+      if (missCnt > 0) parts.push(`缺回/未出 ${missCnt}`);
+      return head ? `${head} · ${parts.join(' · ')}` : parts.join(' · ');
+    },
+    emptyAllMissCh: (ch) => `当前勾选的底本均未收录第 ${ch} 回。`,
+    emptyAllMissChSub: "可一键勾选全部存回底本重检，或取消回次限制在全书范围查找。",
+    emptyNoInCh: (ch) => `第 ${ch} 回内未检出该词句。`,
+    emptyNoInChSub: "可尝试在全书范围内重检，或缩短检索词、配合 ? / * 通配符查找。",
+    emptyLong: "未在所选底本中检出该长句或复合条件。",
+    emptyLongSub: "建议缩短为 2–5 字核心片段，或使用 ?（单字通配）、*（跨字通配）重检。",
+    emptyBtnAllEds: "勾选全部底本重检",
+    emptyBtnAllCh: "切回全书范围重检",
     mPrevSent: "‹ 上一句", mNextSent: "下一句 ›",
     mStepFmt: (n) => `${n}字 ⚙`, mStepPage: "整页 ⚙",
     obReplayBtn: "界面导览",
@@ -1125,8 +1207,8 @@ const I18N = {
     pagerFmt: (cur, tot) => `第 ${cur} / ${tot} 处对比`,
     compIdx: (n) => `对比 ${String(n).padStart(2, '0')}`,
     compStatMulti: (cur, tot, totFound, dCnt, aCnt) => {
-      const parts = [`共 ${tot} 处多版本对比（当前第 ${cur} 处）`, `原文命中 ${dCnt} 叶`];
-      if (aCnt > 0) parts.push(`上下文定位 ${aCnt} 叶`);
+      const parts = [`共 ${tot} 处多版本对比（当前第 ${cur} 处）`, `直接检出 ${dCnt} 条`];
+      if (aCnt > 0) parts.push(`推定定位 ${aCnt} 条`);
       let s = parts.join(' · ');
       if (totFound > tot) s += `（共检出 ${totFound} 处，精选前 ${tot} 处）`;
       return s;
@@ -1190,7 +1272,7 @@ const I18N = {
       <h3>引用</h3>
       <p>检索后点结果上方的「生成引用」，打开或关闭要引用的底本，即可复制脚注文本、Markdown、BibTeX 或引用键。引用里的链接会直接打开该页并框出所引位置。</p>
       <h3>收录范围</h3>
-      <p>已全量收录九部核心版本现存全部 581 回、共 12,630 页影印图像（编号 001–009）。底本缺回时显示「未检出」且零误配（例如甲戌、己卯缺第 23–24 回，郑藏仅存第 23–24 回）。当前页序按影印 PDF 顺序标注，尚未与原书版心叶码逐叶核对。</p>
+      <p>已全量收录九部核心版本现存全部 581 回、共 12,630 页影印图像（编号 001–009）。底本缺回时显示「未检出」，不跨回返回候选（例如甲戌、己卯缺第 23–24 回，郑藏仅存第 23–24 回）。当前页序按影印 PDF 顺序标注，尚未与原书版心叶码逐叶核对。</p>
       <h3>请注意</h3>
       <p>文字为机器识别（OCR）结果，尚未逐页人工校对；引用时请以原图为准。</p>
       <h3>项目缘起</h3>
@@ -1202,28 +1284,55 @@ const I18N = {
     title: "數字紅樓夢 · 諸本原頁檢索",
     pilot: "v1.0",
     fbBtn: "✉ 意見回饋",
+    fbHeaderBtn: "意見回饋",
     spBtn: "☕ 支持維護",
     spTitle: "支持維護 · 數字紅樓夢",
     spNote: "本平台完全免費開放，無任何付費功能；贊賞純屬自願，僅用於分擔雲端儲存流量與古籍 OCR 識別成本，不涉及古籍影印圖像售賣。感謝每一份支持！",
     spCap: "支付寶掃一掃（自願贊助伺服器與 OCR 維護成本）",
     fbTitle: "意見回饋與勘誤回報",
-    fbCtxPrefix: "已自動附帶目前定位現場：",
+    fbCtxPrefix: "目前定位資訊：",
     fbCatLabel: "回饋類型",
-    fbCats: ["OCR / 頁碼糾錯", "功能建議", "版權聯繫", "其他"],
+    fbCats: ["版本與書誌", "頁碼與回次", "檢索與定位", "文字辨識", "使用與功能建議", "版權與其他聯繫"],
+    fbIncEd: "附帶目前版本與影印頁序",
+    fbIncLink: "附帶目前定位連結（含框座標）",
+    fbIncQuery: "附帶目前檢索詞",
+    fbPrivacyNote: "選填，僅用於作者回覆；透過 GitHub 公開提交時不會帶入您的信箱，直傳郵件由第三方 FormSubmit 轉發。",
     fbMsgLabel: "具體說明",
-    fbMsgPh: "例如：某本某頁辨識有誤、回次錯位、聯動翻頁異常或功能建議…",
-    fbMailLabel: "您的聯絡信箱（選填，便於回覆）",
+    fbMsgPh: "例如：某本某頁定位框偏移、回次邊界有誤、OCR 誤識或功能建議…",
+    fbMailLabel: "聯絡信箱（選填，僅供作者回覆）",
     fbMailPh: "name@example.com",
-    fbSendEmail: "直接傳送至信箱",
+    fbSendEmail: "傳送回饋",
     fbOpenGh: "GitHub 勘誤 ↗",
     fbOpenDisc: "公開討論區 ↗",
     fbCopy: "複製回饋內容",
-    fbCopied: "已複製完整回饋內容（含目前版本、頁碼與復現連結）",
+    fbCopied: "已複製回饋內容",
     fbSending: "正在傳送至作者信箱…",
     fbSentOk: "已成功傳送至作者信箱，感謝回饋！",
-    fbSendErr: "直傳失敗，可點擊「GitHub 回報」或「複製回饋內容」。",
+    fbSendErr: "直傳失敗，可改用「複製回饋內容」或「GitHub 勘誤」。",
     fbNeedMsg: "請先填寫具體回饋內容。",
-    fbNoEndpoint: "作者尚未設定直傳信箱，請使用「GitHub 回報」或「複製回饋內容」。",
+    fbNoEndpoint: "作者尚未設定直傳信箱，請改用「複製回饋內容」或「GitHub 勘誤」。",
+    fbPageTip: "回饋此頁問題（自動帶入目前底本、頁序與框座標）",
+    zoomFocus: "聚焦文句", zoomFull: "查看全頁",
+    zoomFocusTip: "按各本字寬自適應聚焦命中句段，使多窗字號接近",
+    zoomFullTip: "全部視窗切換為整頁檢視，便於觀察行款與批語",
+    filterExpand: "展開篩選 ▾", filterCollapse: "收起篩選 ▴",
+    filterSummary: (chTxt, nEd, baseTxt) => `${chTxt} · ${nEd} 種底本 · ${baseTxt}`,
+    mCiteBtn: "引用",
+    stageGroupSummary: (chPrefix, idx, tot, n, dCnt, aCnt, missCnt) => {
+      const head = tot > 1 ? `${chPrefix}第 ${idx}/${tot} 處` : chPrefix.replace(/ · $/, '');
+      const parts = [`本組 ${n} 本`, `直中 ${dCnt}`];
+      if (aCnt > 0) parts.push(`推定 ${aCnt}`);
+      if (missCnt > 0) parts.push(`缺回/未出 ${missCnt}`);
+      return head ? `${head} · ${parts.join(' · ')}` : parts.join(' · ');
+    },
+    emptyAllMissCh: (ch) => `目前勾選的底本均未收錄第 ${ch} 回。`,
+    emptyAllMissChSub: "可一鍵勾選全部存回底本重檢，或取消回次限制在全書範圍查找。",
+    emptyNoInCh: (ch) => `第 ${ch} 回內未檢出該詞句。`,
+    emptyNoInChSub: "可嘗試在全書範圍內重檢，或縮短檢索詞、配合 ? / * 萬用字元查找。",
+    emptyLong: "未在所選底本中檢出該長句或複合條件。",
+    emptyLongSub: "建議縮短為 2–5 字核心片段，或使用 ?、* 萬用字元重檢。",
+    emptyBtnAllEds: "勾選全部底本重檢",
+    emptyBtnAllCh: "切回全書範圍重檢",
     mPrevSent: "‹ 上一句", mNextSent: "下一句 ›",
     mStepFmt: (n) => `${n}字 ⚙`, mStepPage: "整頁 ⚙",
     obReplayBtn: "介面導覽",
@@ -1351,8 +1460,8 @@ const I18N = {
     pagerFmt: (cur, tot) => `第 ${cur} / ${tot} 處對比`,
     compIdx: (n) => `對比 ${String(n).padStart(2, '0')}`,
     compStatMulti: (cur, tot, totFound, dCnt, aCnt) => {
-      const parts = [`共 ${tot} 處多版本對比（目前第 ${cur} 處）`, `原文命中 ${dCnt} 葉`];
-      if (aCnt > 0) parts.push(`上下文定位 ${aCnt} 葉`);
+      const parts = [`共 ${tot} 處多版本對比（目前第 ${cur} 處）`, `直接檢出 ${dCnt} 條`];
+      if (aCnt > 0) parts.push(`推定定位 ${aCnt} 條`);
       let s = parts.join(' · ');
       if (totFound > tot) s += `（共檢出 ${totFound} 處，精選前 ${tot} 處）`;
       return s;
@@ -1426,28 +1535,55 @@ const I18N = {
     title: "デジタル紅楼夢 · 諸本原葉検索",
     pilot: "v1.0",
     fbBtn: "✉ フィードバック",
+    fbHeaderBtn: "フィードバック",
     spBtn: "☕ 維持支援",
     spTitle: "維持支援 ・ デジタル紅楼夢",
     spNote: "本プラットフォームは完全無料・公開であり有料機能はありません。ご支援は任意であり、クラウド画像配信費および古籍 OCR 処理費の維持にのみ充てられます（影印画像の販売ではありません）。",
     spCap: "Alipay（支付宝）QR コード（サーバー・OCR 維持費の任意支援）",
     fbTitle: "ご意見・誤植報告",
-    fbCtxPrefix: "現在の閲覧コンテキスト（自動添付）：",
+    fbCtxPrefix: "現在の閲覧情報：",
     fbCatLabel: "種別",
-    fbCats: ["OCR・頁順の誤り", "機能要望", "権利・削除連絡", "その他"],
+    fbCats: ["版本・書誌", "頁順・回次", "検索・位置特定", "文字認識(OCR)", "機能・操作の要望", "権利・その他"],
+    fbIncEd: "現在の底本と影印頁順を添付",
+    fbIncLink: "現在の位置リンク（枠座標付き）を添付",
+    fbIncQuery: "現在の検索語を添付",
+    fbPrivacyNote: "任意・返信専用。GitHub 公開報告にはメールアドレスを含めません。メール送信は外部サービス FormSubmit 経由で転送されます。",
     fbMsgLabel: "内容",
-    fbMsgPh: "OCR 誤読、回次境界のずれ、機能改善のご提案などをご記入ください…",
+    fbMsgPh: "枠ずれ、回次境界の誤り、OCR 誤読、操作改善のご要望などをご記入ください…",
     fbMailLabel: "返信先メールアドレス（任意）",
     fbMailPh: "name@example.com",
-    fbSendEmail: "メールで送信",
+    fbSendEmail: "フィードバック送信",
     fbOpenGh: "GitHub 報告 ↗",
     fbOpenDisc: "公開掲示板 ↗",
     fbCopy: "内容をコピー",
-    fbCopied: "閲覧情報を含む報告テキストをコピーしました",
+    fbCopied: "報告テキストをコピーしました",
     fbSending: "送信中…",
     fbSentOk: "送信が完了しました。ご協力ありがとうございます！",
-    fbSendErr: "直接送信できませんでした。GitHub 報告またはコピーをご利用ください。",
+    fbSendErr: "直接送信できませんでした。内容をコピーするか GitHub 報告をご利用ください。",
     fbNeedMsg: "報告内容をご入力ください。",
-    fbNoEndpoint: "メール送信先が未設定のため、GitHub 報告またはコピーをご利用ください。",
+    fbNoEndpoint: "メール送信先が未設定のため、コピーまたは GitHub 報告をご利用ください。",
+    fbPageTip: "この頁の問題を報告（底本・頁順・座標を自動添付）",
+    zoomFocus: "語句に集中", zoomFull: "全頁表示",
+    zoomFocusTip: "各底本の字幅に合わせてヒット箇所を揃えて拡大",
+    zoomFullTip: "全ウィンドウを全体表示に切替（行款・批語の確認に便利）",
+    filterExpand: "条件を開く ▾", filterCollapse: "条件を閉じる ▴",
+    filterSummary: (chTxt, nEd, baseTxt) => `${chTxt} · ${nEd} 種 · ${baseTxt}`,
+    mCiteBtn: "引用",
+    stageGroupSummary: (chPrefix, idx, tot, n, dCnt, aCnt, missCnt) => {
+      const head = tot > 1 ? `${chPrefix}第 ${idx}/${tot} 件` : chPrefix.replace(/ · $/, '');
+      const parts = [`表示 ${n} 種`, `直接 ${dCnt}`];
+      if (aCnt > 0) parts.push(`推定 ${aCnt}`);
+      if (missCnt > 0) parts.push(`欠回等 ${missCnt}`);
+      return head ? `${head} · ${parts.join(' · ')}` : parts.join(' · ');
+    },
+    emptyAllMissCh: (ch) => `選択中の底本はいずれも第 ${ch} 回を収録していません。`,
+    emptyAllMissChSub: "全底本を選択して再検索するか、回次制限を解除して全書検索をお試しください。",
+    emptyNoInCh: (ch) => `第 ${ch} 回では該当箇所が見つかりませんでした。`,
+    emptyNoInChSub: "全書範囲で再検索するか、語句を短くして ? / * をお試しください。",
+    emptyLong: "選択した底本では該当箇所が見つかりませんでした。",
+    emptyLongSub: "2〜5 字の短い語句にするか、?・* のワイルドカードでお試しください。",
+    emptyBtnAllEds: "全底本で再検索",
+    emptyBtnAllCh: "全書範囲で再検索",
     mPrevSent: "‹ 前の句", mNextSent: "次の句 ›",
     mStepFmt: (n) => `${n}字 ⚙`, mStepPage: "1頁 ⚙",
     obReplayBtn: "画面ガイド",
@@ -1575,8 +1711,8 @@ const I18N = {
     pagerFmt: (cur, tot) => `第 ${cur} / ${tot} 件対照`,
     compIdx: (n) => `対照 ${String(n).padStart(2, '0')}`,
     compStatMulti: (cur, tot, totFound, dCnt, aCnt) => {
-      const parts = [`全 ${tot} 件の諸本対照（現在第 ${cur} 件）`, `本文一致 ${dCnt} 葉`];
-      if (aCnt > 0) parts.push(`前後文推定 ${aCnt} 葉`);
+      const parts = [`全 ${tot} 件の諸本対照（現在第 ${cur} 件）`, `直接一致 ${dCnt} 件`];
+      if (aCnt > 0) parts.push(`推定位置 ${aCnt} 件`);
       let s = parts.join(' · ');
       if (totFound > tot) s += `（計 ${totFound} 件検出・上位 ${tot} 件）`;
       return s;
@@ -1652,28 +1788,55 @@ const I18N = {
     title: "Digital Hongloumeng · IIIF Facsimile Search",
     pilot: "v1.0",
     fbBtn: "✉ Feedback",
+    fbHeaderBtn: "Feedback",
     spBtn: "☕ Support",
     spTitle: "Support · Digital Hongloumeng",
     spNote: "This platform is completely free and open-access with no paid features. Voluntary tips only help cover cloud image bandwidth and ancient-book OCR costs, and never constitute a sale of facsimile images.",
     spCap: "Scan with Alipay (voluntary hosting & OCR support)",
     fbTitle: "Feedback & Errata Report",
-    fbCtxPrefix: "Auto-attached viewing context:",
+    fbCtxPrefix: "Current viewing context:",
     fbCatLabel: "Category",
-    fbCats: ["OCR / Page Errata", "Feature Suggestion", "Rights Inquiry", "Other"],
+    fbCats: ["Edition & Metadata", "Pagination & Chapter", "Search & Alignment", "OCR Recognition", "UI & Feature Idea", "Rights & Other"],
+    fbIncEd: "Attach edition & facsimile page",
+    fbIncLink: "Attach deep link (with box coordinates)",
+    fbIncQuery: "Attach search query",
+    fbPrivacyNote: "Optional, used only for replies. Public GitHub issues never include your email; direct emails are relayed via FormSubmit.",
     fbMsgLabel: "Details",
-    fbMsgPh: "Report an OCR typo, chapter boundary mismatch, or suggest an improvement…",
-    fbMailLabel: "Your email (optional, for reply)",
+    fbMsgPh: "Report a misaligned box, chapter boundary error, OCR typo, or suggest an improvement…",
+    fbMailLabel: "Your email (optional, for replies only)",
     fbMailPh: "name@example.com",
-    fbSendEmail: "Send to Email",
+    fbSendEmail: "Send Feedback",
     fbOpenGh: "GitHub Issue ↗",
     fbOpenDisc: "Discussions ↗",
     fbCopy: "Copy Report",
-    fbCopied: "Copied full report (including edition, page, and link)",
+    fbCopied: "Copied report text",
     fbSending: "Sending to author's inbox…",
     fbSentOk: "Sent successfully — thank you for your feedback!",
-    fbSendErr: "Direct send failed; please use GitHub Issue or Copy Report.",
+    fbSendErr: "Direct send failed; please use Copy Report or GitHub Issue.",
     fbNeedMsg: "Please enter your feedback first.",
-    fbNoEndpoint: "Direct email endpoint not yet configured; please use GitHub Issue or Copy Report.",
+    fbNoEndpoint: "Direct email endpoint not configured; please use Copy Report or GitHub Issue.",
+    fbPageTip: "Report an issue on this page (attaches edition, page & box coordinates)",
+    zoomFocus: "Focus Passage", zoomFull: "Full Leaf",
+    zoomFocusTip: "Normalize character scale around the matched passage across open windows",
+    zoomFullTip: "Show full facsimile pages across open windows",
+    filterExpand: "Filters ▾", filterCollapse: "Hide ▴",
+    filterSummary: (chTxt, nEd, baseTxt) => `${chTxt} · ${nEd} eds · ${baseTxt}`,
+    mCiteBtn: "Cite",
+    stageGroupSummary: (chPrefix, idx, tot, n, dCnt, aCnt, missCnt) => {
+      const head = tot > 1 ? `${chPrefix}#${idx}/${tot}` : chPrefix.replace(/ · $/, '');
+      const parts = [`${n} shown`, `${dCnt} direct`];
+      if (aCnt > 0) parts.push(`${aCnt} aligned`);
+      if (missCnt > 0) parts.push(`${missCnt} absent`);
+      return head ? `${head} · ${parts.join(' · ')}` : parts.join(' · ');
+    },
+    emptyAllMissCh: (ch) => `None of the selected editions contain Chapter ${ch}.`,
+    emptyAllMissChSub: "Select all editions to re-search, or clear the chapter filter to search the whole novel.",
+    emptyNoInCh: (ch) => `No match found in Chapter ${ch}.`,
+    emptyNoInChSub: "Try searching all chapters, or use a shorter phrase with ? / * wildcards.",
+    emptyLong: "No match found in the selected editions.",
+    emptyLongSub: "Try a shorter 2–5 character phrase or use ? / * wildcards.",
+    emptyBtnAllEds: "Search All 9 Editions",
+    emptyBtnAllCh: "Search All Chapters",
     mPrevSent: "‹ Prev", mNextSent: "Next ›",
     mStepFmt: (n) => `${n} ch ⚙`, mStepPage: "1 leaf ⚙",
     obReplayBtn: "UI Guide",
@@ -1874,11 +2037,11 @@ const I18N = {
 
 const ED_META_I18N = {
   'zh-Hant': {
-    jiaxu:    { name: '甲戌本', desc: '乾隆甲戌脂硯齋重評石頭記 · 存16回 · 全本489葉原圖公開' },
-    jimao:    { name: '己卯本', desc: '乾隆己卯脂硯齋重評石頭記 · 存41回又兩半回（另含配補回） · 全本996葉原圖公開' },
-    gengchen: { name: '庚辰本', desc: '乾隆庚辰脂硯齋重評石頭記 · 存78回 · 全本955葉雙葉原圖公開' },
-    shuxu:    { name: '舒序本', desc: '乾隆五十四年舒元煒序抄本 · 存前40回 · 全本1,242葉原圖公開' },
-    zheng:    { name: '鄭藏本', desc: '國家圖書館藏鄭振鐸舊藏殘本 · 存第23–24回 · 全本62葉原圖公開' },
+    jiaxu:    { name: '甲戌本', desc: '乾隆甲戌脂硯齋重評石頭記 · 存16回 · 全本489頁原圖公開' },
+    jimao:    { name: '己卯本', desc: '乾隆己卯脂硯齋重評石頭記 · 存41回又兩半回（另含配補回） · 全本996頁原圖公開' },
+    gengchen: { name: '庚辰本', desc: '乾隆庚辰脂硯齋重評石頭記 · 存78回 · 全本955頁雙開原圖公開' },
+    shuxu:    { name: '舒序本', desc: '乾隆五十四年舒元煒序抄本 · 存前40回 · 全本1,242頁原圖公開' },
+    zheng:    { name: '鄭藏本', desc: '國家圖書館藏鄭振鐸舊藏殘本 · 存第23–24回 · 全本62頁原圖公開' },
     qixu:     { name: '戚序本', desc: '戚蓼生序本石頭記（1975影印有正大字石印本） · 存80回 · 全本1,595頁' },
     menggao:  { name: '楊藏本·夢稿本', desc: '乾隆抄本百廿回紅樓夢稿（楊繼震藏本） · 全120回（含配補及後四十回） · 1,364頁' },
     jiachen:  { name: '甲辰本', desc: '乾隆甲辰夢覺主人序本紅樓夢 · 存80回 · 全本2,693頁' },
@@ -3554,12 +3717,68 @@ const MOBILE_MQ = window.matchMedia('(max-width: 820px)');
 const isMobile = () => MOBILE_MQ.matches;
 let COLS = 'auto';
 let LOAD_FAILED = false;
+let LAST_SUBMITTED_QUERY = '';
+let ZOOM_MODE = 'focus';
+let FILTERS_COLLAPSED = false;
+let LEGEND_TOAST_TIMER = null;
+let FB_TARGET_ED = '';
+
+function setZoomMode(mode) {
+  ZOOM_MODE = (mode === 'full') ? 'full' : 'focus';
+  const fBtn = document.getElementById('zoomFocusBtn');
+  const aBtn = document.getElementById('zoomFullBtn');
+  if (fBtn) fBtn.classList.toggle('active', ZOOM_MODE === 'focus');
+  if (aBtn) aBtn.classList.toggle('active', ZOOM_MODE === 'full');
+  VIEWERS.forEach(v => {
+    if (!v || !v.viewport) return;
+    if (ZOOM_MODE === 'full') {
+      v._meta.isZoomedClose = false;
+      v.viewport.goHome(false);
+    } else {
+      refocus(v.id);
+    }
+  });
+}
+
+function updateFilterSummary() {
+  const txtEl = document.getElementById('filterSummaryText');
+  const btnEl = document.getElementById('filterToggleBtn');
+  const compEl = document.querySelector('.composer');
+  if (!txtEl || !btnEl) return;
+  const t = I18N[LANG];
+  const chTxt = CH_FILTER > 0 ? t.chFilterOpt(CH_FILTER) : t.chFilterAll;
+  const nEd = SELECTED_EDS.size || (BUNDLE && BUNDLE.editions ? BUNDLE.editions.length : 9);
+  const baseEdObj = (BASE_ED && BASE_ED !== 'auto' && BUNDLE) ? BUNDLE.editions.find(e => e.ed_id === BASE_ED) : null;
+  const baseTxt = baseEdObj ? editionLabel(baseEdObj) : t.baseAuto;
+  txtEl.textContent = t.filterSummary(chTxt, nEd, baseTxt);
+  btnEl.textContent = FILTERS_COLLAPSED ? t.filterExpand : t.filterCollapse;
+  if (compEl) compEl.classList.toggle('filters-collapsed', FILTERS_COLLAPSED);
+}
+
+function toggleFiltersCollapsed(force) {
+  FILTERS_COLLAPSED = (typeof force === 'boolean') ? force : !FILTERS_COLLAPSED;
+  updateFilterSummary();
+}
+
+function showLegendToast(el) {
+  const toast = document.getElementById('legendToast');
+  if (!toast || !el) return;
+  const key = el.dataset.t;
+  const msg = (key && I18N[LANG] && I18N[LANG][key]) || el.title || '';
+  if (!msg) return;
+  toast.textContent = msg;
+  toast.hidden = false;
+  clearTimeout(LEGEND_TOAST_TIMER);
+  LEGEND_TOAST_TIMER = setTimeout(() => { toast.hidden = true; }, 2600);
+}
 
 function updateStageCaption() {
   const el = document.getElementById('stageCaption');
-  const {query, count, idx, tot} = el.dataset;
+  const {query, count, idx, tot, chPrefix, dCnt, aCnt, missCnt} = el.dataset;
   const t = I18N[LANG];
-  if (query) {
+  if (dCnt !== undefined && count) {
+    el.textContent = t.stageGroupSummary(chPrefix || '', Number(idx || 1), Number(tot || 1), Number(count || 0), Number(dCnt || 0), Number(aCnt || 0), Number(missCnt || 0));
+  } else if (query) {
     el.textContent = t.stageGroup(Number(idx || 1), Number(tot || 1), query, Number(count || 0));
   } else {
     el.textContent = t.stageIdle;
@@ -3695,6 +3914,7 @@ function renderChFilter() {
 function onChFilterChange(val) {
   const n = parseInt(val || '0', 10);
   CH_FILTER = (Number.isFinite(n) && n >= 1 && n <= 120) ? n : 0;
+  updateFilterSummary();
   syncUrl();
   if (BUNDLE && document.getElementById('queryInput').value.trim()) {
     executeBatchSearch(true);
@@ -3707,6 +3927,7 @@ function onBaseEdChange(val) {
     SELECTED_EDS.add(BASE_ED);
     renderWitnessPills();
   }
+  updateFilterSummary();
   syncUrl();
   if (BUNDLE && document.getElementById('queryInput').value.trim()) {
     executeBatchSearch(true);
@@ -3729,6 +3950,7 @@ function applyLangUI() {
   renderSyntaxDrawer();
   renderBaseSelect();
   renderChFilter();
+  updateFilterSummary();
   document.getElementById('queryInput').placeholder = t.placeholder;
   document.getElementById('proxTermInput').placeholder = t.proxPlaceholder;
   document.getElementById('boxBtn').textContent = SHOW_BOXES ? t.boxOn : t.boxOff;
@@ -4648,21 +4870,37 @@ function openSponsorModal() {
 const FEEDBACK_ENDPOINT = 'https://formsubmit.co/ajax/oushieiwzr@gmail.com';
 let FB_CAT_IDX = 0;
 
-function collectFeedbackContext() {
-  const v = getActiveViewer();
-  const edName = (v && v._meta && v._meta.ed) ? editionLabel(v._meta.ed) : '';
+function collectFeedbackContext(targetEdId) {
+  const v = (targetEdId ? VIEWERS.find(x => x._meta && x._meta.ed_id === targetEdId) : null) || getActiveViewer();
+  const edObj = (v && v._meta && v._meta.ed) || null;
+  const edName = edObj ? editionLabel(edObj) : '';
+  const pubId = edObj ? (edObj.pub_id || edObj.mid || '') : '';
   const edId = (v && v._meta) ? v._meta.ed_id : '';
   const pno = (v && v._meta) ? v._meta.currentPageNo : '';
-  const q = (document.getElementById('queryInput')?.value || '').trim();
+  const curHit = (v && v._meta && v._meta.currentHit && Number(v._meta.currentHit.page_no) === Number(pno)) ? v._meta.currentHit : null;
+  const ch = (curHit && curHit.chapter) || (edId && pno ? getChapter(edId, Number(pno), 0) : 0);
+  const xywh = (curHit && Array.isArray(curHit.region_xywh) && curHit.region_xywh.length === 4 && (curHit.region_xywh[2] > 0 || curHit.region_xywh[3] > 0))
+    ? curHit.region_xywh.map(Math.round)
+    : null;
+  const st = curHit
+    ? (curHit.hit_type === 'aligned' ? (curHit.align_precision === 'range' ? 'r' : 'a') : (curHit.hit_type !== 'proximity' && typeof curHit.score === 'number' && curHit.score < 0.8 ? 'x' : ''))
+    : '';
+  // 仅读取已实际提交过的检索词，不带入输入框尚未提交的草稿
+  const q = LAST_SUBMITTED_QUERY || '';
   const baseUrl = (window.HLM_PUBLIC_SITE || 'https://digitalhongloumeng.com/').replace(/\/$/, '') + '/';
-  const deepUrl = (edId && pno) ? `${baseUrl}?at=${encodeURIComponent(edId + ':' + pno)}` : location.href;
-  const parts = [];
-  if (edName && pno) parts.push(`${edName} p.${pno}`);
-  if (q) parts.push(`q=${q}`);
-  return { edName, edId, pno, q, deepUrl, summary: parts.length ? parts.join(' · ') : '主界面' };
+  let atTok = '';
+  if (edId && pno) {
+    atTok = xywh ? `${edId}:${pno}:${xywh.join(',')}${st ? ':' + st : ''}` : `${edId}:${pno}${st ? '::' + st : ''}`;
+  }
+  const deepUrl = atTok ? `${baseUrl}?at=${atTok}&lang=${LANG}` : baseUrl;
+  const edParts = [];
+  if (edName && pno) edParts.push(`${edName}${pubId ? `（${pubId}）` : ''} ${ch > 0 ? I18N[LANG].chLabel(ch) + ' ' : ''}p.${pno}`);
+  return { edName, pubId, edId, pno, ch, xywh, q, deepUrl, edSummary: edParts.join('') || '主界面' };
 }
 
-function openFeedbackModal() {
+function openFeedbackModal(targetEdId) {
+  FB_TARGET_ED = targetEdId || '';
+  if (targetEdId) FB_CAT_IDX = 2; // 从单页点击「反馈此页」默认选中「检索与定位」
   renderFeedbackModal();
   const dlg = document.getElementById('feedbackDialog');
   if (dlg && !dlg.open) dlg.showModal();
@@ -4678,40 +4916,64 @@ function renderFeedbackModal() {
   const foot = document.getElementById('fbFoot');
   if (!body || !foot) return;
   const t = I18N[LANG];
-  const ctx = collectFeedbackContext();
+  const ctx = collectFeedbackContext(FB_TARGET_ED);
   const prevMsg = document.getElementById('fbMsgInput')?.value || '';
   const prevMail = document.getElementById('fbMailInput')?.value || '';
+  const incEdEl = document.getElementById('fbIncEd');
+  const incLinkEl = document.getElementById('fbIncLink');
+  const incQEl = document.getElementById('fbIncQuery');
+  const incEd = incEdEl ? incEdEl.checked : true;
+  const incLink = incLinkEl ? incLinkEl.checked : true;
+  const incQ = incQEl ? incQEl.checked : false;
   const catsHtml = (t.fbCats || []).map((c, i) =>
     `<button type="button" class="kb-chip ${i === FB_CAT_IDX ? 'active' : ''}" onclick="setFeedbackCat(${i})">${esc(c)}</button>`
   ).join('');
   body.innerHTML = `
-    <div class="fb-ctx"><strong>${esc(t.fbCtxPrefix)}</strong>${esc(ctx.summary)}<br>${esc(ctx.deepUrl)}</div>
+    <div class="fb-ctx"><strong>${esc(t.fbCtxPrefix)}</strong>${esc(ctx.edSummary)}${ctx.xywh ? ` · [${ctx.xywh.join(',')}]` : ''}</div>
+    <div class="fb-checks">
+      <label class="fb-check"><input type="checkbox" id="fbIncEd" ${incEd ? 'checked' : ''} /><span>${esc(t.fbIncEd)}</span></label>
+      <label class="fb-check"><input type="checkbox" id="fbIncLink" ${incLink ? 'checked' : ''} /><span>${esc(t.fbIncLink)}</span></label>
+      ${ctx.q ? `<label class="fb-check"><input type="checkbox" id="fbIncQuery" ${incQ ? 'checked' : ''} /><span>${esc(t.fbIncQuery)}</span></label>` : ''}
+    </div>
     <label class="fb-label">${esc(t.fbCatLabel)}</label>
     <div class="fb-cats">${catsHtml}</div>
     <label class="fb-label" for="fbMsgInput">${esc(t.fbMsgLabel)}</label>
     <textarea id="fbMsgInput" class="fb-textarea" placeholder="${esc(t.fbMsgPh)}">${esc(prevMsg)}</textarea>
     <label class="fb-label" for="fbMailInput">${esc(t.fbMailLabel)}</label>
     <input id="fbMailInput" type="email" class="fb-input" placeholder="${esc(t.fbMailPh)}" value="${esc(prevMail)}" />
+    <p class="fb-privacy-note">${esc(t.fbPrivacyNote)}</p>
     <div id="fbStatus" class="fb-status"></div>
   `;
   foot.innerHTML = `
-    <button type="button" class="sub-btn" onclick="copyFeedbackReport()">${esc(t.fbCopy)}</button>
-    <span class="fb-foot-right">
-      <button type="button" class="sub-btn" onclick="openGithubDiscussions()">${esc(t.fbOpenDisc)}</button>
-      <button type="button" class="sub-btn" onclick="openGithubFeedback()">${esc(t.fbOpenGh)}</button>
-      ${FEEDBACK_ENDPOINT ? `<button type="button" class="cite-btn" id="fbSendBtn" onclick="submitFeedbackEmail()">${esc(t.fbSendEmail)}</button>` : ''}
+    <span class="fb-sec-links">
+      <button type="button" class="foot-link-btn" onclick="copyFeedbackReport()">${esc(t.fbCopy)}</button>
+      <button type="button" class="foot-link-btn" onclick="openGithubFeedback()">${esc(t.fbOpenGh)}</button>
+      <button type="button" class="foot-link-btn" onclick="openGithubDiscussions()">${esc(t.fbOpenDisc)}</button>
     </span>
+    ${FEEDBACK_ENDPOINT ? `<button type="button" class="cite-btn" id="fbSendBtn" onclick="submitFeedbackEmail()">${esc(t.fbSendEmail)}</button>` : ''}
   `;
 }
 
 function buildFeedbackPayload() {
   const t = I18N[LANG];
-  const ctx = collectFeedbackContext();
+  const ctx = collectFeedbackContext(FB_TARGET_ED);
   const cat = (t.fbCats && t.fbCats[FB_CAT_IDX]) || 'Feedback';
   const msg = (document.getElementById('fbMsgInput')?.value || '').trim();
   const mail = (document.getElementById('fbMailInput')?.value || '').trim();
-  const text = `[${cat}]\n${msg}\n\n---\nContext: ${ctx.summary}\nLink: ${ctx.deepUrl}${mail ? `\nReply-To: ${mail}` : ''}`;
-  return { cat, msg, mail, ctx, text };
+  const incEd = document.getElementById('fbIncEd') ? document.getElementById('fbIncEd').checked : true;
+  const incLink = document.getElementById('fbIncLink') ? document.getElementById('fbIncLink').checked : true;
+  const incQ = document.getElementById('fbIncQuery') ? document.getElementById('fbIncQuery').checked : false;
+  const ctxParts = [];
+  if (incEd) ctxParts.push(ctx.edSummary);
+  if (incQ && ctx.q) ctxParts.push(`q=${ctx.q}`);
+  const ctxLine = ctxParts.join(' · ');
+  const metaLines = [];
+  if (ctxLine) metaLines.push(`Context: ${ctxLine}`);
+  if (incLink && ctx.deepUrl) metaLines.push(`Link: ${ctx.deepUrl}`);
+  // 公开文本（供 GitHub Issue 使用）严禁包含用户联系邮箱
+  const publicText = `[${cat}]\n${msg}${metaLines.length ? '\n\n---\n' + metaLines.join('\n') : ''}`;
+  const privateText = publicText + (mail ? `\nReply-To: ${mail}` : '');
+  return { cat, msg, mail, ctx, ctxLine, incLink, publicText, text: privateText };
 }
 
 function copyFeedbackReport() {
@@ -4722,15 +4984,15 @@ function copyFeedbackReport() {
     if (st) { st.className = 'fb-status err'; st.textContent = t.fbNeedMsg; }
     return;
   }
-  navigator.clipboard.writeText(p.text).then(() => {
+  navigator.clipboard.writeText(p.publicText).then(() => {
     if (st) { st.className = 'fb-status'; st.textContent = t.fbCopied; }
   }).catch(() => {});
 }
 
 function openGithubFeedback() {
   const p = buildFeedbackPayload();
-  const title = `[${p.cat}] ${p.ctx.summary}`;
-  const url = `https://github.com/oushiei120/digital-hongloumeng/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(p.text)}`;
+  const title = `[${p.cat}]${p.ctxLine ? ' ' + p.ctxLine : ''}`;
+  const url = `https://github.com/oushiei120/digital-hongloumeng/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(p.publicText)}`;
   window.open(url, '_blank', 'noopener');
 }
 
@@ -4755,14 +5017,14 @@ async function submitFeedbackEmail() {
   if (st) { st.className = 'fb-status'; st.textContent = t.fbSending; }
   try {
     const formBody = new URLSearchParams();
-    formBody.set('_subject', `[数字红楼梦反馈] ${p.cat} · ${p.ctx.summary}`);
+    formBody.set('_subject', `[数字红楼梦反馈] ${p.cat}${p.ctxLine ? ' · ' + p.ctxLine : ''}`);
     formBody.set('_template', 'table');
     formBody.set('_captcha', 'false');
     formBody.set('_honey', '');
     formBody.set('category', p.cat);
     formBody.set('message', p.msg);
-    formBody.set('context', p.ctx.summary);
-    formBody.set('link', p.ctx.deepUrl);
+    if (p.ctxLine) formBody.set('context', p.ctxLine);
+    if (p.incLink && p.ctx.deepUrl) formBody.set('link', p.ctx.deepUrl);
     if (p.mail) {
       formBody.set('email', p.mail);
       formBody.set('_replyto', p.mail);
@@ -4913,6 +5175,10 @@ document.addEventListener('keydown', (e) => {
   const tok = normalizeKeyToken(e);
   if (!tok) return;
   const K = KB_CFG.keys;
+
+  // 焦点位于左侧检索/筛选区或顶部导航按钮上时，保留浏览器原生 Tab 切焦点，不抢占为逐句推进
+  const inUiChrome = Boolean(ae && ae !== document.body && ae.closest && (ae.closest('#leftDrawer') || ae.closest('header')));
+  if (tok === 'Tab' && inUiChrome) return;
 
   // Shift + stepNext（默认 Shift+Tab）始终退回上一句
   if (e.shiftKey && K.stepNext && tok === K.stepNext) {
@@ -5173,6 +5439,7 @@ function renderWitnessPills() {
       <i class="box">✓</i>${esc(editionLabel(ed))}
     </button>`;
   }).join('');
+  updateFilterSummary();
 }
 
 function removeOpenEditionWin(edId) {
@@ -5279,6 +5546,7 @@ async function executeBatchSearch(initial, targetHitIdx) {
     document.getElementById('queryInput').focus();
     return;
   }
+  LAST_SUBMITTED_QUERY = q1;
   if (initial !== true) syncUrl();
   const mySeq = ++SEARCH_SEQ;
 
@@ -5488,14 +5756,61 @@ async function executeBatchSearch(initial, targetHitIdx) {
   }
   if (startIdx >= 0) {
     openParallel(startIdx);
+    if (isMobile()) toggleFiltersCollapsed(true);
     const card = document.getElementById(`entry-${startIdx}`);
     if (startIdx > 0 && card) card.scrollIntoView({ behavior: 'auto', block: 'nearest' });
     else document.getElementById('apparatusList').scrollTop = 0;
   } else {
     destroyViewers();
-    document.getElementById('windowsGrid').innerHTML = `<div class="stage-placeholder">${esc(I18N[LANG].noHit)}</div>`;
+    renderEmptyState(q1, selectedEdIds);
     updateComparisonNav();
   }
+}
+
+function searchWithAllEditions() {
+  if (!BUNDLE) return;
+  BUNDLE.editions.forEach(e => SELECTED_EDS.add(e.ed_id));
+  renderWitnessPills();
+  executeBatchSearch();
+}
+
+function searchAllChapters() {
+  CH_FILTER = 0;
+  const sel = document.getElementById('chFilterSelect');
+  if (sel) sel.value = '0';
+  updateFilterSummary();
+  syncUrl();
+  executeBatchSearch();
+}
+
+function renderEmptyState(q, selectedEdIds) {
+  const t = I18N[LANG];
+  const allMissCh = CH_FILTER > 0 && selectedEdIds.length > 0 && selectedEdIds.every(id => !editionHasChapter(id, CH_FILTER));
+  let title = t.emptyLong;
+  let sub = t.emptyLongSub;
+  const btns = [];
+  if (allMissCh) {
+    title = t.emptyAllMissCh(CH_FILTER);
+    sub = t.emptyAllMissChSub;
+    btns.push(`<button type="button" class="cite-btn" onclick="searchWithAllEditions()">${esc(t.emptyBtnAllEds)}</button>`);
+    btns.push(`<button type="button" class="sub-btn" onclick="searchAllChapters()">${esc(t.emptyBtnAllCh)}</button>`);
+  } else if (CH_FILTER > 0) {
+    title = t.emptyNoInCh(CH_FILTER);
+    sub = t.emptyNoInChSub;
+    btns.push(`<button type="button" class="cite-btn" onclick="searchAllChapters()">${esc(t.emptyBtnAllCh)}</button>`);
+    if (BUNDLE && selectedEdIds.length < BUNDLE.editions.length) {
+      btns.push(`<button type="button" class="sub-btn" onclick="searchWithAllEditions()">${esc(t.emptyBtnAllEds)}</button>`);
+    }
+  } else if (BUNDLE && selectedEdIds.length < BUNDLE.editions.length) {
+    btns.push(`<button type="button" class="sub-btn" onclick="searchWithAllEditions()">${esc(t.emptyBtnAllEds)}</button>`);
+  }
+  const boxHtml = `<div class="empty-guide">
+    <p class="empty-guide-title">${esc(title)}</p>
+    <p class="empty-guide-desc">${esc(sub)}</p>
+    ${btns.length ? `<div class="empty-guide-actions">${btns.join('')}</div>` : ''}
+  </div>`;
+  document.getElementById('apparatusList').innerHTML = boxHtml;
+  document.getElementById('windowsGrid').innerHTML = `<div class="stage-placeholder">${esc(title)}</div>`;
 }
 
 function renderApparatus(data) {
@@ -5664,6 +5979,10 @@ function destroyViewers() {
   delete caption.dataset.count;
   delete caption.dataset.idx;
   delete caption.dataset.tot;
+  delete caption.dataset.chPrefix;
+  delete caption.dataset.dCnt;
+  delete caption.dataset.aCnt;
+  delete caption.dataset.missCnt;
   updateStageCaption();
   VIEWERS.forEach(v => { try { v.destroy(); } catch (e) {} });
   VIEWERS = [];
@@ -5718,10 +6037,19 @@ function openParallel(qi, pick) {
   const totGroups = (LAST_RESULTS && LAST_RESULTS.results) ? LAST_RESULTS.results.length : 1;
   const rawTitle = (totGroups > 1 && item.group_title) ? item.group_title : item.query;
   const qShort = rawTitle.length > 26 ? rawTitle.slice(0, 26) + '…' : rawTitle;
-  const chPrefix = (totGroups > 1 && item.group_chapter != null) ? `${I18N[LANG].chLabel(item.group_chapter)} · ` : '';
+  const chVal = item.group_chapter != null ? item.group_chapter : item.target_chapter;
+  const chPrefix = (chVal != null && chVal > 0) ? `${I18N[LANG].chLabel(chVal)} · ` : '';
+  const grpDirect = picks.filter(p => p.hit.hit_type !== 'aligned').length;
+  const grpAligned = picks.length - grpDirect;
+  const selectedCnt = BUNDLE.editions.filter(ed => item.by_edition[ed.ed_id]).length;
+  const grpMiss = Math.max(0, selectedCnt - picks.length);
   Object.assign(document.getElementById('stageCaption').dataset, {
     query: chPrefix + qShort,
+    chPrefix,
     count: picks.length,
+    dCnt: grpDirect,
+    aCnt: grpAligned,
+    missCnt: grpMiss,
     idx: qi + 1,
     tot: totGroups
   });
@@ -5923,12 +6251,20 @@ function openCitedLeaf(atOrList) {
     const ed = BUNDLE.editions.find(e => e.ed_id === item.ed);
     if (!ed || !(ed.showcase_pnos || []).includes(item.page)) return;
     const pg = (PAGE_BY_NO[`${item.ed}:${item.page}`] || { pg: {} }).pg;
+    const st = item.status || '';
+    const isAl = (st === 'a' || st === 'r');
+    const isApprox = (st === 'x');
     const hit = {
-      ed_id: ed.ed_id, zh_name: ed.zh_name, page_no: item.page, banxin: pg.banxin || '',
+      ed_id: ed.ed_id, zh_name: ed.zh_name, page_no: item.page,
+      chapter: getChapter(ed.ed_id, item.page, 0),
+      banxin: pg.banxin || '',
+      hit_type: isAl ? 'aligned' : 'direct',
+      ...(isAl ? { align_precision: st === 'r' ? 'range' : 'anchor' } : {}),
+      score: isApprox ? 0.65 : 1.0,
       canvas_w: pg.w || ed.sample_w, canvas_h: pg.h || ed.sample_h,
       img_url: `${BUNDLE.cos_base}/images/${ed.ed_id}/page_${String(item.page).padStart(4, '0')}.jpg`,
       manifest_url: ed.manifest_url,
-      char_boxes: item.xywh ? [{ c: '', xywh: item.xywh, v: false }] : [],
+      char_boxes: item.xywh ? [{ c: '', xywh: item.xywh, v: isApprox, a: isAl }] : [],
       region_xywh: item.xywh || null
     };
     picks.push({ edId: item.ed, hi: 0, hit });
@@ -5953,21 +6289,23 @@ function computeHitRects(viewer, hit, edMeta) {
   const ch = hit.canvas_h || (edMeta && edMeta.sample_h) || 2400;
   const [rx, ry, rw, rh] = hit.region_xywh;
   const toVp = (x, y, w, h) => {
-    const fx = Math.max(0, Math.min(cw - 40, x));
-    const fy = Math.max(0, Math.min(ch - 40, y));
-    const fw = Math.max(40, Math.min(cw - fx, w));
-    const fh = Math.max(40, Math.min(ch - fy, h));
+    const fw = Math.max(40, Math.min(cw, w));
+    const fh = Math.max(40, Math.min(ch, h));
+    const fx = Math.max(0, Math.min(cw - fw, x));
+    const fy = Math.max(0, Math.min(ch - fh, y));
     return viewer.viewport.imageToViewportRectangle(fx, fy, fw, fh);
   };
-
-  const padX = Math.max(260, rw * 1.35);
-  const padY = Math.max(180, rh * 0.18);
-  const overviewRect = toVp(rx - padX, ry - padY, rw + padX * 2, rh + padY * 2);
 
   const activeBoxes = hit.hit_type === 'proximity'
     ? hit.char_boxes.filter(b => b.p !== 0 && !b.wSkip)
     : hit.char_boxes.filter(b => !b.wSkip);
   const srcBoxes = activeBoxes.length ? activeBoxes : hit.char_boxes;
+
+  // 按当前页字符盒子的中位字宽/字高自适应计算视口范围，使疏朗本（舒序）与密集双开本（梦稿/庚辰）呈现接近的阅读字号
+  const ws = srcBoxes.map(b => b.xywh[2]).filter(v => v > 10 && v < cw * 0.25).sort((a, b) => a - b);
+  const hs = srcBoxes.map(b => b.xywh[3]).filter(v => v > 10 && v < ch * 0.2).sort((a, b) => a - b);
+  const charW = ws.length ? ws[Math.floor(ws.length / 2)] : Math.max(42, cw / 20);
+  const charH = hs.length ? hs[Math.floor(hs.length / 2)] : Math.max(42, ch / 28);
 
   const segments = [];
   srcBoxes.forEach(cb => {
@@ -5981,7 +6319,7 @@ function computeHitRects(viewer, hit, edMeta) {
     }
   });
 
-  const maxSliceH = 520;
+  const maxSliceH = Math.max(360, charH * 8.5);
   const rawSlices = [];
   segments.forEach(seg => {
     const sx0 = Math.min(...seg.boxes.map(b => b.xywh[0]));
@@ -5991,25 +6329,27 @@ function computeHitRects(viewer, hit, edMeta) {
     const sw = sx1 - sx0;
     const sh = sy1 - sy0;
     const cx = (sx0 + sx1) / 2;
-    const tw = Math.max(sw + 140, 240);
+    const tw = Math.max(sw + charW * 3.2, charW * 5.2);
     if (sh <= maxSliceH) {
-      const th = Math.max(sh + 110, 260);
+      const th = Math.max(sh + charH * 2.2, charH * 6.5);
       const cy = (sy0 + sy1) / 2;
       const hasVar = seg.boxes.some(b => b.v || b.p === 2);
       rawSlices.push({
         rect: toVp(cx - tw / 2, cy - th / 2, tw, th),
+        bounds: [sx0, sy0, sw, sh],
         hasVar,
         count: seg.boxes.length
       });
     } else {
-      const k = Math.ceil(sh / 440);
-      const step = Math.max(1, (sh - (maxSliceH - 100)) / Math.max(1, k - 1));
+      const k = Math.ceil(sh / Math.max(260, charH * 7.2));
+      const step = Math.max(1, (sh - (maxSliceH - charH * 1.6)) / Math.max(1, k - 1));
       for (let i = 0; i < k; i++) {
-        const top = Math.min(sy1 - maxSliceH + 50, sy0 - 40 + i * step);
+        const top = Math.min(sy1 - maxSliceH + charH, sy0 - charH * 0.7 + i * step);
         const bot = top + maxSliceH;
         const inside = seg.boxes.filter(b => (b.xywh[1] + b.xywh[3] / 2) >= top && (b.xywh[1] + b.xywh[3] / 2) <= bot);
         rawSlices.push({
           rect: toVp(cx - tw / 2, top, tw, maxSliceH),
+          bounds: [sx0, Math.max(sy0, top), sw, Math.min(sh, maxSliceH)],
           hasVar: inside.some(b => b.v || b.p === 2),
           count: inside.length
         });
@@ -6017,9 +6357,7 @@ function computeHitRects(viewer, hit, edMeta) {
     }
   });
 
-  if (!rawSlices.length) {
-    return { overviewRect, closeupRects: [overviewRect] };
-  }
+  // 默认多窗聚焦：跨栏过长（如程甲本 p.176 外接高 1816px）时自动聚焦字数最多的主句段，按字宽统一可读缩放比
   let bestIdx = 0;
   rawSlices.forEach((s, idx) => {
     const best = rawSlices[bestIdx];
@@ -6027,6 +6365,21 @@ function computeHitRects(viewer, hit, edMeta) {
     const bScore = (best.hasVar ? 1000 : 0) + best.count;
     if (sScore > bScore) bestIdx = idx;
   });
+
+  let focusBox = [rx, ry, rw, rh];
+  if (rawSlices.length && (rh > charH * 13 || rw > charW * 6)) {
+    focusBox = rawSlices[bestIdx].bounds;
+  }
+  const [fx0, fy0, fw0, fh0] = focusBox;
+  const fcx = fx0 + fw0 / 2;
+  const fcy = fy0 + fh0 / 2;
+  const targetW = Math.max(fw0 + charW * 4.5, charW * 7.0);
+  const targetH = Math.max(fh0 + charH * 1.5, charH * 7.8);
+  const overviewRect = toVp(fcx - targetW / 2, fcy - targetH / 2, targetW, targetH);
+
+  if (!rawSlices.length) {
+    return { overviewRect, closeupRects: [overviewRect] };
+  }
   const ordered = [...rawSlices.slice(bestIdx), ...rawSlices.slice(0, bestIdx)].map(s => s.rect);
   return { overviewRect, closeupRects: ordered };
 }
@@ -6060,6 +6413,7 @@ function mountWin(grid, hit, idx, opts = {}) {
         <button class="hud-btn" data-t="zoomIn" onclick="zoomWin('${id}', 1.43)">＋</button>
         <button class="hud-btn focus-btn" data-t="focus" onclick="refocus('${id}')">⌖</button>
         <button class="hud-btn txt clip-btn" data-tx="clipBtn" data-t="clipTip" onclick="clipWin('${id}')"></button>
+        <button class="hud-btn" data-t="fbPageTip" onclick="event.stopPropagation(); openFeedbackModal('${hit.ed_id}')">⚑</button>
         <a class="hud-btn txt mirador-link" data-t="mirador" href="${miradorUrl}" target="_blank" rel="noopener">Mirador ↗</a>
       </div>
     </div>
@@ -6130,13 +6484,25 @@ function mountWin(grid, hit, idx, opts = {}) {
       viewer._meta.overviewRect = rects.overviewRect;
       viewer._meta.closeupRects = rects.closeupRects;
       viewer._meta.closeupIdx = 0;
-      if (zClose && rects.closeupRects.length) {
-        viewer._meta.isZoomedClose = true;
-        viewer.viewport.fitBounds(rects.closeupRects[0], true);
-      } else if (rects.overviewRect) {
-        viewer._meta.isZoomedClose = false;
-        viewer.viewport.fitBounds(rects.overviewRect, true);
-      }
+      const applyFit = () => {
+        if (!viewer || !viewer.viewport || !viewer.container) return;
+        const cw0 = viewer.container.clientWidth, ch0 = viewer.container.clientHeight;
+        if (cw0 > 20 && ch0 > 20) {
+          viewer.viewport.resize(new OpenSeadragon.Point(cw0, ch0), true);
+        }
+        if (ZOOM_MODE === 'full' && !zClose) {
+          viewer._meta.isZoomedClose = false;
+          viewer.viewport.goHome(true);
+        } else if (zClose && rects.closeupRects.length) {
+          viewer._meta.isZoomedClose = true;
+          viewer.viewport.fitBounds(rects.closeupRects[0], true);
+        } else if (rects.overviewRect) {
+          viewer._meta.isZoomedClose = false;
+          viewer.viewport.fitBounds(rects.overviewRect, true);
+        }
+      };
+      applyFit();
+      requestAnimationFrame(applyFit);
     }
     if (pendingRc && pendingRc.pno === viewer._meta.currentPageNo) {
       drawReadCursor(viewer, pendingRc.pno, pendingRc.start, pendingRc.end, Boolean(pendingRc.isSync));
@@ -6205,6 +6571,9 @@ function clipWin(id) {
 function refocus(id) {
   const v = VIEWERS.find(x => x.id === id);
   if (!v || !v.viewport) return;
+  if (v.container && v.container.clientWidth > 20 && v.container.clientHeight > 20) {
+    v.viewport.resize(new OpenSeadragon.Point(v.container.clientWidth, v.container.clientHeight), true);
+  }
   v._meta.isZoomedClose = false;
   v._meta.closeupIdx = 0;
   if (v._meta.readFocusRect) v.viewport.fitBounds(v._meta.readFocusRect, false);
@@ -6213,7 +6582,16 @@ function refocus(id) {
 }
 
 function refocusAll() {
-  VIEWERS.forEach(v => refocus(v.id));
+  VIEWERS.forEach(v => {
+    if (ZOOM_MODE === 'full' && v && v.viewport) {
+      if (v.container && v.container.clientWidth > 20 && v.container.clientHeight > 20) {
+        v.viewport.resize(new OpenSeadragon.Point(v.container.clientWidth, v.container.clientHeight), true);
+      }
+      v.viewport.goHome(false);
+    } else {
+      refocus(v.id);
+    }
+  });
 }
 
 function zoomWin(id, factor) {

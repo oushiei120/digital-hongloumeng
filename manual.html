@@ -303,7 +303,7 @@ const DOCS = {
 
       <section class="sec" id="sec-syntax">
         <h2><span class="sec-num">02</span>单框复合检索语法</h2>
-        <p>借鉴桌面文献检索工具的单框表达习惯，系统把所有模式整合在同一个主检索框中。点击输入框右上角的「语法速查 ▾」可随时展开示例并一键填入执行；所有语法均在<strong>整回跨页连续字流</strong>上运行，不受不同抄本每页字数疏密（177–516 字/页）影响。</p>
+        <p>借鉴桌面文献检索工具的单框表达习惯，系统把所有模式整合在同一个主检索框中。点击输入框右上角的「语法速查 ▾」可随时展开示例并一键填入执行；词组与复合语法均在<strong>同回跨页连续字流</strong>上运行（长句检索严格限定在同回相邻页内拼接匹配），不受不同抄本每页字数疏密（177–516 字/页）影响。</p>
         <div class="table-wrap">
           <table class="tbl">
             <thead><tr><th>语法</th><th>匹配规则</th><th>示例</th><th>适用场景</th></tr></thead>
@@ -335,7 +335,7 @@ const DOCS = {
         <ul>
           <li><strong>L1 规范字流直找：</strong>将查询词规范化后连续匹配。字面一致者画红实框，经繁简或异体字表映射命中者（如 勝→胜）画金框提示字形不同。</li>
           <li><strong>L2 跳过夹批杂字与通配/临近：</strong>当侧批或墨污混入正文（如甲戌本 p.101 识别作「病如西子勝一三分」），跳过 1–2 个多余杂字重新接续；<code>?</code>、<code>*</code>、<code>NEAR/N</code>、<code>BEFORE/N</code> 同样在这一层完成跨页定位。</li>
-          <li><strong>L3 借他本上下文反向找回：</strong>若某本因严重 OCR 误识（如郑藏本 p.20 将「襲人」误识作「龍人」）导致 L1/L2 均未直中，系统先核查该本存回登记——确属缺回者直接标为缺回（<strong>零误配</strong>）；确存该回者则依据百字分段跨本对齐表跳转到对应页，按基准前后文锚点夹出对应片段并标蓝虚框。</li>
+          <li><strong>L3 借他本上下文反向找回：</strong>若某本因严重 OCR 误识（如郑藏本 p.20 将「襲人」误识作「龍人」）导致 L1/L2 均未直中，系统先核查该本存回登记——确属缺回者直接标为缺回，不跨回返回候选；确存该回者则依据百字分段跨本对齐表跳转到对应页，按基准前后文锚点夹出对应片段并标蓝虚框。</li>
         </ul>
         <div class="table-wrap">
           <table class="tbl">
@@ -366,7 +366,7 @@ const DOCS = {
       <section class="sec" id="sec-cite">
         <h2><span class="sec-num">05</span>生成引用与原页切片导出</h2>
         <p><strong>生成引用（固定坐标与双口径）：</strong>检索后点击「生成引用」，可自由切换<code>本组检索结果</code>或<code>当前可见页面</code>（翻页后自动切到当前页），勾选要引用的底本并切换 5 种格式——<code>脚注简注</code>（默认：仅报出版本、回次与影印页码，附带固定版本页区坐标的 <code>?at=</code> 链接，不将 OCR 文本自动写成原书异文）、<code>逐本分条</code>、<code>Markdown</code>、<code>BibTeX</code> 与 <code>仅引用键</code>（如 <code>001-p0101</code>）。</p>
-        <p><strong>单本原页引证切片（<code>✂ 切片</code>）：</strong>每个影像窗口右上角均提供浏览器端纯前端 Canvas 切片工具，无需服务器即可把原图、定位框与学术题签合成为高清 PNG。支持 4 种裁切范围（适中 / 紧凑 / 当前视窗 / 整叶）与 4 种标框样式（单字细框 / 句段外框 / 浅红底高亮 / 无框纯原图），可一键复制图片、下载 PNG 或复制单本引文。</p>
+        <p><strong>单本原页引证切片（<code>✂ 切片</code>）：</strong>每个影像窗口右上角均提供浏览器端纯前端 Canvas 切片工具，无需服务器即可把原图、定位框与学术题签合成为高清 PNG。支持 4 种裁切范围（适中 / 紧凑 / 当前视窗 / 整页）与 4 种标框样式（单字细框 / 句段外框 / 浅红底高亮 / 无框纯原图），可一键复制图片、下载 PNG 或复制单本引文。</p>
         <figure class="fig">
           <video autoplay loop muted playsinline controls poster="manual_assets/03_cite_and_clip.png"><source src="manual_assets/demo_04_clip_cite.mp4" type="video/mp4" /><img src="manual_assets/demo_04_clip_cite.gif" alt="切片导出与生成引用动态演示" /></video>
           <figcaption>图 4　动态演示：打开甲戌本 <code>✂ 切片</code> 切换标框样式与生成固定坐标 <code>?at=</code> 合并引用脚注。</figcaption>
@@ -486,7 +486,7 @@ const DOCS = {
 
       <section class="sec" id="sec-syntax">
         <h2><span class="sec-num">02</span>單框複合檢索語法</h2>
-        <p>借鏡桌面文獻檢索工具的單框表達習慣，系統把所有模式整合在同一個主檢索框中。點擊輸入框右上角的「語法速查 ▾」可隨時展開示例並一鍵填入執行；所有語法均在<strong>整回跨頁連續字流</strong>上運行，不受不同抄本每頁字數疏密（177–516 字/頁）影響。</p>
+        <p>借鏡桌面文獻檢索工具的單框表達習慣，系統把所有模式整合在同一個主檢索框中。點擊輸入框右上角的「語法速查 ▾」可隨時展開示例並一鍵填入執行；詞組與複合語法均在<strong>同回跨頁連續字流</strong>上運行（長句檢索嚴格限定在同回相鄰頁內拼接比對），不受不同抄本每頁字數疏密（177–516 字/頁）影響。</p>
         <div class="table-wrap">
           <table class="tbl">
             <thead><tr><th>語法</th><th>比對規則</th><th>示例</th><th>適用場景</th></tr></thead>
@@ -518,7 +518,7 @@ const DOCS = {
         <ul>
           <li><strong>L1 規範字流直找：</strong>將查詢詞規範化後連續比對。字面一致者畫紅實框，經繁簡或異體字表映射命中者（如 勝→胜）畫金框提示字形不同。</li>
           <li><strong>L2 跳過夾批雜字與通配/臨近：</strong>當側批或墨污混入正文（如甲戌本 p.101 識別作「病如西子勝一三分」），跳過 1–2 個多餘雜字重新接續；<code>?</code>、<code>*</code>、<code>NEAR/N</code>、<code>BEFORE/N</code> 同樣在這一層完成跨頁定位。</li>
-          <li><strong>L3 借他本上下文反向找回：</strong>若某本因嚴重 OCR 誤識（如鄭藏本 p.20 將「襲人」誤識作「龍人」）導致 L1/L2 均未直中，系統先核查該本存回登記——確屬缺回者直接標為缺回（<strong>零誤配</strong>）；確存該回者則依據百字分段跨本對齊表跳轉到對應頁，按基準前後文錨點夾出對應片段並標藍虛框。</li>
+          <li><strong>L3 借他本上下文反向找回：</strong>若某本因嚴重 OCR 誤識（如鄭藏本 p.20 將「襲人」誤識作「龍人」）導致 L1/L2 均未直中，系統先核查該本存回登記——確屬缺回者直接標為缺回，不跨回返回候選；確存該回者則依據百字分段跨本對齊表跳轉到對應頁，按基準前後文錨點夾出對應片段並標藍虛框。</li>
         </ul>
         <div class="table-wrap">
           <table class="tbl">
@@ -662,14 +662,14 @@ const DOCS = {
             <div class="legend-item"><span class="num-dot">2</span><span>単一入力欄：通常語句と6種の複合構文に対応（右上に「検索構文」）。</span></div>
             <div class="legend-item"><span class="num-dot">3</span><span>底本チェックと基準選択：既定は自動統合基準、単一基準も選択可。</span></div>
             <div class="legend-item"><span class="num-dot">4</span><span>結果ツールバー：対照件数表示、引用作成、CSV / JSON-LD 出力。</span></div>
-            <div class="legend-item"><span class="num-dot">5</span><span>IIIF 原葉ビューア：拡大縮小・移動・色分け枠・<code>✂ 切抜</code> ボタン。</span></div>
+            <div class="legend-item"><span class="num-dot">5</span><span>IIIF 原頁ビューア：拡大縮小・移動・色分け枠・<code>✂ 切抜</code> ボタン。</span></div>
           </div>
         </figure>
       </section>
 
       <section class="sec" id="sec-syntax">
         <h2><span class="sec-num">02</span>単一入力欄の複合検索構文</h2>
-        <p>すべての検索モードを1つの入力欄に統合しました。「検索構文 ▾」を開くと例文をワンクリックで入力できます。いずれも<strong>回内の跨葉連続テキスト</strong>で動作するため、1葉あたり文字数の差（177〜516字）に左右されません。</p>
+        <p>すべての検索モードを1つの入力欄に統合しました。「検索構文 ▾」を開くと例文をワンクリックで入力できます。語句・複合検索は<strong>同回内の跨頁連続テキスト</strong>で動作し（長文は同回隣接頁を結合）、1頁あたり文字数の差（177〜516字）に左右されません。</p>
         <div class="table-wrap">
           <table class="tbl">
             <thead><tr><th>構文</th><th>ルール</th><th>例</th><th>用途</th></tr></thead>
@@ -700,7 +700,7 @@ const DOCS = {
         <ul>
           <li><strong>L1 正規化一致：</strong>原字を書き換えずに正規化文字列で連続一致。完全一致は朱枠、繁簡・異体変換経由（勝→胜など）は金枠で示します。</li>
           <li><strong>L2 夾批スキップ・ワイルドカード・近接：</strong>側批やノイズが混入した箇所（甲戌本 p.101 など）でも1〜2字を飛ばして接続します。<code>?</code>・<code>*</code>・<code>NEAR/N</code>・<code>BEFORE/N</code> もこの層で処理します。</li>
-          <li><strong>L3 他本前後文からの逆引き対位：</strong>OCR の深刻な誤読で L1/L2 が外れても、欠回本は<strong>誤配ゼロ</strong>で除外し、存回本のみ百字区間対位表＋基準アンカーの前後文で青破線枠として回収します。</li>
+          <li><strong>L3 他本前後文からの逆引き対位：</strong>OCR の深刻な誤読で L1/L2 が外れても、欠回本は回次制限により除外し、存回本のみ百字区間対位表＋基準アンカーの前後文で青破線枠として回収します。</li>
         </ul>
         <div class="table-wrap">
           <table class="tbl">
@@ -851,7 +851,7 @@ const DOCS = {
 
       <section class="sec" id="sec-syntax">
         <h2><span class="sec-num">02</span>Single-Box Compound Search Syntax</h2>
-        <p>All search modes share one input box. Expand <strong>Syntax ▾</strong> for clickable examples. Every rule operates on <strong>whole-chapter cross-leaf text streams</strong>, eliminating density bias between spacious (177 chars/p.) and dense (516 chars/p.) manuscripts.</p>
+        <p>All search modes share one input box. Expand <strong>Syntax ▾</strong> for clickable examples. Phrase and compound rules operate on <strong>within-chapter cross-page text streams</strong> (long passages stitch adjacent pages within the same chapter), eliminating density bias between spacious (177 chars/p.) and dense (516 chars/p.) manuscripts.</p>
         <div class="table-wrap">
           <table class="tbl">
             <thead><tr><th>Syntax</th><th>Rule</th><th>Example</th><th>Use Case</th></tr></thead>
@@ -882,7 +882,7 @@ const DOCS = {
         <ul>
           <li><strong>L1 Normalized Exact Match:</strong> Searches normalized text while preserving original glyphs and coordinates. Identical characters draw red boxes; SC/TC/variant-normalized matches (e.g., 勝→胜) draw gold boxes.</li>
           <li><strong>L2 Note-Skip, Wildcard &amp; Proximity:</strong> Skips 1–2 intruding marginal-note/noise characters (e.g., Jiaxu p.101 "病如西子勝一三分") and handles <code>?</code>, <code>*</code>, <code>NEAR/N</code>, and <code>BEFORE/N</code> across leaf breaks.</li>
-          <li><strong>L3 Cross-Edition Context Alignment:</strong> When severe OCR misreads break L1/L2, missing-chapter witnesses are blocked (<strong>zero false matches</strong>), while extant witnesses jump via the 100-char segment alignment table and anchor context to draw a blue dashed box.</li>
+          <li><strong>L3 Cross-Edition Context Alignment:</strong> When severe OCR misreads break L1/L2, missing-chapter witnesses are blocked by the chapter-coverage table without cross-chapter fallback, while extant witnesses jump via the 100-char segment alignment table and anchor context to draw a blue dashed box.</li>
         </ul>
         <div class="table-wrap">
           <table class="tbl">
