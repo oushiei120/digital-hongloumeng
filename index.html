@@ -11,7 +11,8 @@
 <meta property="og:url" content="https://digitalhongloumeng.com/" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23a83228'/%3E%3Crect x='5' y='5' width='54' height='54' rx='6' fill='none' stroke='%23f7f4ee' stroke-width='2.5' opacity='0.88'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23f7f4ee' font-family='serif' font-weight='700'%3E紅%3C/text%3E%3C/svg%3E" />
 <script src="./vendor/openseadragon.min.js"></script>
-<script src="./cite.js"></script>
+<script src="./pid.js"></script>
+<script src="./cite.js?v=20261226pid"></script>
 <script src="./clip.js?v=20261225k"></script>
 <script src="./edition_info.js"></script>
 <style>
@@ -1244,6 +1245,7 @@ const I18N = {
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} 种底本` : `「${title}」 · ${n} 种底本`,
     citedNote: "这是一条引用链接，右侧原页上框出的就是所引位置。要查别的词句，在上面输入后检索。",
     citeMissingBanner: (n, items) => `⚠ 引证材料缺失提示：本条引用中有 ${n} 项当前无法恢复（${items}），其余版本已按原坐标打开；请核对历史影像档案或版本变更记录。`,
+    registryError: '无法读取影像版本登记表。请稍后重试，未改用其他版本。',
     citeAllMissing: items => `⚠ 引证材料缺失：所引原页当前均不可用（${items}），可能因版本已移除、影像版本未登记或页序越界，请通过持久标识 /id/ 或离线冷备核验。`,
     archivedVerPill: v => `历史影像 ${v}`,
     archivedVerTip: v => `当前加载的是历史归档影像版本 ${v}，以确保既有论文引证坐标不漂移`,
@@ -1270,7 +1272,7 @@ const I18N = {
     alignHud: "基准对位页",
     rangeBadge: (rs, re, p) => (rs && re && rs < re) ? `推算区间 · 第 ${rs}–${re} 页（约第 ${p} 页，请核原图）` : `推算区间 · 约第 ${p} 页（请核原图）`,
     rangeHud: "推算区间",
-    loading: "正在加载影像…", imgFail: "影像加载失败",
+    loading: "正在加载影像…", imgFail: "影像加载或校验失败",
     focus: "回到命中位置", mirador: "在 Mirador 中打开整本",
     clipBtn: "✂ 切片", clipTip: "生成带框原叶引证切片（可复制或下载 PNG）",
     closeWin: "关闭此本（同步取消左侧勾选）",
@@ -1501,6 +1503,7 @@ const I18N = {
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} 種底本` : `「${title}」 · ${n} 種底本`,
     citedNote: "這是一條引用連結，右側原頁上框出的就是所引位置。要查別的詞句，在上面輸入後檢索。",
     citeMissingBanner: (n, items) => `⚠ 引證材料缺失提示：本條引用中有 ${n} 項目前無法恢復（${items}），其餘版本已按原座標開啟；請核對歷史影像檔案或版本變更紀錄。`,
+    registryError: '無法讀取影像版本登記表。請稍後重試，未改用其他版本。',
     citeAllMissing: items => `⚠ 引證材料缺失：所引原頁目前均不可用（${items}），可能因版本已移除、影像版本未登記或頁序越界，請透過持久標識 /id/ 或離線冷備核驗。`,
     archivedVerPill: v => `歷史影像 ${v}`,
     archivedVerTip: v => `目前載入的是歷史歸檔影像版本 ${v}，以確保既有論文引證座標不漂移`,
@@ -1527,7 +1530,7 @@ const I18N = {
     alignHud: "基準對位頁",
     rangeBadge: (rs, re, p) => (rs && re && rs < re) ? `推算區間 · 第 ${rs}–${re} 頁（約第 ${p} 頁，請核原圖）` : `推算區間 · 約第 ${p} 頁（請核原圖）`,
     rangeHud: "推算區間",
-    loading: "正在載入影像…", imgFail: "影像載入失敗",
+    loading: "正在載入影像…", imgFail: "影像載入或核驗失敗",
     focus: "回到命中位置", mirador: "在 Mirador 中打開整本",
     clipBtn: "✂ 切片", clipTip: "產生帶框原葉引證切片（可複製或下載 PNG）",
     closeWin: "關閉此本（同步取消左側勾選）",
@@ -1756,6 +1759,7 @@ const I18N = {
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} 種の底本` : `「${title}」 · ${n} 種の底本`,
     citedNote: "引用リンクから開きました。右の原頁上の枠が引用箇所です。別の語句を調べるには、上の欄に入力して検索してください。",
     citeMissingBanner: (n, items) => `⚠ 引用資源欠損の通知：本引用のうち ${n} 件を現在復元できません（${items}）。残りの版本は元座標で表示しています。履歴アーカイブをご確認ください。`,
+    registryError: '画像版の登録情報を確認できません。別の版は表示しません。再試行してください。',
     citeAllMissing: items => `⚠ 引用資源欠損：指定された原頁はいずれも現在利用できません（${items}）。永続識別子 /id/ またはオフライン保存版をご確認ください。`,
     archivedVerPill: v => `旧版画像 ${v}`,
     archivedVerTip: v => `既発表引用の座標を保つため、アーカイブ済み旧画像版 ${v} を表示しています`,
@@ -1782,7 +1786,7 @@ const I18N = {
     alignHud: "基準対位",
     rangeBadge: (rs, re, p) => (rs && re && rs < re) ? `推定区間 · p.${rs}–${re}（p.${p}付近・原本要確認）` : `推定区間 · p.${p}付近（原本要確認）`,
     rangeHud: "推定区間",
-    loading: "画像を読み込み中…", imgFail: "画像を読み込めませんでした",
+    loading: "画像を読み込み中…", imgFail: "画像の読み込みまたは検証に失敗しました",
     focus: "該当箇所に戻る", mirador: "Mirador で全巻を開く",
     clipBtn: "✂ 切抜", clipTip: "枠付き原葉の引用切り抜き画像を作成（コピー／PNG保存）",
     closeWin: "この底本を閉じる（左の選択も解除）",
@@ -2013,6 +2017,7 @@ const I18N = {
     stageGroup: (idx, tot, title, n) => tot > 1 ? `${title} · ${n} editions` : `"${title}" · ${n} editions`,
     citedNote: "Opened via citation link. Highlighted boxes mark the cited passage. Enter a query above to search elsewhere.",
     citeMissingBanner: (n, items) => `⚠ Missing citation notice: ${n} cited item(s) could not be restored (${items}). Remaining witnesses are shown at their pinned coordinates; verify against historical archives.`,
+    registryError: 'Image registry unavailable. Please retry. No other release has been substituted.',
     citeAllMissing: items => `⚠ Missing citation notice: none of the cited leaves could be resolved (${items}). Verify the persistent ID at /id/ or the offline snapshot.`,
     archivedVerPill: v => `Archived ${v}`,
     archivedVerTip: v => `Displaying preserved historical image release ${v} so published citation coordinates remain exact`,
@@ -2039,7 +2044,7 @@ const I18N = {
     alignHud: "Aligned Leaf",
     rangeBadge: (rs, re, p) => (rs && re && rs < re) ? `Est. range · p.${rs}–${re} (~p.${p}, verify image)` : `Est. range · ~p.${p} (verify image)`,
     rangeHud: "Est. Range",
-    loading: "Loading image…", imgFail: "Failed to load image",
+    loading: "Loading image…", imgFail: "Failed to load or verify image",
     focus: "Refocus hit", mirador: "Open full book in Mirador",
     clipBtn: "✂ Clip", clipTip: "Export leaf clip PNG with highlight boxes and caption",
     closeWin: "Close this edition (unchecks in left panel)",
@@ -2620,7 +2625,6 @@ function packStreamHit(edMeta, stream, lo, hi, charMetaFn, score, extra = {}) {
     canvas_h: targetPg.h,
     region_xywh: rxywh,
     char_boxes: cBoxes,
-    img_url: `${BUNDLE.cos_base}/images/${edMeta.ed_id}/page_${String(targetPg.pno).padStart(4, '0')}.jpg`,
     canvas_id: `${BUNDLE.public_iiif_base || BUNDLE.cos_base}/iiif/3/${edMeta.ed_id}/canvas/p${targetPg.pno}`,
     manifest_url: edMeta.manifest_url
   }, extra);
@@ -3367,7 +3371,6 @@ function packHit(edMeta, pg, absS, absE, combOrig, cBoxes, score, charStart, cha
     canvas_h: pg.h,
     region_xywh: rxywh,
     char_boxes: cBoxes,
-    img_url: `${BUNDLE.cos_base}/images/${edMeta.ed_id}/page_${String(pg.pno).padStart(4, '0')}.jpg`,
     canvas_id: `${BUNDLE.public_iiif_base || BUNDLE.cos_base}/iiif/3/${edMeta.ed_id}/canvas/p${pg.pno}`,
     manifest_url: edMeta.manifest_url
   };
@@ -3501,7 +3504,6 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
             context_right: cOrigArr.slice(e0, e0 + 12).join(''), canvas_w: tPg.w, canvas_h: tPg.h,
             region_xywh: [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)],
             char_boxes: cbx,
-            img_url: `${BUNDLE.cos_base}/images/${edMeta.ed_id}/page_${String(pBest).padStart(4, '0')}.jpg`,
             canvas_id: `${BUNDLE.public_iiif_base || BUNDLE.cos_base}/iiif/3/${edMeta.ed_id}/canvas/p${pBest}`,
             manifest_url: edMeta.manifest_url
           };
@@ -3546,7 +3548,6 @@ function inferRangeFallback(anchorHit, dstEdId, qLen, reqCh) {
     canvas_w: tPg.w, canvas_h: tPg.h,
     region_xywh: [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)],
     char_boxes: cbx,
-    img_url: `${BUNDLE.cos_base}/images/${edMeta.ed_id}/page_${String(chosenPno).padStart(4, '0')}.jpg`,
     canvas_id: `${BUNDLE.public_iiif_base || BUNDLE.cos_base}/iiif/3/${edMeta.ed_id}/canvas/p${chosenPno}`,
     manifest_url: edMeta.manifest_url
   };
@@ -3740,7 +3741,6 @@ function inferAlignedHit(anchorHit, dstEdId, qLen, targetCh = null) {
     canvas_h: targetPg.h,
     region_xywh: rxywh,
     char_boxes: cBoxes,
-    img_url: `${BUNDLE.cos_base}/images/${edMeta.ed_id}/page_${String(targetPno).padStart(4, '0')}.jpg`,
     canvas_id: `${BUNDLE.public_iiif_base || BUNDLE.cos_base}/iiif/3/${edMeta.ed_id}/canvas/p${targetPno}`,
     manifest_url: edMeta.manifest_url
   };
@@ -4732,7 +4732,7 @@ async function syncFollowersForReading(leaderEdId, leaderPno, start, end, seqTok
   for (const fv of followers) {
     const dstEd = fv._meta.ed.ed_id;
     const fwin = fv._meta.win;
-    if (!leaderChs.length) {
+    if (!leaderChs.length || fv._meta.release.status === 'archived') {
       clearReadCursor(fv);
       renderWinSyncPill(fwin, 'missPage');
       continue;
@@ -4818,7 +4818,7 @@ async function stepReading(dir = 1) {
   if (!v || !v._meta) return;
   const edId = v._meta.ed_id;
   setActiveWin(edId, false);
-  if (KB_CFG.stepMode === 'page') {
+  if (KB_CFG.stepMode === 'page' || v._meta.release.status === 'archived') {
     stepLeaf(v.id, edId, dir);
     return;
   }
@@ -4930,7 +4930,9 @@ function collectFeedbackContext(targetEdId) {
   const baseUrl = (window.HLM_PUBLIC_SITE || 'https://digitalhongloumeng.com/').replace(/\/$/, '') + '/';
   let atTok = '';
   if (edId && pno) {
-    atTok = xywh ? `${edId}:${pno}:${xywh.join(',')}${st ? ':' + st : ''}` : `${edId}:${pno}${st ? '::' + st : ''}`;
+    const version = v._meta.release.version;
+    const prefix = version === 'V01' ? edId : edId + '@' + version;
+    atTok = xywh ? `${prefix}:${pno}:${xywh.join(',')}${st ? ':' + st : ''}` : `${prefix}:${pno}${st ? '::' + st : ''}`;
   }
   const deepUrl = atTok ? `${baseUrl}?at=${atTok}&lang=${LANG}` : baseUrl;
   const edParts = [];
@@ -5450,13 +5452,13 @@ async function boot() {
     });
   }
   const initEd = qs.get('ed');
-  if (PENDING_SHELF_ED || initEd) {
+  if (!hasCiteParam && (PENDING_SHELF_ED || initEd)) {
     const edKey = PENDING_SHELF_ED || initEd;
     const ed = BUNDLE.editions.find(e => e.ed_id === edKey);
     PENDING_SHELF_ED = null;
     if (ed) { switchDrawer('shelf'); openBookLeaf(ed.ed_id, ed.first_leaf); return; }
   }
-  if (hasCiteParam && !q0) {
+  if (hasCiteParam) {
     document.getElementById('queryInput').value = '';
     document.getElementById('apparatusList').innerHTML = `<div class="notice">${esc(I18N[LANG].citedNote)}</div>`;
     document.getElementById('windowsGrid').innerHTML = '';
@@ -5488,7 +5490,7 @@ function removeOpenEditionWin(edId) {
   if (idx >= 0) {
     const v = VIEWERS[idx];
     const win = v._meta && v._meta.win;
-    try { v.destroy(); } catch (e) {}
+    disposeViewer(v);
     VIEWERS.splice(idx, 1);
     if (win && win.parentNode) win.parentNode.removeChild(win);
   }
@@ -5590,6 +5592,10 @@ async function executeBatchSearch(initial, targetHitIdx) {
   LAST_SUBMITTED_QUERY = q1;
   if (initial !== true) syncUrl();
   const mySeq = ++SEARCH_SEQ;
+  const registry = await HLMPid.registry();
+  if (mySeq !== SEARCH_SEQ) return;
+  if (!registry?.editions) { showRegistryError(); return; }
+  renderCiteMissingBanner([]);
 
   const t0 = performance.now();
   const selectedEdIds = BUNDLE.editions.map(e => e.ed_id).filter(id => SELECTED_EDS.has(id));
@@ -5757,6 +5763,19 @@ async function executeBatchSearch(initial, targetHitIdx) {
         totalGroupsFound = cl.totalFound;
       }
     }
+  }
+  const unresolved = [];
+  for (const result of results) {
+    for (const [id, hits] of Object.entries(result.by_edition || {})) {
+      const release = HLMPid.current(registry, BUNDLE.editions.find(e => e.ed_id === id));
+      for (const hit of hits) {
+        if (!bindRelease(hit, release)) unresolved.push({ label: id + ' p.' + hit.page_no });
+      }
+    }
+  }
+  if (unresolved.length) {
+    renderCiteMissingBanner(unresolved, true);
+    return;
   }
   await hydrateResultBoxes(results);
   if (mySeq !== SEARCH_SEQ) return;
@@ -6014,7 +6033,16 @@ function markActiveEntry(qi, focusKey) {
   document.querySelectorAll('.rdg-row').forEach(el => el.classList.toggle('focused', !!focusKey && el.dataset.key === focusKey));
 }
 
+function disposeViewer(v) {
+  const m = v._meta;
+  m.imageRequest = null;
+  if (m.verifiedUrl) URL.revokeObjectURL(m.verifiedUrl);
+  try { v.destroy(); } catch (e) {}
+}
+
 function destroyViewers() {
+  ++READ_SEQ;
+  ++SYNC_SEQ;
   const caption = document.getElementById('stageCaption');
   delete caption.dataset.query;
   delete caption.dataset.count;
@@ -6025,7 +6053,7 @@ function destroyViewers() {
   delete caption.dataset.aCnt;
   delete caption.dataset.missCnt;
   updateStageCaption();
-  VIEWERS.forEach(v => { try { v.destroy(); } catch (e) {} });
+  VIEWERS.forEach(disposeViewer);
   VIEWERS = [];
   CUR = null;
   document.getElementById('windowsGrid').innerHTML = '';
@@ -6191,24 +6219,29 @@ function openHit(qi, edId, hi) {
   v._meta.closeupRects = [];
   v._meta.closeupIdx = 0;
   v._meta.isZoomedClose = false;
-  v.open({ type: 'image', url: `${BUNDLE.cos_base}/images/${edId}/page_${String(hit.page_no).padStart(4, '0')}.jpg`, buildPyramid: false });
+  v._meta.openImage(hit.page_no);
   if (isMobile()) setMobileView('stage');
 }
 
-function openBookLeaf(edId, pno) {
-  renderCiteMissingBanner([]);
+async function openBookLeaf(edId, pno) {
+  const seq = ++SEARCH_SEQ;
+  const reg = await HLMPid.registry();
+  if (seq !== SEARCH_SEQ) return;
   const ed = BUNDLE.editions.find(e => e.ed_id === edId);
   if (!ed) return;
+  const release = HLMPid.current(reg, ed);
+  if (!HLMPid.url(release, pno)) { showRegistryError(); return; }
+  renderCiteMissingBanner([]);
   destroyViewers();
   markActiveEntry(-1, null);
   const grid = document.getElementById('windowsGrid');
   const hit = {
     ed_id: ed.ed_id, zh_name: ed.zh_name, page_no: pno, banxin: (PAGE_BY_NO[`${edId}:${pno}`] || { pg: {} }).pg.banxin || '',
     canvas_w: ed.sample_w, canvas_h: ed.sample_h,
-    img_url: `${BUNDLE.cos_base}/images/${ed.ed_id}/page_${String(pno).padStart(4, '0')}.jpg`,
     manifest_url: ed.manifest_url,
     char_boxes: [], region_xywh: null
   };
+  bindRelease(hit, release);
   CUR = { qi: -1, picks: [{ edId, hi: 0, hit }], activeEd: edId, focusKey: null };
   CUR.picks[0].viewerId = mountWin(grid, hit, 0);
   setActiveWin(edId, false);
@@ -6255,6 +6288,7 @@ function currentViewCiteResults() {
     const hit = m.currentHit && Number(m.currentHit.page_no) === pno
       ? m.currentHit
       : { ed_id: m.ed_id, page_no: pno, region_xywh: null, matched_text: '', hit_type: 'manual' };
+    bindRelease(hit, m.release);
     by[m.ed_id] = [hit];
   });
   const viewResults = Object.keys(by).length ? [{ query: '', by_edition: by }] : [];
@@ -6267,13 +6301,15 @@ function openCiteModal() {
     editions_count: SELECTED_EDS.size,
     lang: LANG
   });
+  if (VIEWERS.some(v => v._meta.rows && v._meta.imagePending)) return;
+  if (VIEWERS.some(v => v._meta.imageFailed)) { refreshImageWarnings(); return; }
   const vc = currentViewCiteResults();
   HLMCite.open(citeResults(), LANG, vc);
 }
 
 // 引用时仅引用当前屏幕上正在查看的那一组多版本对比，并带上 hit 序号便于链接直达
 function citeResults() {
-  if (!LAST_RESULTS || !LAST_RESULTS.results.length) return [];
+  if (CUR?.qi === -1 || !LAST_RESULTS || !LAST_RESULTS.results.length) return [];
   const tot = LAST_RESULTS.results.length;
   const baseEd = (BASE_ED && BASE_ED !== 'auto') ? BASE_ED : '';
   if (CUR && CUR.qi >= 0 && LAST_RESULTS.results[CUR.qi]) {
@@ -6287,18 +6323,21 @@ function citeResults() {
   }));
 }
 
-let PID_REGISTRY = null;
-let PID_REGISTRY_PROMISE = null;
+function showRegistryError() {
+  const notice = document.getElementById('citeMissingBanner');
+  notice.hidden = false;
+  notice.textContent = I18N[LANG].registryError;
+}
 
-async function ensurePidRegistry() {
-  if (PID_REGISTRY) return PID_REGISTRY;
-  if (!PID_REGISTRY_PROMISE) {
-    PID_REGISTRY_PROMISE = fetch('./data/pid_registry.json', { cache: 'no-cache' })
-      .then(r => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then(d => { PID_REGISTRY = d; return d; });
-  }
-  return PID_REGISTRY_PROMISE;
+function bindRelease(hit, release) {
+  const url = HLMPid.url(release, hit.page_no);
+  if (!url) return false;
+  hit.img_version = release.version;
+  hit.img_version_status = release.status;
+  hit.img_url = url;
+  hit.manifest_url = release.manifest_url || '';
+  hit.release = release;
+  return true;
 }
 
 function renderCiteMissingBanner(missingItems, allMissing = false) {
@@ -6319,65 +6358,51 @@ function renderCiteMissingBanner(missingItems, allMissing = false) {
 async function openCitedLeaf(atOrList) {
   const list = (Array.isArray(atOrList) ? atOrList : [atOrList]).filter(Boolean);
   renderCiteMissingBanner([]);
-  const reg = await ensurePidRegistry();
+  const seq = ++SEARCH_SEQ;
+  const reg = await HLMPid.registry();
+  if (seq !== SEARCH_SEQ) return;
+  if (!reg?.editions || !reg.by_pub_id) {
+    destroyViewers();
+    showRegistryError();
+    return;
+  }
   const picks = [];
   const missing = [];
-  list.forEach(item => {
-    if (item.invalid) {
-      missing.push({ raw: item.raw, label: item.raw });
-      return;
-    }
-    let edId = item.ed || '';
-    if (!edId && item.pubId) {
-      edId = (reg && reg.by_pub_id && reg.by_pub_id[item.pubId])
-        || ((BUNDLE.editions.find(e => e.pub_id === item.pubId) || {}).ed_id) || '';
-    }
+  for (const item of list) {
+    const edId = item.ed || reg.by_pub_id[item.pubId];
     const ed = BUNDLE.editions.find(e => e.ed_id === edId);
-    const regEd = reg && reg.editions && reg.editions[edId];
-    if (!ed) {
-      missing.push({ raw: item.raw || `${edId || item.pubId}:${item.page}`, label: `${edId || item.pubId} p.${item.page}` });
-      return;
+    const rec = reg.editions[edId];
+    // Legacy links are pinned to the original release, never to the current one.
+    const ver = item.ver || 'V01';
+    const release = HLMPid.release(rec, ver);
+    const rows = release && await HLMPid.pages(rec, release);
+    if (seq !== SEARCH_SEQ) return;
+    const row = rows?.get(item.page);
+    if (item.invalid || !ed || !rec || picks.some(p => p.edId === edId) ||
+        rec.ed_id !== edId || rec.pub_id !== ed.pub_id ||
+        (item.pubId && item.pubId !== rec.pub_id) || !row ||
+        !HLMPid.validBox(item.xywh, row)) {
+      missing.push({ label: item.raw || edId + ' p.' + item.page });
+      continue;
     }
-    const targetVer = (item.ver || (regEd && regEd.legacy_at_version) || 'V01').toUpperCase();
-    const verObj = regEd && regEd.versions && regEd.versions[targetVer];
-    if (regEd && (!verObj || verObj.status === 'unavailable' || verObj.status === 'withdrawn')) {
-      missing.push({ raw: item.raw || `${edId}@${targetVer}:${item.page}`, label: `${editionLabel(ed)} ${targetVer} p.${item.page}` });
-      return;
-    }
-    const inCurPages = (ed.showcase_pnos || []).includes(item.page);
-    const verExcl = (verObj && Array.isArray(verObj.excluded_pages)) ? verObj.excluded_pages : [];
-    const inVerPages = verObj && Number.isFinite(item.page) && item.page >= (verObj.first_page || 1) && item.page <= (verObj.last_page || verObj.page_count || 0) && !verExcl.includes(item.page);
-    if (verObj ? !inVerPages : !inCurPages) {
-      missing.push({ raw: item.raw || `${edId}:${item.page}`, label: `${editionLabel(ed)} p.${item.page}` });
-      return;
-    }
-    const pno4 = String(item.page).padStart(4, '0');
-    const pg = (PAGE_BY_NO[`${ed.ed_id}:${item.page}`] || { pg: {} }).pg;
+    const archived = release.status === 'archived';
     const st = item.status || '';
-    const isAl = (st === 'a' || st === 'r');
-    const isApprox = (st === 'x');
-    const imgUrl = (verObj && verObj.image_template)
-      ? verObj.image_template.replace('{pno4}', pno4)
-      : `${BUNDLE.cos_base}/images/${ed.ed_id}/page_${pno4}.jpg`;
+    const isAl = st === 'a' || st === 'r';
+    const isApprox = st === 'x';
     const hit = {
-      ed_id: ed.ed_id, zh_name: ed.zh_name, page_no: item.page,
-      img_version: targetVer,
-      img_version_status: verObj ? verObj.status : 'active',
-      pid: `DHL-${ed.pub_id || ed.mid}-${targetVer}-P${pno4}`,
-      chapter: getChapter(ed.ed_id, item.page, 0),
-      banxin: pg.banxin || '',
+      ed_id: edId, zh_name: ed.zh_name, page_no: item.page,
+      chapter: archived ? 0 : getChapter(edId, item.page, 0),
+      banxin: archived ? '' : PAGE_BY_NO[edId + ':' + item.page]?.pg.banxin || '',
       hit_type: isAl ? 'aligned' : 'direct',
       ...(isAl ? { align_precision: st === 'r' ? 'range' : 'anchor' } : {}),
-      score: isApprox ? 0.65 : 1.0,
-      canvas_w: pg.w || (verObj && verObj.mode_dimensions && verObj.mode_dimensions[0]) || ed.sample_w,
-      canvas_h: pg.h || (verObj && verObj.mode_dimensions && verObj.mode_dimensions[1]) || ed.sample_h,
-      img_url: imgUrl,
-      manifest_url: (verObj && verObj.manifest_url) || ed.manifest_url,
+      score: isApprox ? 0.65 : 1,
+      canvas_w: row[1], canvas_h: row[2],
       char_boxes: item.xywh ? [{ c: '', xywh: item.xywh, v: isApprox, a: isAl }] : [],
       region_xywh: item.xywh || null
     };
-    picks.push({ edId: ed.ed_id, hi: 0, hit });
-  });
+    bindRelease(hit, release);
+    picks.push({ edId, hi: 0, hit, rows });
+  }
   destroyViewers();
   markActiveEntry(-1, null);
   const grid = document.getElementById('windowsGrid');
@@ -6387,9 +6412,9 @@ async function openCitedLeaf(atOrList) {
     return;
   }
   renderCiteMissingBanner(missing, false);
-  CUR = { qi: -1, picks, activeEd: picks[0].edId, focusKey: null };
+  CUR = { qi: -1, picks, activeEd: picks[0].edId, focusKey: null, missing };
   picks.forEach((p, idx) => {
-    p.viewerId = mountWin(grid, p.hit, idx);
+    p.viewerId = mountWin(grid, p.hit, idx, { rows: p.rows });
   });
   setActiveWin(picks[0].edId, false);
   if (isMobile()) setMobileView('stage');
@@ -6499,7 +6524,8 @@ function computeHitRects(viewer, hit, edMeta) {
 }
 
 function mountWin(grid, hit, idx, opts = {}) {
-  const ed = BUNDLE.editions.find(e => e.ed_id === hit.ed_id);
+  const source = BUNDLE.editions.find(e => e.ed_id === hit.ed_id);
+  const ed = opts.rows ? { ...source, showcase_pnos: [...opts.rows.keys()].sort((a,b) => a-b) } : source;
   const miradorUrl = `https://projectmirador.org/embed/?iiif-content=${encodeURIComponent(hit.manifest_url)}`;
   const win = document.createElement('section');
   win.className = 'iiif-win';
@@ -6529,7 +6555,7 @@ function mountWin(grid, hit, idx, opts = {}) {
         <button class="hud-btn focus-btn" data-t="focus" onclick="refocus('${id}')">⌖</button>
         <button class="hud-btn txt clip-btn" data-tx="clipBtn" data-t="clipTip" onclick="clipWin('${id}')"></button>
         <button class="hud-btn" data-t="fbPageTip" onclick="event.stopPropagation(); openFeedbackModal('${hit.ed_id}')">⚑</button>
-        <a class="hud-btn txt mirador-link" data-t="mirador" href="${miradorUrl}" target="_blank" rel="noopener">Mirador ↗</a>
+        <a class="hud-btn txt mirador-link" ${hit.manifest_url ? '' : 'hidden'} data-t="mirador" href="${miradorUrl}" target="_blank" rel="noopener">Mirador ↗</a>
       </div>
     </div>
     <div class="osd-wrap">
@@ -6550,13 +6576,14 @@ function mountWin(grid, hit, idx, opts = {}) {
     gestureSettingsMouse: { clickToZoom: false, scrollToZoom: true },
     animationTime: 0.5,
     minZoomImageRatio: 0.72,
-    maxZoomPixelRatio: 4.0,
-    tileSources: { type: 'image', url: hit.img_url, buildPyramid: false }
+    maxZoomPixelRatio: 4.0
   });
   viewer._meta = {
     ed,
     ed_id: hit.ed_id,
     currentPageNo: hit.page_no,
+    release: hit.release,
+    rows: opts.rows,
     currentHit: hit,
     pendingHit: hit,
     pendingZoomClose: Boolean(opts.zoomClose),
@@ -6574,6 +6601,18 @@ function mountWin(grid, hit, idx, opts = {}) {
   };
 
   viewer.addHandler('open', () => {
+    viewer._meta.imagePending = false;
+    const row = viewer._meta.rows?.get(viewer._meta.currentPageNo);
+    const size = viewer.world.getItemAt(0)?.getContentSize();
+    if (row && (size?.x !== row[1] || size?.y !== row[2])) {
+      viewer.close();
+      imageFailure();
+      return;
+    }
+    if (viewer._meta.imageFailed) {
+      viewer._meta.imageFailed = false;
+      refreshImageWarnings();
+    }
     statusEl.hidden = true;
     const pendingRc = viewer._meta.pendingReadCursor;
     viewer._meta.pendingReadCursor = null;
@@ -6623,11 +6662,34 @@ function mountWin(grid, hit, idx, opts = {}) {
       drawReadCursor(viewer, pendingRc.pno, pendingRc.start, pendingRc.end, Boolean(pendingRc.isSync));
     }
   });
-  viewer.addHandler('open-failed', () => {
+  function imageFailure() {
+    viewer._meta.imagePending = false;
+    viewer._meta.imageFailed = true;
     statusEl.hidden = false;
     statusEl.dataset.tx = 'imgFail';
     statusEl.textContent = I18N[LANG].imgFail;
-  });
+    refreshImageWarnings();
+  }
+  viewer.addHandler('open-failed', imageFailure);
+  viewer._meta.openImage = async (pno) => {
+    const m = viewer._meta;
+    const token = m.imageRequest = {};
+    m.imagePending = true;
+    viewer.close();
+    if (m.verifiedUrl) URL.revokeObjectURL(m.verifiedUrl);
+    m.verifiedUrl = null;
+    let url = HLMPid.url(m.release, pno);
+    if (m.rows) {
+      url = await HLMPid.verifiedImage(m.release, m.rows.get(pno));
+      if (m.imageRequest !== token) {
+        if (url) URL.revokeObjectURL(url);
+        return;
+      }
+      m.verifiedUrl = url;
+    }
+    if (!url) { imageFailure(); return; }
+    viewer.open({ type: 'image', url, buildPyramid: false });
+  };
   win.addEventListener('pointerdown', (ev) => {
     if (!ev.target.closest('input, select, textarea') && document.activeElement && document.activeElement.blur) {
       document.activeElement.blur();
@@ -6635,7 +6697,16 @@ function mountWin(grid, hit, idx, opts = {}) {
     if (CUR && CUR.activeEd !== hit.ed_id) setActiveWin(hit.ed_id, false);
   });
   VIEWERS.push(viewer);
+  viewer._meta.openImage(hit.page_no);
   return id;
+}
+
+function refreshImageWarnings() {
+  const failures = VIEWERS.map(v => v._meta).filter(m => m.imageFailed);
+  const missing = (CUR?.missing || []).concat(failures.map(m => ({
+    label: editionLabel(m.ed) + ' ' + m.release.version + ' p.' + m.currentPageNo
+  })));
+  renderCiteMissingBanner(missing, failures.length === VIEWERS.length);
 }
 
 function clipWin(id) {
@@ -6645,8 +6716,9 @@ function clipWin(id) {
   const ed = m.ed || {};
   const pno = m.currentPageNo || (m.currentHit && m.currentHit.page_no) || ed.first_leaf || 1;
   const pg = (PAGE_BY_NO[`${m.ed_id}:${pno}`] || {}).pg || {};
-  const cw = (m.currentHit && m.currentHit.canvas_w) || pg.w || ed.sample_w || 1696;
-  const ch = (m.currentHit && m.currentHit.canvas_h) || pg.h || ed.sample_h || 2400;
+  const row = m.rows?.get(pno);
+  const cw = row?.[1] || m.currentHit?.canvas_w || pg.w || ed.sample_w;
+  const ch = row?.[2] || m.currentHit?.canvas_h || pg.h || ed.sample_h;
   let vpRect = null;
   try {
     if (v.viewport) {
@@ -6660,7 +6732,8 @@ function clipWin(id) {
   } catch (e) {}
   const mid = ed.pub_id || ed.mid || m.ed_id;
   const citeKey = `${mid}-p${String(pno).padStart(4, '0')}`;
-  const imgUrl = `${BUNDLE.cos_base}/images/${m.ed_id}/page_${String(pno).padStart(4, '0')}.jpg`;
+  const imgUrl = m.rows ? m.verifiedUrl : HLMPid.url(m.release, pno);
+  if (!imgUrl || m.imageFailed || m.imagePending) return;
   trackEvent('clip_open', {
     ed: m.ed_id,
     page: pno,
@@ -6672,12 +6745,12 @@ function clipWin(id) {
     short_name: editionLabel(ed),
     material_id: mid,
     page_no: pno,
-    chapter: (m.currentHit && m.currentHit.chapter) || getChapter(m.ed_id, pno, 0) || null,
-    banxin: (m.currentHit && m.currentHit.banxin) || pg.banxin || '',
+    chapter: m.release.status === 'archived' ? null : (m.currentHit?.chapter || getChapter(m.ed_id, pno, 0) || null),
+    banxin: m.release.status === 'archived' ? '' : m.currentHit?.banxin || pg.banxin || '',
     img_url: imgUrl,
     canvas_w: cw,
     canvas_h: ch,
-    cite_key: citeKey,
+    cite_key: m.release.version === 'V01' ? citeKey : citeKey + '@' + m.release.version,
     hit: m.currentHit || null,
     viewport_rect: vpRect
   }, LANG);
@@ -6782,7 +6855,8 @@ function resolveAlignedPageForSync(srcEd, srcPno, leaderChs, dstEd) {
 
 async function syncFollowers(leaderEdId, leaderPno) {
   const seq = ++SYNC_SEQ;
-  const leaderChs = pageChs(leaderEdId, leaderPno).filter(c => c > 0);
+  const historicalLeader = VIEWERS.some(v => v._meta.ed_id === leaderEdId && v._meta.release.status === 'archived');
+  const leaderChs = historicalLeader ? [] : pageChs(leaderEdId, leaderPno).filter(c => c > 0);
   if (leaderChs.length) {
     await ensureAlignShards(leaderChs);
   }
@@ -6790,6 +6864,11 @@ async function syncFollowers(leaderEdId, leaderPno) {
   const followers = VIEWERS.filter(fv => fv._meta && fv._meta.ed && fv._meta.ed.ed_id !== leaderEdId);
   for (const fv of followers) {
     const dstEd = fv._meta.ed.ed_id;
+    // Only the current index has alignment data. Never use it to guess an archived page.
+    if (fv._meta.release.status === 'archived' || historicalLeader) {
+      renderWinSyncPill(fv._meta.win, 'missPage');
+      continue;
+    }
     const res = resolveAlignedPageForSync(leaderEdId, leaderPno, leaderChs, dstEd);
     const fwin = fv._meta.win;
     if (res.status === 'missing_ch') {
@@ -6817,10 +6896,11 @@ function jumpLeaf(id, edId, target, opts = {}) {
   if (pnos.length && !pnos.includes(pno)) {
     pno = pnos.reduce((prev, curr) => Math.abs(curr - pno) < Math.abs(prev - pno) ? curr : prev);
   }
+  if (!HLMPid.url(v._meta.release, pno)) return;
   document.getElementById(id + '-inp').value = pno;
   // 翻页后同步版心信息，并撤下只属于原命中页的「推定对应」标记
   const win = v._meta.win;
-  const entry = PAGE_BY_NO[`${edId}:${pno}`];
+  const entry = v._meta.release.status === 'archived' ? null : PAGE_BY_NO[`${edId}:${pno}`];
   win.querySelector('.win-banxin').textContent = entry ? (entry.pg.banxin || '') : '';
   if (opts.syncFrom) {
     renderWinSyncPill(win, 'ok', opts.syncFrom);
@@ -6848,7 +6928,7 @@ function jumpLeaf(id, edId, target, opts = {}) {
   v._meta.closeupRects = [];
   v._meta.closeupIdx = 0;
   v._meta.isZoomedClose = false;
-  v.open({ type: 'image', url: `${BUNDLE.cos_base}/images/${edId}/page_${String(pno).padStart(4, '0')}.jpg`, buildPyramid: false });
+  v._meta.openImage(pno);
   if (!opts.silentSync && SYNC_READING && VIEWERS.length > 1) {
     syncFollowers(edId, pno);
   }

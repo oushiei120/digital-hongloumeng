@@ -115,7 +115,7 @@
 <main>
   <section class="card">
     <h1 id="pageH1">版本化持久标识（PID）解析服务</h1>
-    <p class="sub" id="pageSub">本入口独立于检索工作台，依据静态版本登记表将 <code>DHL-&lt;版本编号&gt;-&lt;影像版本&gt;-P&lt;四位页序&gt;</code> 精准解析至指定影像版本（V01 / V02…），保障网站改版或影像换版后历史学术引证仍可还原原页与坐标。</p>
+    <p class="sub" id="pageSub">输入项目标识，如 DHL-001-V01-P0101，可查找甲戌本 V01 影像第 101 页。系统核对影像校验值后显示原页。旧引文的恢复依赖版本登记表与原图的持续保存。</p>
     <form class="lookup-row" id="lookupForm">
       <input id="pidInput" type="text" placeholder="DHL-001-V01-P0101" autocomplete="off" spellcheck="false" />
       <input id="xywhInput" type="text" style="flex:0 1 200px" placeholder="xywh (可选，如 229,1535,115,574)" autocomplete="off" spellcheck="false" />
@@ -128,20 +128,21 @@
 
   <section class="card" id="registryCard">
     <h2 id="regTitle">已登记影像版本清单（V01）</h2>
-    <p class="sub" id="regSub">以下为当前静态登记表中的全部核心影印材料；源 PDF 与 12,630 幅逐页发布用 JPEG 均已完成完整 64 位 SHA-256 校验与本地冷备归档。</p>
+    <p class="sub" id="regSub">登记表列出可用的影像版本。新影像另编版本号，旧引文仍按原版本解析。</p>
     <div style="overflow-x:auto"><table class="reg" id="regTable"></table></div>
   </section>
 </main>
 
+<script src="../pid.js"></script>
 <script>
 const TXT = {
   zh: {
     hdr: '数字红楼梦 · 持久标识解析入口', back: '返回检索台',
     h1: '版本化持久标识（PID）解析服务',
-    sub: '本入口独立于检索工作台，依据静态版本登记表将 DHL-<版本编号>-<影像版本>-P<四位页序> 精准解析至指定影像版本（V01 / V02…），确保今后界面改版或替换新版影像后，已发表论文中的历史引证仍能回到当初所引原图与坐标。',
+    sub: '输入项目标识，如 DHL-001-V01-P0101，可查找甲戌本 V01 影像第 101 页。系统核对影像校验值后显示原页。旧引文的恢复依赖版本登记表与原图的持续保存。',
     resolve: '解析标识', sample: '示例：',
     regTitle: '已登记影像版本清单',
-    regSub: '以下为当前静态版本登记表中的九种核心影印材料；历史影像版本仅新增编号（V02…），绝不覆盖已发布版本。',
+    regSub: '登记表列出可用的影像版本。新影像另编版本号，旧引文仍按原版本解析。',
     openWorkbench: '在对照工作台打开此版本原页 ↗',
     copyPid: '复制持久标识', copyUrl: '复制解析链接', copyShort: '复制简短编号', copied: '已复制',
     kPid: '持久标识 (PID)', kShort: '公共页编号', kEdition: '所属底本', kVer: '影像版本',
@@ -155,17 +156,18 @@ const TXT = {
     errEd: id => `登记表中未找到版本编号 ${id}。`,
     errVer: (ed, v) => `底本 ${ed} 中未登记影像版本 ${v}。`,
     errPage: (ed, v, p, min, max) => `底本 ${ed}（${v}）中不存在第 ${p} 页（有效页序范围：${min}–${max}）。`,
+    errPageData: '无法核实该版本的影像清单或页区坐标。',
     errLoad: '加载静态登记表 data/pid_registry.json 失败，请检查网络连接或本地静态服务。',
-    imgFail: '该版本影像暂时加载失败，请核对下方 SHA-256 与离线冷备档案。',
-    thEd: '编号 / 底本', thVer: '版本与状态', thPages: '页数', thDim: '常态尺寸', thPdf: '源 PDF 64 位 SHA-256', thAct: '示例解析',
+    imgFail: '影像加载或校验失败，请按清单核对保存副本。',
+    thEd: '编号 / 底本', thVer: '版本与状态', thPages: '页数', thDim: '常态尺寸', thPdf: '源 PDF SHA-256', thAct: '示例解析',
   },
   'zh-Hant': {
     hdr: '數字紅樓夢 · 持久標識解析入口', back: '返回檢索台',
     h1: '版本化持久標識（PID）解析服務',
-    sub: '本入口獨立於檢索工作台，依據靜態版本登記表將 DHL-<版本編號>-<影像版本>-P<四位頁序> 精準解析至指定影像版本（V01 / V02…），確保日後改版或替換新版影像後，歷史學術引證仍能還原當初所引原圖與座標。',
+    sub: '輸入專案標識，如 DHL-001-V01-P0101，可查找甲戌本 V01 影像第 101 頁。系統核對影像校驗值後顯示原頁。舊引文的復原有賴版本登記表與原圖的持續保存。',
     resolve: '解析標識', sample: '示例：',
     regTitle: '已登記影像版本清單',
-    regSub: '以下為目前靜態版本登記表中的九種核心影印材料；歷史影像版本僅新增編號（V02…），絕不覆蓋已發佈版本。',
+    regSub: '登記表列出可用的影像版本。新影像另編版本號，舊引文仍按原版本解析。',
     openWorkbench: '在對照工作台開啟此版本原頁 ↗',
     copyPid: '複製持久標識', copyUrl: '複製解析連結', copyShort: '複製簡短編號', copied: '已複製',
     kPid: '持久標識 (PID)', kShort: '公共頁編號', kEdition: '所屬底本', kVer: '影像版本',
@@ -179,17 +181,18 @@ const TXT = {
     errEd: id => `登記表中未找到版本編號 ${id}。`,
     errVer: (ed, v) => `底本 ${ed} 中未登記影像版本 ${v}。`,
     errPage: (ed, v, p, min, max) => `底本 ${ed}（${v}）中不存在第 ${p} 頁（有效頁序範圍：${min}–${max}）。`,
+    errPageData: '無法核實該版本的影像清單或頁區座標。',
     errLoad: '載入靜態登記表 data/pid_registry.json 失敗。',
-    imgFail: '該版本影像暫時載入失敗，請核對下方 SHA-256 與離線冷備檔案。',
-    thEd: '編號 / 底本', thVer: '版本與狀態', thPages: '頁數', thDim: '常態尺寸', thPdf: '源 PDF 64 位 SHA-256', thAct: '示例解析',
+    imgFail: '影像載入或核驗失敗，請按清單核對保存副本。',
+    thEd: '編號 / 底本', thVer: '版本與狀態', thPages: '頁數', thDim: '常態尺寸', thPdf: '源 PDF SHA-256', thAct: '示例解析',
   },
   ja: {
     hdr: 'デジタル紅楼夢 · 永続識別子（PID）解決サービス', back: '検索台へ戻る',
     h1: '版管理型 永続識別子（PID）解決サービス',
-    sub: '検索UIから独立した静的解決ページです。DHL-<版本番号>-<画像版>-P<4桁頁順> を静的レジストリから該当画像版（V01 / V02…）へ直接解決し、将来のUI改修や画像差替え後も既発表論文の引用箇所を確実に再現します。',
+    sub: 'DHL-001-V01-P0101 は甲戌本の画像版 V01 の第101頁を指します。照合に成功した画像を表示します。過去の引用を復元するには、登録情報と元画像の保存が必要です。',
     resolve: '解決する', sample: '例：',
     regTitle: '登録済み画像版一覧',
-    regSub: '9種の影印資料の版管理レジストリ。画像更新時は新版（V02…）を追加し、旧版は上書きしません。',
+    regSub: '利用できる画像版を一覧で示します。新しい画像には別の版番号を付け、既存の引用には元の版を使用します。',
     openWorkbench: '対照ワークベンチでこの画像版を開く ↗',
     copyPid: 'PID をコピー', copyUrl: '解決 URL をコピー', copyShort: '短縮キーをコピー', copied: 'コピー済み',
     kPid: '永続識別子 (PID)', kShort: '公開頁キー', kEdition: '底本', kVer: '画像版',
@@ -203,17 +206,18 @@ const TXT = {
     errEd: id => `版本番号 ${id} はレジストリに登録されていません。`,
     errVer: (ed, v) => `底本 ${ed} に画像版 ${v} は存在しません。`,
     errPage: (ed, v, p, min, max) => `底本 ${ed}（${v}）に第 ${p} 頁は存在しません（有効範囲：${min}–${max}）。`,
+    errPageData: 'この版の画像一覧または座標を確認できません。',
     errLoad: 'data/pid_registry.json の読み込みに失敗しました。',
-    imgFail: '画像を読み込めませんでした。下の SHA-256 とオフライン保存版を確認してください。',
+    imgFail: '画像の読み込みまたは検証に失敗しました。保存版をご確認ください。',
     thEd: '番号 / 底本', thVer: '版・状態', thPages: '頁数', thDim: '代表寸法', thPdf: '原 PDF SHA-256', thAct: '例',
   },
   en: {
     hdr: 'Digital Hongloumeng · Persistent Identifier Resolver', back: 'Back to Workbench',
     h1: 'Versioned Persistent Identifier (PID) Resolver',
-    sub: 'Standalone static resolver independent of the search UI. Resolves DHL-<pub_id>-<version>-P<pno4> directly to its immutable image release (V01 / V02…) so published scholarly citations remain verifiable across future UI or facsimile updates.',
+    sub: 'DHL-001-V01-P0101 identifies page 101 of the Jiaxu facsimile, release V01. The resolver verifies the image before displaying it. Recovery depends on retaining both the registry and the original image.',
     resolve: 'Resolve', sample: 'Examples: ',
     regTitle: 'Registered Facsimile Releases',
-    regSub: 'Static registry of all nine core facsimile sets. Future higher-resolution scans are added as V02+ without overwriting V01.',
+    regSub: 'Available image releases are listed below. New releases receive distinct identifiers. Earlier citations retain their original release.',
     openWorkbench: 'Open This Exact Release in Workbench ↗',
     copyPid: 'Copy PID', copyUrl: 'Copy Resolver URL', copyShort: 'Copy Short Key', copied: 'Copied',
     kPid: 'Persistent ID', kShort: 'Short Page Key', kEdition: 'Edition', kVer: 'Image Release',
@@ -227,15 +231,17 @@ const TXT = {
     errEd: id => `Edition code ${id} was not found in the registry.`,
     errVer: (ed, v) => `Image release ${v} is not registered for edition ${ed}.`,
     errPage: (ed, v, p, min, max) => `Page ${p} does not exist in ${ed} (${v}); valid range is ${min}–${max}.`,
+    errPageData: 'Could not verify the image inventory or coordinates for this release.',
     errLoad: 'Failed to load data/pid_registry.json.',
-    imgFail: 'Failed to load image from online storage. Verify SHA-256 against the offline cold archive.',
+    imgFail: 'Failed to load or verify the image. Check the archived copy against the inventory.',
     thEd: 'ID / Edition', thVer: 'Release & Status', thPages: 'Pages', thDim: 'Mode Size', thPdf: 'Source PDF SHA-256', thAct: 'Sample',
   }
 };
 
 let LANG = 'zh';
 let REGISTRY = null;
-let INVENTORY = null;
+let lookupSequence = 0;
+let previewUrl = null;
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -288,8 +294,9 @@ function renderRegistryTable() {
   if (!REGISTRY || !tbl) return;
   const t = TXT[LANG];
   const rows = [];
-  Object.values(REGISTRY.editions).forEach(ed => {
+  Object.values(REGISTRY.editions || {}).forEach(ed => {
     Object.values(ed.versions || {}).forEach(v => {
+      if (!HLMPid.release(ed, v.version)) return;
       const samplePid = `${v.pid_prefix}-P${String(v.first_page || 1).padStart(4, '0')}`;
       const badgeCls = v.status === 'archived' ? 'archived' : 'active';
       const badgeTxt = v.status === 'archived' ? t.stArchived : t.stActive;
@@ -306,15 +313,6 @@ function renderRegistryTable() {
   tbl.innerHTML = `<thead><tr><th>${esc(t.thEd)}</th><th>${esc(t.thVer)}</th><th>${esc(t.thPages)}</th><th>${esc(t.thDim)}</th><th>${esc(t.thPdf)}</th><th>${esc(t.thAct)}</th></tr></thead><tbody>${rows.join('')}</tbody>`;
 }
 
-async function ensureInventory() {
-  if (INVENTORY) return INVENTORY;
-  try {
-    const r = await fetch('../data/image_inventory.json');
-    if (r.ok) INVENTORY = await r.json();
-  } catch (e) {}
-  return INVENTORY;
-}
-
 function parseQueryTarget() {
   const qs = new URLSearchParams(location.search);
   let raw = (qs.get('p') || qs.get('pid') || '').trim();
@@ -327,7 +325,11 @@ function parseQueryTarget() {
 }
 
 async function resolveCurrent() {
+  const seq = ++lookupSequence;
   const area = document.getElementById('resultArea');
+  area.replaceChildren();
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
   const t = TXT[LANG];
   const { raw, xywhRaw, status } = parseQueryTarget();
   document.getElementById('pidInput').value = raw;
@@ -355,11 +357,11 @@ async function resolveCurrent() {
 
   const edId = (REGISTRY.by_pub_id || {})[pubId];
   const ed = edId && REGISTRY.editions && REGISTRY.editions[edId];
-  if (!ed) {
+  if (!ed || ed.ed_id !== edId || ed.pub_id !== pubId) {
     area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errEd(pubId))}</div></div>`;
     return;
   }
-  const vObj = ed.versions && ed.versions[ver];
+  const vObj = HLMPid.release(ed, ver);
   if (!vObj) {
     area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errVer(`${ed.pub_id} ${ed.zh_name}`, ver))}</div></div>`;
     return;
@@ -372,21 +374,30 @@ async function resolveCurrent() {
     return;
   }
 
-  const imgUrl = (vObj.image_template || '').replace('{pno4}', pno4);
+  const imgUrl = HLMPid.url(vObj, pno);
   const shortKey = `${pubId}-p${pno4}`;
   const atTok = `${edId}@${ver}:${pno}${xywh ? ':' + xywh.join(',') : ''}${/^[arx]$/.test(st) ? ':' + st : ''}`;
   const wbUrl = `../?at=${encodeURIComponent(atTok)}&lang=${encodeURIComponent(LANG)}`;
   const canonUrl = `${location.origin}${location.pathname}?p=${encodeURIComponent(pidCanon)}${xywh ? '&xywh=' + xywh.join(',') : ''}${/^[arx]$/.test(st) ? '&status=' + st : ''}&lang=${encodeURIComponent(LANG)}`;
 
-  const inv = await ensureInventory();
-  let pageRow = null;
-  if (inv && inv.editions && inv.editions[edId] && inv.editions[edId].version === ver) {
-    pageRow = (inv.editions[edId].pages || []).find(r => r[0] === pno) || null;
+  const rows = await HLMPid.pages(ed, vObj);
+  if (seq !== lookupSequence) return;
+  const pageRow = rows?.get(pno);
+  if (!pageRow || !imgUrl || (boxStr && !xywh) || !HLMPid.validBox(xywh, pageRow)) {
+    area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.errPageData)} · ${esc(pidCanon)}</div></div>`;
+    return;
   }
-  const realW = pageRow ? pageRow[1] : (vObj.mode_dimensions ? vObj.mode_dimensions[0] : 1696);
-  const realH = pageRow ? pageRow[2] : (vObj.mode_dimensions ? vObj.mode_dimensions[1] : 2400);
-  const realBytes = pageRow ? pageRow[3] : null;
-  const realSha = pageRow ? pageRow[4] : '—';
+  const [, realW, realH, realBytes, realSha] = pageRow;
+  const verifiedUrl = await HLMPid.verifiedImage(vObj, pageRow);
+  if (seq !== lookupSequence) {
+    if (verifiedUrl) URL.revokeObjectURL(verifiedUrl);
+    return;
+  }
+  if (!verifiedUrl) {
+    area.innerHTML = `<div class="card"><div class="alert"><strong>${esc(t.errTitle)}</strong><br/>${esc(t.imgFail)} · ${esc(pidCanon)}<br/>SHA-256 · ${esc(realSha)}</div></div>`;
+    return;
+  }
+  previewUrl = verifiedUrl;
 
   const verBadgeCls = vObj.status === 'archived' ? 'archived' : 'active';
   const verBadgeTxt = vObj.status === 'archived' ? t.stArchived : t.stActive;
@@ -428,7 +439,7 @@ async function resolveCurrent() {
       </div>
       <div class="preview-box">
         <div class="preview-stage">
-          <img id="resolvedImg" src="${esc(imgUrl)}" alt="${esc(pidCanon)}" />
+          <img id="resolvedImg" src="${esc(verifiedUrl)}" alt="${esc(pidCanon)}" />
           ${overlayHtml}
         </div>
         <div class="preview-cap" id="previewCap">${esc(ed.zh_name)} (${esc(ver)}) · p.${pno}${xywh ? ` · xywh=${xywh.join(',')}` : ''}</div>
@@ -439,9 +450,14 @@ async function resolveCurrent() {
   document.getElementById('copyPidBtn').onclick = function () { copyVal(this, pidCanon); };
   document.getElementById('copyUrlBtn').onclick = function () { copyVal(this, canonUrl); };
   document.getElementById('copyShortBtn').onclick = function () { copyVal(this, shortKey); };
-  document.getElementById('resolvedImg').onerror = () => {
+  const img = document.getElementById('resolvedImg');
+  const checkImage = () => {
+    if (seq !== lookupSequence || (img.naturalWidth === realW && img.naturalHeight === realH)) return;
+    img.parentElement.style.display = 'none';
     document.getElementById('previewCap').textContent = t.imgFail;
   };
+  img.onload = img.onerror = checkImage;
+  if (img.complete) checkImage();
 }
 
 document.getElementById('lookupForm').addEventListener('submit', (e) => {
@@ -469,8 +485,7 @@ document.querySelectorAll('.nav button[data-lg]').forEach(btn => {
   LANG = detectLang();
   applyLang();
   try {
-    const r = await fetch('../data/pid_registry.json', { cache: 'no-cache' });
-    if (r.ok) REGISTRY = await r.json();
+    REGISTRY = await HLMPid.registry();
   } catch (e) {}
   renderRegistryTable();
   await resolveCurrent();

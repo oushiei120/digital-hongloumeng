@@ -96,12 +96,23 @@ python3 -m http.server 8788 --bind 127.0.0.1
 | `008` | 甲辰本 | 清代抄本，存 80 回（p.2695 注明末段据蒙府补） | 全本已入检（含 IIIF v3 清单） |
 | `009` | 程甲本 | 乾隆五十六年（1791）萃文书屋木活字印本，120 回 | 全本已入检（3,234 页 · 120 回） |
 
+## 版本化引证与保存
+
+`001-p0101` 是甲戌本影印第 101 页的简写。引用时可用项目级标识 `DHL-001-V01-P0101` 指定影像版本，再用 `xywh` 标明像素区域。无版本的旧链接 `?at=jiaxu:101` 始终指向 V01。该标识由项目维护，长期访问仍依赖域名、登记表和保存副本。
+
+工作台的引证链接与 `/id/` 按版本查表，在显示前核对 JPEG 字节数、SHA-256 和尺寸。请使用 HTTPS 或 localhost，跨域图像服务须允许浏览器读取文件。历史影像支持逐页浏览、切片和再引证。历史版本缺少配套对齐索引时，联动翻页停留并提示未对齐。普通检索使用现行版索引和影像，不逐次计算摘要。
+
+维护时请保留 V01 原图、IIIF 清单与 `data/image_inventory.json`。新版须另存影像、IIIF 清单、索引及逐页清单，例如 `data/image_inventory_V02.json`。在 `data/pid_registry.json` 的相应版本条目下追加 `versions.V02`，填写新版的 `pid_prefix`、`image_template`、`manifest_url`、`inventory_file` 和实测页序等数据。逐页清单的顶层及分本版本号均须为 V02。核验后将旧版标为 `archived`，新版标为 `active`，同步更新 `default_version` 与现行索引，保留 `legacy_at_version` 为 V01。
+
+V01 归档脚本遇到已封存的清单会停止。仅修订保存描述可运行 `python3 scripts/archive_v01_and_build_preservation.py --rewrite-premis`。该命令根据既有记录重建 `data/premis.jsonld`，不重新下载影像或执行全量校验。保存描述参照 [PREMIS 3 OWL](https://www.loc.gov/standards/premis/ontology/owl-version3.html)，项目自定义字段使用 `dhl:` 前缀。
+
 ## 目录结构
 
 ```text
 index.html                  # 主检索前端（四语种）
 manual.html                 # 交互式图文使用手册（四语种）
 manual_assets/              # 高分辨率标注截图（01–05）
+pid.js / id/                # 工作台和独立解析页共用的影像版本与校验逻辑
 cite.js / clip.js           # 引用生成器与 Canvas 原页切片工具（四语种）
 edition_info.js             # 九部核心版本书志弹窗（四语种，附三种参考）
 data/                       # 版本书志、引用配置与示范索引包

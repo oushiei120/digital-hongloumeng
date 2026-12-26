@@ -25,11 +25,9 @@ import shutil
 import sys
 import time
 import urllib.request
-from PIL import Image
-from qcloud_cos import CosConfig, CosS3Client
 
-ROOT = pathlib.Path("/Volumes/oushiei512G/hongloumeng")
-V1_DIR = ROOT / "06_红楼梦诸本对校_v1"
+V1_DIR = pathlib.Path(__file__).resolve().parents[1]
+ROOT = V1_DIR.parent
 DATA_DIR = V1_DIR / "data"
 ARCHIVE_DIR = ROOT / "07_v1影像冷备_V01"
 ARCHIVE_IMG_DIR = ARCHIVE_DIR / "images"
@@ -89,6 +87,7 @@ def verify_source_pdfs(editions):
 
 
 def list_cos_images(cfg):
+    from qcloud_cos import CosConfig, CosS3Client
     client = CosS3Client(CosConfig(Region=cfg["region"], SecretId=cfg["secret_id"], SecretKey=cfg["secret_key"]))
     bucket = cfg["bucket"]
     prefix = cfg.get("prefix", "guji").strip("/") + "/images/"
@@ -213,6 +212,7 @@ def sync_all_images(editions, cos_base, cos_map):
 
 
 def inspect_all_archived_images(editions):
+    from PIL import Image
     print("=== Step 3: Read real (w, h), exact bytes & 64-char SHA-256 for all 12,630 JPEGs ===", flush=True)
     jobs = []
     for ed in editions:
@@ -292,7 +292,167 @@ def cross_check_dimensions(editions, by_ed):
     return report
 
 
+def build_premis_jsonld(pid_registry, inventory, pdf_info, dim_report, inv_sha, now_iso):
+    """Build a lightweight, machine-readable PREMIS-aligned JSON-LD record.
+
+    PREMIS classes identify the four preservation entities.  Project-specific
+    facts use the documented ``dhl:`` namespace rather than invented PREMIS
+    predicates, so RDF consumers can distinguish local extensions from the
+    PREMIS ontology.
+    """
+    graph = []
+    corpus_id = f"urn:dhl:preservation:DHL-CORPUS-{EDITION_VERSION}"
+    metadata_id = f"urn:dhl:preservation-metadata:{EDITION_VERSION}"
+    project_agent = "urn:dhl:agent:project"
+    archiver_agent = "urn:dhl:agent:archiver-script"
+    total_pages = inventory["total_pages"]
+    total_jpg_bytes = inventory["total_bytes"]
+
+    graph.append({
+        "@id": metadata_id,
+        "@type": ["dcmitype:Dataset", "dhl:LightweightPreservationRecord"],
+        "dcterms:title": "数字红楼梦 V01 保存元数据记录",
+        "dcterms:references": {"@id": "https://www.loc.gov/standards/premis/ontology/owl-version3.html"},
+        "dcterms:created": {"@value": now_iso, "@type": "xsd:dateTime"},
+        "dhl:documents": [{"@id": corpus_id}],
+        "dhl:inventory": {"@id": f"{SITE_ORIGIN}/data/image_inventory.json"},
+        "dhl:inventorySha256": inv_sha,
+        "dhl:note": "轻量记录。逐页 JPEG 的尺寸、字节数与 SHA-256 保存在独立影像清单中。",
+    })
+    graph.append({
+        "@id": corpus_id,
+        "@type": "premis:IntellectualEntity",
+        "dcterms:title": "数字红楼梦 V01 首批九种早期影印材料保存集合",
+        "dcterms:identifier": f"DHL-CORPUS-{EDITION_VERSION}",
+        "dhl:pageCount": {"@value": total_pages, "@type": "xsd:integer"},
+        "dhl:totalSizeBytes": {"@value": total_jpg_bytes, "@type": "xsd:integer"},
+    })
+
+    for ed_id in inventory["editions"]:
+        ed = pid_registry["editions"][ed_id]
+        pub_id = ed["pub_id"]
+        pi = pdf_info[ed_id]
+        dr = dim_report[ed_id]
+        version = pid_registry["editions"][ed_id]["versions"][EDITION_VERSION]
+        rep_id = f"urn:dhl:representation:DHL-{pub_id}-{EDITION_VERSION}"
+        pdf_id = f"urn:dhl:file:source-pdf:{ed_id}:{EDITION_VERSION}"
+        graph.append({
+            "@id": rep_id,
+            "@type": "premis:Representation",
+            "dcterms:title": f"{ed['zh_name']}（{pub_id}）影印影像集 {EDITION_VERSION}",
+            "dcterms:identifier": [f"DHL-{pub_id}-{EDITION_VERSION}", pub_id],
+            "dhl:version": EDITION_VERSION,
+            "dhl:preservationLevel": "bit-level-verified",
+            "dcterms:format": "image/jpeg",
+            "dhl:pageCount": {"@value": version["page_count"], "@type": "xsd:integer"},
+            "dhl:totalSizeBytes": {"@value": version["total_bytes"], "@type": "xsd:integer"},
+            "dhl:modeWidth": {"@value": dr["mode_w"], "@type": "xsd:integer"},
+            "dhl:modeHeight": {"@value": dr["mode_h"], "@type": "xsd:integer"},
+            "dhl:minWidth": {"@value": dr["min_w"], "@type": "xsd:integer"},
+            "dhl:maxWidth": {"@value": dr["max_w"], "@type": "xsd:integer"},
+            "dhl:minHeight": {"@value": dr["min_h"], "@type": "xsd:integer"},
+            "dhl:maxHeight": {"@value": dr["max_h"], "@type": "xsd:integer"},
+            "dhl:onlineDeliveryTemplate": version["image_template"],
+            "dhl:localColdArchiveTemplate": version["cold_archive_relpath"],
+            "dhl:inventory": {"@id": f"{SITE_ORIGIN}/data/image_inventory.json#editions.{ed_id}"},
+            "prov:wasDerivedFrom": {"@id": pdf_id},
+        })
+        graph.append({
+            "@id": pdf_id,
+            "@type": "premis:File",
+            "dcterms:title": pi["source_pdf_filename"],
+            "dcterms:format": "application/pdf",
+            "premis:size": {"@value": pi["source_pdf_bytes"], "@type": "xsd:nonNegativeInteger"},
+            "premis:fixity": {
+                "@id": f"{pdf_id}:sha256",
+                "@type": "premis:Fixity",
+                "dhl:sha256": pi["source_pdf_sha256"],
+            },
+        })
+        graph[1].setdefault("dhl:hasRepresentation", []).append({"@id": rep_id})
+
+    graph.extend([
+        {
+            "@id": "urn:dhl:event:2026-12-25:boundary-and-codepoint-audit",
+            "@type": "premis:Event",
+            "dhl:eventType": "validation",
+            "dcterms:date": "2026-12-25",
+            "dhl:eventDetail": "修正 25 处跨回误切边界、统一 121 份跨版本对齐分片归档并完成 130 页扩展区汉字 Unicode 码点偏移全量核验（Git 提交 edf0a75）。",
+            "dhl:eventOutcome": "pass",
+            "prov:wasAssociatedWith": {"@id": project_agent},
+        },
+        {
+            "@id": f"urn:dhl:event:{now_iso[:10]}:v01-full-fixity-and-cold-archive",
+            "@type": "premis:Event",
+            "dhl:eventType": "fixity check",
+            "dcterms:date": {"@value": now_iso, "@type": "xsd:dateTime"},
+            "dhl:eventDetail": f"核验 9 部源影印 PDF 与全部 {total_pages} 幅 V01 发布 JPEG 的 SHA-256，并建立本地冷备；逐页尺寸与校验值见 image_inventory.json。",
+            "dhl:eventOutcome": "pass",
+            "prov:wasAssociatedWith": {"@id": archiver_agent},
+            "prov:used": {"@id": corpus_id},
+        },
+        {
+            "@id": project_agent,
+            "@type": ["premis:Agent", "schema:Organization"],
+            "schema:name": "Digital Hongloumeng Project（数字红楼梦项目）",
+            "dhl:agentRole": "项目维护者",
+        },
+        {
+            "@id": archiver_agent,
+            "@type": ["premis:Agent", "schema:SoftwareApplication"],
+            "schema:name": "archive_v01_and_build_preservation.py",
+            "dhl:agentRole": "本机影像归档与完整性核验脚本",
+        },
+        {
+            "@id": "urn:dhl:rights:code",
+            "@type": "premis:License",
+            "dhl:appliesTo": "项目原创前端代码与构建脚本",
+            "dhl:license": {"@id": "https://opensource.org/license/mit"},
+            "dhl:licenseName": "MIT License",
+        },
+        {
+            "@id": "urn:dhl:rights:documentation-and-metadata",
+            "@type": "premis:License",
+            "dhl:appliesTo": "原创说明文档、原创元数据与检索索引",
+            "dhl:license": {"@id": "https://creativecommons.org/licenses/by-sa/4.0/"},
+            "dhl:licenseName": "CC BY-SA 4.0",
+        },
+        {
+            "@id": "urn:dhl:rights:facsimile-images",
+            "@type": "premis:RightsBasis",
+            "premis:governs": {"@id": corpus_id},
+            "dhl:rightsBasis": "copyright-not-evaluated",
+            "dhl:appliesTo": "九种公开发行或公开流传影印本衍生的 12,630 幅逐页 JPEG 影像",
+            "dhl:rightsStatement": {"@id": "http://rightsstatements.org/vocab/CNE/1.0/"},
+            "dhl:rightsNote": "CNE/1.0 仅说明版权及相关权利未经评估，不构成使用许可。影像不纳入计划中的 Zenodo 代码与元数据归档包。",
+        },
+    ])
+
+    return {
+        "@context": {
+            "premis": "http://www.loc.gov/premis/rdf/v3/",
+            "dcterms": "http://purl.org/dc/terms/",
+            "dcmitype": "http://purl.org/dc/dcmitype/",
+            "prov": "http://www.w3.org/ns/prov#",
+            "schema": "https://schema.org/",
+            "dhl": "https://digitalhongloumeng.com/vocab/preservation#",
+            "xsd": "http://www.w3.org/2001/XMLSchema#",
+        },
+        "@graph": graph,
+    }
+
+
+def require_new_snapshot():
+    # Never refresh a published release from mutable remote paths.
+    for path in (DATA_DIR / "pid_registry.json", DATA_DIR / "image_inventory.json",
+                 DATA_DIR / "premis.jsonld", ARCHIVE_DIR / "SHA256SUMS_V01.txt"):
+        if path.exists():
+            raise SystemExit(f"V01 已封存，停止写入 ({path.name})。新影像请另建版本。"
+                             "仅更新保存描述可用 --rewrite-premis。")
+
+
 def write_outputs(core_meta, pdf_info, by_ed, dim_report):
+    require_new_snapshot()
     print("=== Step 5: Write pid_registry.json, image_inventory.json, premis.jsonld & SHA256SUMS_V01.txt ===", flush=True)
     now_iso = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%dT%H:%M:%S+08:00")
     today = now_iso[:10]
@@ -411,132 +571,10 @@ def write_outputs(core_meta, pdf_info, by_ed, dim_report):
     )
     inv_sha = sha256_file(DATA_DIR / "image_inventory.json")
 
-    # 4. data/premis.jsonld (honest lightweight PREMIS 3.0 preservation metadata)
-    objects = [
-        {
-            "id": f"{SITE_ORIGIN}/id/DHL-CORPUS-V01",
-            "type": "premis:IntellectualEntity",
-            "dcterms:title": "数字红楼梦 v1.0（V01）首批九种早期影印材料保存集合",
-            "premis:identifier": [
-                {"type": "local-pid", "value": "DHL-CORPUS-V01"}
-            ],
-            "premis:note": "参照 PREMIS 3.0 构建的轻量级保存元数据清单；逐页 12,630 幅 JPEG 的完整 64 位 SHA-256 与实测像素尺寸见配套文件 data/image_inventory.json。",
-            "premis:relationship": [
-                {
-                    "type": "structural",
-                    "subType": "includes",
-                    "relatedObject": f"{SITE_ORIGIN}/data/image_inventory.json",
-                    "relatedObjectSha256": inv_sha,
-                    "relatedObjectPageCount": total_pages,
-                    "relatedObjectTotalBytes": total_jpg_bytes,
-                }
-            ],
-        }
-    ]
-
-    for ed in editions:
-        ed_id = ed["ed_id"]
-        pub_id = ed["pub_id"]
-        pi = pdf_info[ed_id]
-        dr = dim_report[ed_id]
-        rows = by_ed[ed_id]
-        ed_bytes = sum(r[3] for r in rows)
-        objects.append({
-            "id": f"{SITE_ORIGIN}/id/DHL-{pub_id}-{EDITION_VERSION}",
-            "type": "premis:Representation",
-            "dcterms:title": f"{ed['zh_name']}（{pub_id}）影印影像集 {EDITION_VERSION}",
-            "premis:identifier": [
-                {"type": "local-pid", "value": f"DHL-{pub_id}-{EDITION_VERSION}"},
-                {"type": "public-edition-id", "value": pub_id},
-            ],
-            "premis:preservationLevel": "bit-level-verified",
-            "premis:format": "image/jpeg",
-            "premis:pageCount": len(rows),
-            "premis:totalSizeBytes": ed_bytes,
-            "premis:measuredDimensions": {
-                "mode": [dr["mode_w"], dr["mode_h"]],
-                "widthRange": [dr["min_w"], dr["max_w"]],
-                "heightRange": [dr["min_h"], dr["max_h"]],
-            },
-            "premis:storageLocations": [
-                {"role": "online-delivery", "uriTemplate": f"{cos_base}/images/{ed_id}/page_{{pno4}}.jpg"},
-                {"role": "local-cold-archive", "pathTemplate": f"07_v1影像冷备_V01/images/{ed_id}/page_{{pno4}}.jpg"},
-            ],
-            "premis:sourcePdf": {
-                "type": "premis:File",
-                "filename": pi["source_pdf_filename"],
-                "format": "application/pdf",
-                "sizeBytes": pi["source_pdf_bytes"],
-                "fixity": {
-                    "messageDigestAlgorithm": "SHA-256",
-                    "messageDigest": pi["source_pdf_sha256"],
-                },
-            },
-            "premis:inventoryPointer": f"{SITE_ORIGIN}/data/image_inventory.json#editions.{ed_id}",
-        })
-
-    premis_doc = {
-        "@context": {
-            "premis": "http://www.loc.gov/premis/rdf/v3/",
-            "dcterms": "http://purl.org/dc/terms/",
-            "xsd": "http://www.w3.org/2001/XMLSchema#",
-        },
-        "profile": "Lightweight PREMIS 3.0 Preservation Metadata Profile (Digital Hongloumeng v1.0)",
-        "generatedAt": now_iso,
-        "objects": objects,
-        "events": [
-            {
-                "id": "urn:dhl:event:2026-12-25:boundary-and-codepoint-audit",
-                "type": "premis:Event",
-                "eventType": "validation",
-                "eventDateTime": "2026-12-25",
-                "eventDetail": "修正 25 处跨回误切边界、统一 121 份跨版本对齐分片归档并完成 130 页扩展区汉字 Unicode 码点偏移全量核验（Git 提交 edf0a75）。",
-                "eventOutcome": "pass",
-                "linkingAgent": "urn:dhl:agent:project",
-            },
-            {
-                "id": f"urn:dhl:event:{today}:v01-full-fixity-and-cold-archive",
-                "type": "premis:Event",
-                "eventType": "fixity check",
-                "eventDateTime": now_iso,
-                "eventDetail": f"对 9 部源影印 PDF（{total_pdf_bytes} 字节）与全部 {total_pages} 幅 V01 发布用 JPEG（{total_jpg_bytes} 字节）执行全量本地冷备归档、逐页实测图像宽高与 64 位 SHA-256 校验，结果已写入 data/image_inventory.json 与本地 SHA256SUMS_V01.txt。",
-                "eventOutcome": "pass",
-                "linkingAgent": "urn:dhl:agent:archiver-script",
-            },
-        ],
-        "agents": [
-            {
-                "id": "urn:dhl:agent:project",
-                "type": "premis:Organization",
-                "agentName": "Digital Hongloumeng Project (数字红楼梦项目)",
-                "agentNote": "项目维护者，负责底本整理、静态索引发布与保存策略制定。",
-            },
-            {
-                "id": "urn:dhl:agent:archiver-script",
-                "type": "premis:Software",
-                "agentName": "archive_v01_and_build_preservation.py (Python hashlib SHA-256 + Pillow)",
-                "agentNote": "本机校验与归档脚本，用于逐文件计算 64 位 SHA-256 及读取实际 JPEG 像素尺寸。",
-            },
-        ],
-        "rights": [
-            {
-                "id": "urn:dhl:rights:code-and-metadata",
-                "type": "premis:RightsStatement",
-                "rightsBasis": "license",
-                "applicableTo": "项目原创前端代码、静态索引分片、跨版本对齐表、BIBFRAME/PREMIS 元数据与四语使用手册",
-                "licenseUri": "https://creativecommons.org/licenses/by-sa/4.0/",
-                "licenseName": "CC BY-SA 4.0",
-            },
-            {
-                "id": "urn:dhl:rights:facsimile-images",
-                "type": "premis:RightsStatement",
-                "rightsBasis": "copyright-not-evaluated",
-                "applicableTo": "九种公开发行/公开流传影印本所衍生之 12,630 幅逐页 JPEG 影像",
-                "rightsUri": "http://rightsstatements.org/vocab/CNE/1.0/",
-                "rightsNote": "仅限非商业学术研究比勘与引证复核；影印影像本身不随 Zenodo 开源代码包再分发，如涉权利争议即时核查处置。",
-            },
-        ],
-    }
+    # 4. data/premis.jsonld.  The project-specific facts live in dhl:.
+    premis_doc = build_premis_jsonld(
+        pid_registry, inventory, pdf_info, dim_report, inv_sha, now_iso
+    )
     (DATA_DIR / "premis.jsonld").write_text(
         json.dumps(premis_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
@@ -548,7 +586,55 @@ def write_outputs(core_meta, pdf_info, by_ed, dim_report):
     print(f"  SHA256SUMS_V01.txt:   {(ARCHIVE_DIR / 'SHA256SUMS_V01.txt').stat().st_size:,} bytes", flush=True)
 
 
+def rewrite_premis_from_existing():
+    """Rewrite only PREMIS JSON-LD from already verified static V01 records.
+
+    This intentionally performs no download, image scan, or checksum rewrite.
+    It is useful when the JSON-LD profile changes after the V01 preservation
+    snapshot has been frozen.
+    """
+    pid_registry = json.loads((DATA_DIR / "pid_registry.json").read_text(encoding="utf-8"))
+    inventory = json.loads((DATA_DIR / "image_inventory.json").read_text(encoding="utf-8"))
+    inv_sha = sha256_file(DATA_DIR / "image_inventory.json")
+    previous = json.loads((DATA_DIR / "premis.jsonld").read_text(encoding="utf-8"))
+    expected = next((n["dhl:inventorySha256"] for n in previous.get("@graph", [])
+                     if "dhl:inventorySha256" in n), None)
+    if expected != inv_sha:
+        raise SystemExit("V01 逐页清单校验失败，停止重写保存描述。")
+    pdf_info, dim_report = {}, {}
+    for ed_id in inventory["editions"]:
+        version = pid_registry["editions"][ed_id]["versions"][EDITION_VERSION]
+        pdf_info[ed_id] = {
+            "source_pdf_filename": version["source_pdf_filename"],
+            "source_pdf_bytes": version["source_pdf_bytes"],
+            "source_pdf_sha256": version["source_pdf_sha256"],
+        }
+        widths = version["dimension_range"]["w"]
+        heights = version["dimension_range"]["h"]
+        dim_report[ed_id] = {
+            "mode_w": version["mode_dimensions"][0],
+            "mode_h": version["mode_dimensions"][1],
+            "min_w": widths[0], "max_w": widths[1],
+            "min_h": heights[0], "max_h": heights[1],
+        }
+    now_iso = inventory["generated_at"]
+    premis_doc = build_premis_jsonld(
+        pid_registry, inventory, pdf_info, dim_report,
+        inv_sha, now_iso
+    )
+    (DATA_DIR / "premis.jsonld").write_text(
+        json.dumps(premis_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print("Rewrote data/premis.jsonld from existing V01 registry and inventory.")
+
+
 def main():
+    if sys.argv[1:] == ["--rewrite-premis"]:
+        rewrite_premis_from_existing()
+        return
+    if len(sys.argv) > 1:
+        raise SystemExit("Usage: archive_v01_and_build_preservation.py [--rewrite-premis]")
+    require_new_snapshot()
     core_meta = json.loads((DATA_DIR / "core_meta.json").read_text(encoding="utf-8"))
     editions = core_meta["editions"]
     cos_base = core_meta["cos_base"].rstrip("/")

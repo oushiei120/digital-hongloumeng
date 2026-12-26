@@ -80,7 +80,7 @@
   }
 
   function hasValidBox(xywh) {
-    return Array.isArray(xywh) && xywh.length === 4 && (xywh[2] > 0 || xywh[3] > 0);
+    return Array.isArray(xywh) && xywh.length === 4 && xywh[2] > 0 && xywh[3] > 0;
   }
 
   function atToken(ed, page, xywh, status, ver) {
@@ -95,8 +95,8 @@
     if (!ed || !Number.isFinite(hit.page_no)) return null;
     const t = T[lang];
     const xywh = hasValidBox(hit.region_xywh) ? hit.region_xywh.map(Math.round) : null;
-    const isPublic = ed.public_pages.includes(hit.page_no);
-    const ch = chapterOf(hit.ed_id, hit.page_no, hit.char_start);
+    const isPublic = hit.release ? !!HLMPid.url(hit.release, hit.page_no) : ed.public_pages.includes(hit.page_no);
+    const ch = hit.img_version_status === 'archived' ? null : chapterOf(hit.ed_id, hit.page_no, hit.char_start);
     const aligned = hit.hit_type === 'aligned';
     const isRange = aligned && hit.align_precision === 'range';
     const approx = !aligned && hit.hit_type !== 'proximity' && typeof hit.score === 'number' && hit.score < 0.8;
@@ -451,7 +451,7 @@
       const s = part.trim();
       if (!s) return null;
       const m = /^DHL-(\d{3})-(V\d+)-P(\d{1,5})(?::(\d+),(\d+),(\d+),(\d+))?(?::([arx]))?$/i.exec(s);
-      if (!m) return { invalid: true, raw: s };
+      if (!m || (globalXywhRaw && !gBox)) return { invalid: true, raw: s };
       const xywh = m[4] !== undefined ? [+m[4], +m[5], +m[6], +m[7]] : gBox;
       const st = (m[8] || globalStatus || '').toLowerCase();
       return {

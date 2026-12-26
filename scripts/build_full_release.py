@@ -706,7 +706,6 @@ def main():
     for e in CORE_EDITIONS:
         eid = e["ed_id"]
         pid = e["pub_id"]
-        ed_row = con.execute("SELECT * FROM editions WHERE ed_id=?", (eid,)).fetchone()
         ch_rows_raw = con.execute(
             "SELECT chapter, start_page, start_char, end_page, end_char FROM chapters WHERE ed_id=? ORDER BY chapter",
             (eid,),
@@ -892,8 +891,8 @@ def main():
             "pure_leaves": n_cv,
             "showcase_pnos": all_pnos,
             "max_pno": all_pnos[-1],
-            "sample_w": int(ed_row["sample_w"]),
-            "sample_h": int(ed_row["sample_h"]),
+            "sample_w": text_rows[0][1],
+            "sample_h": text_rows[0][2],
             "manifest_url": manifest_url,
             "page_chapters": {str(p): chs for p, chs in [(p, chapter_of_page_bounds(ch_rows, p)) for p in all_pnos]},
         })
@@ -906,8 +905,8 @@ def main():
             "en": e["names"]["en"],
             "short": e["short"],
             "public_pages": all_pnos,
-            "w": int(ed_row["sample_w"]),
-            "h": int(ed_row["sample_h"]),
+            "w": text_rows[0][1],
+            "h": text_rows[0][2],
             "chapters": [[c, sp, sc, ep] for c, sp, sc, ep, _ in ch_rows],
         }
         print(f"  [{pid} {eid:8s}] {n_cv:4d} 页 | {n_ch:3d} 回 | {ed_chars:7,} 字 | 分片 {len(boxes_by_ch):3d} 个")
